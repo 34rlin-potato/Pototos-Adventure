@@ -1,4 +1,4 @@
-# Potato: Wildwood Adventure
+# Potato's Adventures
 
 Source backup of the existing potato adventure game, imported from saved Sites version **95**.
 
