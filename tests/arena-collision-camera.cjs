@@ -52,6 +52,18 @@ assert.deepEqual(Array.from(pose.eye),[300,3.25,-30]);assert(pose.target[1]>pose
 const keycode=html.slice(html.indexOf("window.addEventListener('keydown',e=>{"),html.indexOf("canvas.addEventListener('wheel'"));vm.runInContext(keycode,c);
 for(const repeat of [false,true,false])c.keydown({key:'F5',repeat,preventDefault:()=>prevented++});
 assert.equal(prevented,3,'F5 always cancels browser refresh');assert.equal(c.cameraMode,'first','repeat does not switch twice');assert(calls.some(x=>x.includes('Third-person')));assert(calls.some(x=>x.includes('First-person')));
+// R only selects slot 7; it must never move either camera or the character's facing.
+let chosenSlot=-1;
+Object.assign(c,{paused:false,sleep:null,activeShop:null,inventoryOpen:false,journalOpen:false,conversationLook:true,canvas:{},selectSlot:index=>{chosenSlot=index;}});
+for(const view of ['first','third']){
+ c.cameraMode=view;c.yaw=.83;c.pitch=.34;c.player.angle=1.27;
+ c.keydown({key:'r',code:'KeyR',repeat:false,preventDefault:()=>{}});
+ assert.equal(chosenSlot,6);assert.equal(c.yaw,.83);assert.equal(c.pitch,.34);assert.equal(c.player.angle,1.27);
+ c.keydown({key:'C',code:'KeyC',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,7);
+ c.keydown({key:'7',code:'Digit7',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,6);
+ c.keydown({key:'8',code:'Digit8',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,7);
+}
+c.cameraMode='first';
 // Every held item renders finite geometry in first person; the full head/body stays absent.
 const hands=html.slice(html.indexOf('function drawFirstPersonHands('),html.indexOf('function hero('));
 Object.assign(c,{sphere:'sphere',cube:'cube',cobwebMesh:'web',HERO_SURFACE:16,OFFHAND:40,itemKind:id=>id,inventory:[],selectedSlot:0,draw:(...args)=>calls.push(args)});vm.runInContext(hands+';globalThis.drawHands=drawFirstPersonHands;',c);

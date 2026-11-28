@@ -9,18 +9,18 @@ const creature=between('function hurtArenaCreature(','function arrowHitsArenaCre
 const receive=between('function receivePlayerHit(','function receivePlayerParry(');
 const kit=between('function arenaKit(','function grantArenaSupplies(');
 let clock=10000,events=[],shield=false,parry=false,clear=true;
-const c={Math,performance:{now:()=>clock},Map,player:{},inventory:[],selectedSlot:7,keys:{},boss:null,enemies:[],arenaCreatures:[],room:null,mode:'world',started:true,paused:false,won:false,worldTime:100,ARENA_ACTOR_HEIGHT:1.55,OFFHAND:40,
+const c={Math,performance:{now:()=>clock},Map,player:{},inventory:[],selectedSlot:6,keys:{},boss:null,enemies:[],arenaCreatures:[],room:null,mode:'world',started:true,paused:false,won:false,worldTime:100,ARENA_ACTOR_HEIGHT:1.55,OFFHAND:40,
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),arenaMode:()=>c.mode==='arena',arenaFighting:()=>c.mode==='arena',currentRoomArea:()=>c.mode,
  combatPartner:()=>c.room?.bot?c.room.ai:c.peer,arenaSightClear:()=>clear,guestWorld:()=>Boolean(c.guest),enemyBase:()=>0,rockHeight:()=>0,
  move:(p,dx,dz)=>{p.x+=dx;p.z+=dz},burst:()=>{},toast:()=>{},syncPracticeBot:()=>{},grantArenaSupplies:()=>{},updateHUD:()=>{},endArena:()=>{},tryParry:()=>parry,shieldBlocks:()=>shield,armoredDamage:n=>n,
  roomEvent:(...args)=>events.push(args),stack:(id,count=1)=>({id,count}),dropArenaMeat:()=>{},PARRY_WINDOW_MS:333,PARRY_COOLDOWN_MS:50,
  damageSelf:n=>{c.player.hp=Math.max(0,c.player.hp-n)},guardianKinds:{},discover:()=>{},rewardDefeat:()=>{},cobwebLoot:()=>0};
 vm.createContext(c);vm.runInContext(items+combat+send+bot+creature+receive+kit+`;globalThis.api={ITEMS,MACE,pendingMaceStrikes,maceBursts,attackMace,maceDamage,validMaceStrike,confirmMaceStrike,rejectMaceStrike,deferMaceFallDamage,updateMaceBursts,receivePlayerHit,arenaKit,deferred:()=>deferredMaceFall};`,c);const a=c.api;
-function reset(extra={}){clock+=3000;events=[];shield=parry=false;clear=true;c.room=null;c.peer=null;c.guest=false;c.mode='world';c.won=false;c.paused=false;c.started=true;c.enemies=[];c.arenaCreatures=[];a.pendingMaceStrikes.clear();a.maceBursts.length=0;c.inventory=Array(41).fill(null);c.inventory[7]={id:'mace',count:1};c.selectedSlot=7;c.player={x:300,y:1,z:0,angle:0,fallPeak:9,vy:-10,vx:0,vz:0,grounded:false,swimming:false,shield:false,pvpStun:0,attackCD:0,hp:20,maxHP:20,inv:0,dash:0,...extra};}
+function reset(extra={}){clock+=3000;events=[];shield=parry=false;clear=true;c.room=null;c.peer=null;c.guest=false;c.mode='world';c.won=false;c.paused=false;c.started=true;c.enemies=[];c.arenaCreatures=[];a.pendingMaceStrikes.clear();a.maceBursts.length=0;c.inventory=Array(41).fill(null);c.inventory[6]={id:'mace',count:1};c.selectedSlot=6;c.player={x:300,y:1,z:0,angle:0,fallPeak:9,vy:-10,vx:0,vz:0,grounded:false,swimming:false,shield:false,pvpStun:0,attackCD:0,hp:20,maxHP:20,inv:0,dash:0,...extra};}
 function practice(extra={}){c.mode='arena';c.room={seat:'host',epoch:1,bot:true,eventId:0,pvpPending:new Map(),ai:{x:300,y:0,z:2,angle:Math.PI,epoch:2,hp:20,maxHP:20,alive:true,inv:0,dash:0,shield:false,pvpStun:0,parryStart:-Infinity,parrySpent:true,...extra}};}
 function remote(){c.mode='arena';c.room={seat:'host',epoch:1,bot:false,eventId:0,pvpPending:new Map()};c.peer={x:300,y:0,z:2,epoch:2,weapon:'sword',alive:true};}
 assert.equal(a.ITEMS.mace.windBurst,2);assert(a.ITEMS.mace.name.includes('Wind Burst II'));
-const loadout=a.arenaKit();assert.equal(loadout[7].id,'mace');assert.equal(loadout[10].id,'spawnEgg');assert.equal(loadout[10].count,3);assert(html.includes("if(k==='c')selectSlot(7)"));
+const loadout=a.arenaKit();assert.equal(loadout[6].id,'mace');assert.equal(loadout[7].id,'spawnEgg');assert.equal(loadout[7].count,3);assert(html.includes("if(k==='r')selectSlot(6)"));assert(html.includes("if(k==='c')selectSlot(7)"));
 for(const fall of [0,1,2,5,10,64])assert(a.maceDamage(fall)>=2&&a.maceDamage(fall)<=8);assert(a.maceDamage(5)>a.maceDamage(2));
 assert(!a.validMaceStrike({id:'x',fall:NaN},2));assert(!a.validMaceStrike({id:'x',fall:1000},8));assert(!a.validMaceStrike({id:'x',fall:4},99));
 // Real practice-bot combat, including its shield and parry paths.
@@ -51,4 +51,4 @@ for(const opts of [{shield:true},{parry:true},{wall:true},{weapon:'sword'},{dama
 // The server preserves held mace and its distinct swing animation for the other player.
 const server=fs.readFileSync(require('node:path').join(__dirname,'../server/rooms.mjs'),'utf8');const relay={};vm.createContext(relay);vm.runInContext(server.slice(server.indexOf('function validPose('),server.indexOf('function validCandidates('))+';globalThis.clean=validPose;',relay);
 const pose=relay.clean({x:300,y:26,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:.38,vx:0,vy:29.46,vz:0,weapon:'mace',attackType:'mace'});assert(pose);assert.equal(pose.weapon,'mace');assert.equal(pose.attackType,'mace');
-console.log('PASS: slot 8 / C with eggs preserved, bounded falling damage, real bot/enemy/summon/PvP hits, Wind Burst II launch, misses/shields/parries, single-use acknowledgements, deferred fall resolution and synchronized mace visuals.');
+console.log('PASS: mace in slot 7 / R and eggs in slot 8 / C, bounded falling damage, real bot/enemy/summon/PvP hits, Wind Burst II launch, misses/shields/parries, single-use acknowledgements, deferred fall resolution and synchronized mace visuals.');

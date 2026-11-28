@@ -7,3 +7,5 @@
 - Preserve unrelated changes already in the repository. If GitHub access is unavailable, explicitly report that the source has not yet been synchronized; do not claim a push succeeded.
 - A source upload is separate from deployment: only report the game as published after its hosting deployment succeeds.
 
+
+- Keep R bound only to selecting hotbar slot 7 (the mace by default). R must never reset the camera or perform another action. Spawn eggs belong in slot 8, selected with C.
