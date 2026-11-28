@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.html'),'utf8');
 const source=html.slice(html.indexOf('function arenaCreatureVisual('),html.indexOf('function arenaMode(){'));
 let draws=[];const creatures=[];
-const c={Math,arenaCreatures:creatures,time:1.3,arenaMode:()=>true,inView:()=>true,drawHealthBar:()=>{},sphere:'sphere',cube:'cube',clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),smoothEdge:(a,b,n)=>{const t=Math.max(0,Math.min(1,(n-a)/(b-a)));return t*t*(3-2*t)},draw:(...args)=>draws.push(args)};
+const c={HERO_SURFACE:16,Math,arenaCreatures:creatures,time:1.3,arenaMode:()=>true,inView:()=>true,drawHealthBar:()=>{},sphere:'sphere',cube:'cube',clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),smoothEdge:(a,b,n)=>{const t=Math.max(0,Math.min(1,(n-a)/(b-a)));return t*t*(3-2*t)},draw:(...args)=>draws.push(args)};
 vm.createContext(c);vm.runInContext(source+';globalThis.api={drawArenaCreatures,arenaCreatureVisual};',c);const a=c.api;
 for(const kind of ['rabbit','fox','deer','boar','monster'])for(const state of [{},{walkBlend:1,stride:1},{hit:.2},{windup:.3},{strike:.2},{down:1},{grounded:false,vy:-8},{climbing:true,walkBlend:.5}]){
  const creature={id:'wild-1',kind,hp:2,maxHP:2,owner:'host',x:300,y:0,z:1,angle:.3,grounded:true,...state};creatures.splice(0,creatures.length,creature);draws=[];a.drawArenaCreatures();
