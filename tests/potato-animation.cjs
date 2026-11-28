@@ -23,7 +23,7 @@ for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25
 }
 // Hand, sword guard and shield grip stay aligned through the new poses.
 const equipment=[];equipment[0]={id:'sword'};equipment[40]={id:'shield'};
-for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shieldPose:1},{swing:.3,attackType:'sweep'}]){
+for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shieldPose:1},{swing:.3,attackType:'sweep'},{swing:.12,attackType:'jab',sprintStrike:true}]){
  draws=[];a.hero({...p,...pose},equipment,0);
  const hand=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
  const guard=draws.find(d=>d[0]==='cube'&&d[4]===.23&&d[5]===.08&&d[6]===.06);
@@ -32,10 +32,13 @@ for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shiel
  const grip=draws.find(d=>d[0]==='cube'&&d[4]===.18&&d[5]===.055&&d[6]===.04);
  assert(Math.abs(Math.hypot(...shieldHand.slice(1,4).map((v,i)=>v-grip[i+1]))-.08)<1e-6);
 }
+// A running strike has its own body lean and sword-hand motion.
+draws=[];a.hero({...p,swing:.08,attackType:'jab',sprintStrike:false},equipment,0);const normalStrike=JSON.stringify(draws);
+draws=[];a.hero({...p,swing:.12,attackType:'jab',sprintStrike:true},equipment,0);assert.notEqual(JSON.stringify(draws),normalStrike,'sprint strike is a distinct animation');
 // Remote bot poses are replaced, but their expression blend must survive that replacement.
 c.room={peer:{...p,epoch:2}};a.potatoVisualPose(c.room.peer,{},now);c.room.peer={...p,hp:3,epoch:2};now+=.05;assert(a.potatoVisualPose(c.room.peer,{},now).hurt>0);
 // The room relay preserves optional visual fields and the egg appearance.
 const server=fs.readFileSync(require('node:path').join(__dirname,'../server/rooms.mjs'),'utf8');const valid=server.slice(server.indexOf('function validPose('),server.indexOf('function validCandidates('));
 const relay={};vm.createContext(relay);vm.runInContext(valid+';globalThis.validPose=validPose;',relay);
-const clean=relay.validPose({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,vx:0,vy:0,vz:0,inv:.5,landing:.8,climbing:true,weapon:'spawnEgg'});assert(clean);assert.equal(clean.inv,.5);assert.equal(clean.landing,.8);assert(clean.climbing);assert.equal(clean.weapon,'spawnEgg');
+const clean=relay.validPose({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,vx:0,vy:0,vz:0,inv:.5,landing:.8,climbing:true,weapon:'spawnEgg',sprintStrike:true});assert(clean);assert.equal(clean.inv,.5);assert.equal(clean.landing,.8);assert(clean.climbing);assert.equal(clean.weapon,'spawnEgg');assert.equal(clean.sprintStrike,true);
 console.log('PASS: contextual expressions, jump/fall/dash/hurt/landing poses, smooth remote state, unchanged body/belt/colors, visible hurt reaction, finite render geometry and relay visual fields.');
