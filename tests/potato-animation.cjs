@@ -35,6 +35,11 @@ for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shiel
 // A running strike has its own body lean and sword-hand motion.
 draws=[];a.hero({...p,swing:.08,attackType:'jab',sprintStrike:false},equipment,0);const normalStrike=JSON.stringify(draws);
 draws=[];a.hero({...p,swing:.12,attackType:'jab',sprintStrike:true},equipment,0);assert.notEqual(JSON.stringify(draws),normalStrike,'sprint strike is a distinct animation');
+// The held mace has its own head, shaft and heavy swing, without changing the potato body.
+const maceGear=[];maceGear[0]={id:'mace'};
+draws=[];a.hero({...p,swing:.19,attackType:'mace'},maceGear,0);
+assert(draws.some(d=>d[0]==='cube'&&d[4]===.24&&d[5]===.16&&d[6]===.19),'mace head is visible');
+for(const d of draws)for(const value of d.slice(1,7))assert(Number.isFinite(value));
 // Remote bot poses are replaced, but their expression blend must survive that replacement.
 c.room={peer:{...p,epoch:2}};a.potatoVisualPose(c.room.peer,{},now);c.room.peer={...p,hp:3,epoch:2};now+=.05;assert(a.potatoVisualPose(c.room.peer,{},now).hurt>0);
 // The room relay preserves optional visual fields and the egg appearance.

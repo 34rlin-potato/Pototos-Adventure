@@ -55,7 +55,7 @@ assert.equal(prevented,3,'F5 always cancels browser refresh');assert.equal(c.cam
 // Every held item renders finite geometry in first person; the full head/body stays absent.
 const hands=html.slice(html.indexOf('function drawFirstPersonHands('),html.indexOf('function hero('));
 Object.assign(c,{sphere:'sphere',cube:'cube',cobwebMesh:'web',HERO_SURFACE:16,OFFHAND:40,itemKind:id=>id,inventory:[],selectedSlot:0,draw:(...args)=>calls.push(args)});vm.runInContext(hands+';globalThis.drawHands=drawFirstPersonHands;',c);
-for(const id of ['sword','bow','spawnEgg','cobweb','enderPearl','meat','potion']){
+for(const id of ['sword','mace','bow','spawnEgg','cobweb','enderPearl','meat','potion']){
  const equipment=[];equipment[0]={id};equipment[40]={id:'shield'};calls=[];c.drawHands(equipment,0);assert(calls.length>=3);
  for(const d of calls)for(const v of d.slice(1,7))assert(Number.isFinite(v),'first-person item geometry');
  assert(!calls.some(d=>d[4]===.55&&d[5]===.73),'body does not obstruct eye');

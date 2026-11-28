@@ -31,8 +31,8 @@ a.resetArenaCreatures();a.spawnArenaMonster('host',{x:300,y:0,z:0});const rows=a
 c.room.seat='host';events=[];for(let i=0;i<4;i++)a.receiveArenaCreatureEvent(c.room,'arenaSpawn',['r'+i,{x:300,y:0,z:29},1,1]);assert.equal(a.arenaCreatures.filter(x=>x.owner==='guest').length,3);assert.equal(events.at(-1)[2],false);
 // A minion lands a telegraphed hit on its owner's opponent, not its owner.
 a.resetArenaCreatures();Object.assign(c.player,{x:300,y:0,z:-30,hp:5,inv:0,attackCD:0,climbing:null,grounded:true});a.spawnArenaMonster('guest',{x:300,y:0,z:-28.8});for(let i=0;i<90;i++){c.worldTime+=.02;a.updateArenaCreatures(.02);}assert.equal(c.player.hp,4);assert(c.player.knockTime>0);
-assert(html.includes("if(k==='c')selectSlot(7)"));assert(html.includes("[7,'spawnEgg',3]"));
-console.log('PASS: directional / collision-safe knockback, webs reduce knockback, Space climbs, empty arena, eggs in slot 8 / C, 3 per owner / round, 5 HP, friendly summons, damage, ground meat drops, snapshots, guest quotas and minion attacks.');
+assert(html.includes("if(k==='c')selectSlot(7)"));assert(html.includes("[7,'mace',1]"));assert(html.includes("[10,'spawnEgg',3]"));
+console.log('PASS: directional / collision-safe knockback, webs reduce knockback, Space climbs, empty arena, mace in slot 8 / C and eggs in backpack, 3 per owner / round, 5 HP, friendly summons, damage, ground meat drops, snapshots, guest quotas and minion attacks.');
 
 // Keep creature motion, climbing and attack cues in the shared snapshot.
 a.resetArenaCreatures();a.spawnArenaMonster('host',{x:300,y:0,z:0});

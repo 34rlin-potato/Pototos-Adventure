@@ -10,7 +10,7 @@ const c={Math,performance,console,COBWEB_RADIUS:1.05,cobwebs:[],keys:{},player:{
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},
  webArea:p=>p.area===c.api.arena?'arena':'world',currentRoomArea:()=>c.player.area===c.api.arena?'arena':'world',guestWorld:()=>false,
  collides:()=>false,wouldOverlapEnemy:()=>false,supportHeight:()=>0,wellDistance:()=>Infinity,inOcean:()=>false,inPond:()=>false,
- updateHUD:()=>{},burst:()=>{},jumpDust:()=>{},roomEvent:()=>{},arenaMode:()=>c.player.area===c.api.arena,endArena:()=>defeats++,finish:()=>defeats++};
+ deferMaceFallDamage:()=>false,updateHUD:()=>{},burst:()=>{},jumpDust:()=>{},roomEvent:()=>{},arenaMode:()=>c.player.area===c.api.arena,endArena:()=>defeats++,finish:()=>defeats++};
 vm.createContext(c);vm.runInContext(core+web+movement+fall+physics+';globalThis.api={arena,ARENA_ACTOR_HEIGHT,arenaVertical,cobwebSpeed,cobwebStepScale,cobwebVerticalNext,move,fallDamageForDrop,updateVertical};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT;
 // Exact thresholds, half hearts and fatal falls even with bonus maximum health.
 for(const [height,damage] of [[0,0],[3.99,0],[4,1.5],[5,1.5],[5.99,1.5],[6,3],[7.99,3],[8,4],[9.99,4],[10,20],[11,20]])assert.equal(a.fallDamageForDrop(height*H,20),damage,'height '+height);

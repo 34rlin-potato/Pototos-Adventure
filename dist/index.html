@@ -186,7 +186,7 @@
 #partnerCompassLabel { text-align: center; }
 #roomHud { position: fixed; z-index: 2; left: 50%; top: 13px; transform: translateX(-50%); padding: 7px 12px; border-radius: 8px; background: #163a31ed; color: #f6e8ac; font: 700 12px ui-monospace, monospace; pointer-events: none; }
 #leaveOnlineGame { display: block; margin: 10px auto 0; }
-</style></head><body><canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, F to eat or drink the selected item or interact, C for spawn eggs, F5 to switch camera view, Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find six crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 6 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / X / C</span> Slots 5 / 9 / 8 &nbsp; <span class="key">F5</span> Camera view · <span class="key">R</span> Reset camera · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
+</style></head><body><canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, F to eat or drink the selected item or interact, C for the Wind Burst II mace, F5 to switch camera view, Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find six crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 6 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / X / C</span> Slots 5 / 9 / 8 &nbsp; <span class="key">F5</span> Camera view · <span class="key">R</span> Reset camera · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
 <div id="roomHud" class="hidden"></div><div id="partnerCompass" class="hidden" role="group" aria-label="Partner compass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="partnerArrow" d="M12 4 18 19 12 15 6 19Z" fill="#a6f4d4"/></svg><span id="partnerCompassLabel"></span></div><div id="hotbar" class="hidden" aria-label="Equipped items"><span id="heldLabel"></span><div id="hudOffhand"></div><div id="hudBar" class="inv-row"></div><div id="hudArmor" aria-label="Worn armor"></div></div><div id="wallet" class="hidden"></div><div id="bowAim" class="hidden" aria-hidden="true"><div id="bowCharge"><span></span></div></div>
 <div id="inventory" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
   <div class="inventory-panel">
@@ -215,7 +215,7 @@
 <div id="shop" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="shopName"><div class="card">
 <div class="tag">ACORN CROSSING</div><h1 id="shopName"></h1><p id="shopGreeting"></p><p id="shopBalance"></p>
 <div id="shopOffers"></div><p id="shopStatus" role="status"></p><div class="shop-buttons"><button id="sellMeat">Sell 1 meat · +2 coins</button><button id="closeShop">Back · Esc</button></div></div></div>
-<div class="veil hidden" id="journal"><div class="card"><div class="tag">WILDWOOD FIELD NOTES</div><h1>Discovery Journal</h1><p id="journalCount"></p><ul id="journalEntries"></ul><button id="closeJournal">Back to the adventure</button></div></div><div class="veil hidden" id="lockPause"><div class="card"><div class="tag" id="lockTag">ADVENTURE PAUSED</div><h1>Ready, brave spud?</h1><p><span id="lockHint">Click to lock your mouse and continue.</span><br>Move your mouse to look. Left-click to attack.<br>Right-click to use your offhand. E opens inventory. Z selects slot 5; X selects slot 9; C selects spawn eggs in slot 8.</p><button id="resume">Resume & lock mouse →</button><button id="leaveOnlineGame" class="hidden">Leave Room</button></div></div><div id="bossHUD" class="hidden" style="position:fixed;top:155px;left:50%;transform:translateX(-50%);width:min(360px,70vw);text-align:center;background:#17392ee8;padding:12px 18px;border-radius:12px;pointer-events:none"><div style="font-size:12px;letter-spacing:2px;color:#ffdfa1">SHRINE GUARDIAN</div><div style="height:9px;background:#3e4937;border-radius:8px;margin-top:8px;overflow:hidden"><div id="bossHP" style="height:100%;background:#efbd69;width:100%"></div></div><div id="bossHint" style="font-size:11px;margin-top:6px">Dodge the slam or raise your shield!</div></div><section class="veil title-screen" id="intro" aria-labelledby="titleName">
+<div class="veil hidden" id="journal"><div class="card"><div class="tag">WILDWOOD FIELD NOTES</div><h1>Discovery Journal</h1><p id="journalCount"></p><ul id="journalEntries"></ul><button id="closeJournal">Back to the adventure</button></div></div><div class="veil hidden" id="lockPause"><div class="card"><div class="tag" id="lockTag">ADVENTURE PAUSED</div><h1>Ready, brave spud?</h1><p><span id="lockHint">Click to lock your mouse and continue.</span><br>Move your mouse to look. Left-click to attack.<br>Right-click to use your offhand. E opens inventory. Z selects slot 5; X selects slot 9; C selects the Wind Burst II mace in slot 8.</p><button id="resume">Resume & lock mouse →</button><button id="leaveOnlineGame" class="hidden">Leave Room</button></div></div><div id="bossHUD" class="hidden" style="position:fixed;top:155px;left:50%;transform:translateX(-50%);width:min(360px,70vw);text-align:center;background:#17392ee8;padding:12px 18px;border-radius:12px;pointer-events:none"><div style="font-size:12px;letter-spacing:2px;color:#ffdfa1">SHRINE GUARDIAN</div><div style="height:9px;background:#3e4937;border-radius:8px;margin-top:8px;overflow:hidden"><div id="bossHP" style="height:100%;background:#efbd69;width:100%"></div></div><div id="bossHint" style="font-size:11px;margin-top:6px">Dodge the slam or raise your shield!</div></div><section class="veil title-screen" id="intro" aria-labelledby="titleName">
   <div class="title-panel">
     <h1 class="game-title" id="titleName">POTATO'S</h1>
     <p class="game-subtitle">Adventures</p>
@@ -2430,6 +2430,8 @@ const inventoryItemArt={
   "steelBoots":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5h9v23H2v-9h3Zm13 0h9v14h3v9H18Z\" fill=\"#6b80a3\"/><path d=\"M7 8h5v15H4v-3h3Zm13 0h5v12h3v3h-8Z\" fill=\"#d5e2f4\" stroke=\"none\"/><path d=\"M4 4h11v5H4Zm13 0h11v5H17Z\" fill=\"#c8d8ed\"/><path d=\"M2 25h12v5H2Zm16 0h12v5H18Z\" fill=\"#6d7690\"/><path d=\"M8 13h3m-3 4h3m10-4h3m-3 4h3\" stroke=\"#eff3e5\"/></g>"
 };
 for(const [id,art] of Object.entries(inventoryItemArt))ITEMS[id].art=art;
+ITEMS.mace={name:'Mace · Wind Burst II',kind:'mace',damage:2,windBurst:2,art:"<g transform=\"scale(.5)\" stroke=\"#394c60\" stroke-width=\"1.2\" stroke-linejoin=\"round\"><path d=\"m8 26 9-14 4 3-9 15Z\" fill=\"#54a7b5\"/><path d=\"m10 24 4 3m-2-6 4 3m-2-6 4 3\" stroke=\"#c4e5e4\"/><path d=\"m10 5 6-4 14 8-1 10-6 4-14-8Z\" fill=\"#69859d\"/><path d=\"m10 5 14 8 6-4-14-8Z\" fill=\"#dce7e7\"/><path d=\"m24 13-1 10 6-4 1-10Z\" fill=\"#405a77\"/><path d=\"m11 7 10 6-1 5-10-6Z\" fill=\"#9cbbc6\" stroke=\"none\"/><path d=\"m12 9 7 4\" stroke=\"#edfaff\"/><path d=\"M2 13q-2 5 4 5M2 21q3 4 7 1m15 4q6 2 6-4\" fill=\"none\" stroke=\"#b7eff5\" stroke-width=\"1.4\"/><path d=\"m26 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z\" fill=\"#dcbef6\" stroke=\"none\"/></g>"};
+const pendingMaceStrikes=new Map(),maceBursts=[];let nextMaceStrike=0,deferredMaceFall=null;
 const HOTBAR_SIZE=9,STORAGE_SIZE=36,OFFHAND=40;
 const armorNames=['helmet','chest','legs','boots'];
 const inventory=Array(OFFHAND+1).fill(null),arrows=[],pearls=[];
@@ -2487,8 +2489,9 @@ function refreshInventory(){
   inventoryHint.textContent=carried?'Holding '+ITEMS[carried.id].name+' ×'+carried.count:'Drag or click to move · Right-click to split · Shift-click to transfer';
 }
 function resetInventory(){
+  pendingMaceStrikes.clear();maceBursts.length=0;deferredMaceFall=null;
   inventory.fill(null);
-  inventory[0]=stack('sword');inventory[2]=stack('bow');inventory[8]=stack('enderPearl',3);inventory[9]=stack('arrow',16);
+  inventory[0]=stack('sword');inventory[2]=stack('bow');inventory[7]=stack('mace');inventory[8]=stack('enderPearl',3);inventory[9]=stack('arrow',16);
   armorNames.forEach((id,i)=>{inventory[10+i]=stack(id);});
   inventory[OFFHAND]=stack('shield');
   selectedSlot=0;arrows.length=0;carried=null;carryOrigin=-1;dragSlot=-1;
@@ -2859,6 +2862,75 @@ function move(o,dx,dz){
   else if(cave&&caveMouth(cave,o.x,o.z)&&o.y<exteriorHeight(o.x,o.z)+.8)o.caveLayer=cave;
 }
 const COMBAT={jabCooldown:.2,sweepCooldown:5,doubleTapWindow:.3,jabRange:4,sweepRange:5.5};
+const MACE={range:3.2,cooldown:.95,smashThreshold:1.5,maxFall:64,maxDamage:8};
+function maceDamage(fall){return fall>=MACE.smashThreshold?Math.min(MACE.maxDamage,2+Math.floor(fall)*.5):2;}
+function validMaceStrike(info,damage){
+  return info&&typeof info.id==='string'&&info.id.length>0&&info.id.length<=60&&Number.isFinite(info.fall)&&info.fall>=0&&info.fall<=MACE.maxFall&&damage===maceDamage(info.fall);
+}
+function confirmMaceStrike(id,epoch){
+  const strike=pendingMaceStrikes.get(id);
+  if(!strike||strike.confirmed||strike.rejected||strike.epoch!==epoch||(room&&epoch!==room.epoch)||strike.area!==currentRoomArea()||performance.now()-strike.created>1500||!started||won||player.hp<=0)return false;
+  strike.confirmed=true;
+  if(deferredMaceFall?.id===id)deferredMaceFall=null;
+  maceBursts.push({x:player.x,y:player.y+.08,z:player.z,area:strike.area,life:.55,smash:strike.smash});
+  burst(player.x,player.y+.3,player.z,[.67,.91,1]);
+  if(strike.smash){
+    // Level II: a fourteen-potato launch. Gravity, ceilings and webs still apply.
+    player.vy=Math.sqrt(40*7*ITEMS.mace.windBurst*ARENA_ACTOR_HEIGHT);
+    player.grounded=false;player.climbing=null;player.jumpBuffer=0;player.dash=0;
+    player.padSafeFall=false;player.fallPeak=player.y;
+    toast('Wind Burst II!');
+  }
+  return true;
+}
+function attackMace(){
+  if(!started||paused||won||player.shield||player.pvpStun>0||player.attackCD>1e-6||itemKind(inventory[selectedSlot]?.id)!=='mace'||arenaMode()&&!arenaFighting())return false;
+  const fallen=clamp(((player.fallPeak??player.y)-player.y)/ARENA_ACTOR_HEIGHT,0,MACE.maxFall);
+  const smash=!player.grounded&&!player.swimming&&player.vy<-.7&&fallen>=MACE.smashThreshold;
+  const fall=smash?fallen:0,epoch=room?.epoch??0;
+  const strike={id:epoch+'-'+(++nextMaceStrike),fall,damage:maceDamage(fall),smash,epoch,area:currentRoomArea(),created:performance.now(),confirmed:false};
+  pendingMaceStrikes.set(strike.id,strike);player.maceSwing=strike;
+  player.attackCD=MACE.cooldown;player.attackType='mace';player.swing=.38;player.sprintStrike=false;player.lastSpaceTap=-Infinity;
+  attackPartner('mace');attackArenaCreatures('mace');
+  for(const enemy of [...enemies,...(boss?.active?[boss]:[])]){
+    const dx=enemy.x-player.x,dz=enemy.z-player.z;
+    if(enemy.hp<=0||Math.abs(player.y-enemyBase(enemy))>=2.4||!swordReaches('mace',player.angle,dx,dz))continue;
+    const before=enemy.hp;hitEnemy(enemy,dx,dz,1.35,strike.damage);
+    if(enemy.hp<before)confirmMaceStrike(strike.id,epoch);
+  }
+  return true;
+}
+function rejectMaceStrike(id,epoch){
+  const strike=pendingMaceStrikes.get(id);
+  if(strike&&strike.epoch===epoch&&!strike.confirmed)strike.rejected=true;
+}
+function deferMaceFallDamage(amount){
+  if(!room||room.bot)return false;
+  const now=performance.now();
+  for(const strike of pendingMaceStrikes.values()){
+    if(!strike.smash||!strike.awaiting||strike.confirmed||strike.rejected||strike.epoch!==room.epoch||strike.area!==currentRoomArea()||now-strike.created>=1500)continue;
+    deferredMaceFall={id:strike.id,amount,epoch:room.epoch,area:strike.area,deadline:strike.created+1500};return true;
+  }
+  return false;
+}
+function updateMaceBursts(dt){
+  if(deferredMaceFall){
+    const fall=deferredMaceFall,strike=pendingMaceStrikes.get(fall.id);
+    if(won||!room||room.epoch!==fall.epoch||currentRoomArea()!==fall.area||strike?.confirmed)deferredMaceFall=null;
+    else if(strike?.rejected||performance.now()>=fall.deadline){deferredMaceFall=null;damageSelf(fall.amount);}
+  }
+  for(let i=maceBursts.length-1;i>=0;i--)if((maceBursts[i].life-=dt)<=0)maceBursts.splice(i,1);
+  const now=performance.now();for(const [id,strike] of pendingMaceStrikes)if(now-strike.created>2000)pendingMaceStrikes.delete(id);
+}
+function drawMaceBursts(){
+  const area=currentRoomArea();
+  for(const b of maceBursts){
+    if(b.area!==area)continue;
+    const phase=1-b.life/.55,radius=.35+phase*(b.smash?2.4:1.1);
+    draw(rippleRing,b.x,b.y,b.z,radius,1,radius,[.72,.94,1],0,0,8);
+    if(b.smash)draw(rippleRing,b.x,b.y+phase*.9,b.z,radius*.7,1,radius*.7,[.91,.97,1],0,0,8);
+  }
+}
 function spaceAttack(now=performance.now()/1000){
  if(!started||paused||won||player.shield)return;
  const interval=now-player.lastSpaceTap;
@@ -2868,6 +2940,7 @@ function spaceAttack(now=performance.now()/1000){
 }
 function swordReaches(type,facing,dx,dz){
   const distance=Math.hypot(dx,dz);
+  if(type==='mace')return distance<=MACE.range&&(distance===0||dx*Math.sin(facing)+dz*Math.cos(facing)>.25*distance);
   if(type==='sweep')return distance<=COMBAT.sweepRange;
   if(distance>COMBAT.jabRange)return false;
   const forward=dx*Math.sin(facing)+dz*Math.cos(facing);
@@ -2898,7 +2971,7 @@ function attack(type='jab'){
 function applyHitKnockback(actor,sourceDX,sourceDZ,kind='jab',sprintStrike=false){
   const length=Math.hypot(sourceDX,sourceDZ);if(!Number.isFinite(length)||length<.001)return;
   const ranged=kind==='arrow'||kind==='returnedArrow';
-  const speed=(kind==='sweep'?15:ranged?10:11)*(sprintStrike===true&&!ranged?1.5:1);
+  const speed=(kind==='mace'?16:kind==='sweep'?15:ranged?10:11)*(sprintStrike===true&&!ranged?1.5:1);
   actor.knockX=-sourceDX/length*speed;actor.knockZ=-sourceDZ/length*speed;actor.knockTime=.34;
   actor.vx=actor.vz=0;actor.dash=0;
   if(actor.climbing){actor.climbing=null;actor.navLadder=null;actor.ladderDetach=.5;}
@@ -2918,7 +2991,8 @@ function updateHitKnockback(actor,dt){
 function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null){
   if(enemy.hp<=0)return;
   if(guestWorld()){
-    roomEvent('hit',enemy.id,damage,arrow?'arrow':player.attackType,arrow?.x??player.x,arrow?.y??player.y,arrow?.z??player.z,player.angle%(Math.PI*2),!arrow&&player.sprintStrike===true);
+    if(!arrow&&player.attackType==='mace')player.maceSwing.awaiting=true;
+    roomEvent('hit',enemy.id,damage,arrow?'arrow':player.attackType,arrow?.x??player.x,arrow?.y??player.y,arrow?.z??player.z,player.angle%(Math.PI*2),!arrow&&player.sprintStrike===true,player.attackType==='mace'?{id:player.maceSwing.id,fall:player.maceSwing.fall}:null);
     return;
   }
   if(!(enemy.down>0)&&enemy.guardian==='shield'&&(-dx*Math.sin(enemy.angle)-dz*Math.cos(enemy.angle))>0){
@@ -3244,6 +3318,7 @@ function useMainHand(){
   if(player.shield)return beginParry();
   if(inventory[selectedSlot]?.id==='cobweb')return placeCobweb();
   const held=itemKind(inventory[selectedSlot]?.id);
+  if(held==='mace')return attackMace();
   if(held==='sword'){
     if(webCut.held&&harvestableWeb()&&!keys.q)return;
     if(keys.q){
@@ -3276,6 +3351,7 @@ function armoredDamage(amount){
 function combatHUD(){
   const held=itemKind(inventory[selectedSlot]?.id),attackHint=held==='bow'
     ?'Bow: '+(player.bowDraw?'DRAWING':player.bowCD>0?'READYING':'Hold LMB · release to fire')
+    :held==='mace'?'Mace · Wind Burst II: '+(player.attackCD>1e-6?player.attackCD.toFixed(1)+'s':'LMB · fall onto a target to smash')
     :held==='sword'?'Jab: '+(player.attackCD>1e-6?player.attackCD.toFixed(1)+'s':'READY')+'  ·  Sweep: '+(player.sweepCD>1e-6?player.sweepCD.toFixed(1)+'s':'READY')+'  ·  Q + LMB: Backstab':'';
   let nearest=null,nearestDistance=6;
   if(!variantSafeZone())for(const enemy of enemies){
@@ -3456,7 +3532,7 @@ const BOT_LEVELS={
 };
 function arenaKit(){
   const kit=Array(OFFHAND+1).fill(null);
-  for(const [i,id,count] of [[0,'sword',1],[1,'cobweb',5],[2,'bow',1],[3,'meat',10],[4,'potion',3],[7,'spawnEgg',3],[8,'enderPearl',3],[9,'arrow',10],[OFFHAND,'shield',1]])kit[i]=stack(id,count);
+  for(const [i,id,count] of [[0,'sword',1],[1,'cobweb',5],[2,'bow',1],[3,'meat',10],[4,'potion',3],[7,'mace',1],[8,'enderPearl',3],[9,'arrow',10],[10,'spawnEgg',3],[OFFHAND,'shield',1]])kit[i]=stack(id,count);
   return kit;
 }
 function grantArenaSupplies(){
@@ -3546,7 +3622,7 @@ function receiveBotHit(hit){
   burst(b.x,b.y+.8,b.z,[1,.68,.44]);
   if(before>=b.maxHP/2&&b.hp<b.maxHP/2)grantArenaSupplies();
   if(!b.hp){b.alive=false;b.action=null;b.shield=false;endArena('host');}
-  syncPracticeBot();
+  syncPracticeBot();return true;
 }
 function botHitPlayer(kind,point,velocity=null,returnId=null){
   const b=room.ai;
@@ -3852,14 +3928,15 @@ function hurtArenaCreature(c,kind,damage,source,seat){
   applyHitKnockback(c,source.x-c.x,source.z-c.z,kind,source.sprintStrike===true);
   burst(c.x,c.y+.7,c.z,[.93,.78,.43]);
   if(!c.hp)dropArenaMeat(c);
+  if(kind==='mace'&&source===player&&player.maceSwing)confirmMaceStrike(player.maceSwing.id,room.epoch);
   return true;
 }
 function attackArenaCreatures(kind){
   if(!arenaFighting())return;
   for(const c of arenaCreatures){
     if(c.hp<=0||c.kind==='monster'&&c.owner===room.seat||Math.abs(c.y-player.y)>2.2||!swordReaches(kind,player.angle,c.x-player.x,c.z-player.z)||!arenaSightClear(player,c))continue;
-    const damage=ITEMS[inventory[selectedSlot]?.id]?.damage||1;
-    if(guestWorld())roomEvent('arenaCreatureHit',c.id,kind,damage,{x:player.x,y:player.y,z:player.z,angle:player.angle,sprintStrike:player.sprintStrike===true},room.epoch,arenaState.round);
+    const damage=kind==='mace'?player.maceSwing.damage:ITEMS[inventory[selectedSlot]?.id]?.damage||1;
+    if(guestWorld()){if(kind==='mace')player.maceSwing.awaiting=true;roomEvent('arenaCreatureHit',c.id,kind,damage,{x:player.x,y:player.y,z:player.z,angle:player.angle,sprintStrike:player.sprintStrike===true,mace:kind==='mace'?{id:player.maceSwing.id,fall:player.maceSwing.fall}:null},room.epoch,arenaState.round);}
     else hurtArenaCreature(c,kind,damage,player,room.seat);
   }
 }
@@ -3916,12 +3993,13 @@ function receiveArenaCreatureEvent(session,type,args){
   }
   if(type==='arenaCreatureHit'&&session.seat==='host'){
     const [id,kind,damage,point,epoch,round]=args,pose=session.latestPose,c=arenaCreatures.find(c=>c.id===id);
-    if(!arenaFighting()||!c||!pose?.alive||epoch!==pose.epoch||round!==arenaState.round||!['jab','backstab','sweep','arrow'].includes(kind)||![1,2].includes(damage)||!point||![point.x,point.y,point.z].every(Number.isFinite))return true;
+    if(!arenaFighting()||!c||!pose?.alive||epoch!==pose.epoch||round!==arenaState.round||!['jab','backstab','sweep','mace','arrow'].includes(kind)||!point||![point.x,point.y,point.z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(point.mace,damage):![1,2].includes(damage)))return true;
+    if(kind==='mace'&&pose.weapon!=='mace')return true;
     if(kind==='arrow'){
       if(![point.vx,point.vz].every(Number.isFinite)||Math.hypot(point.x-c.x,point.z-c.z)>1.1||Math.abs(point.y-c.y)>.1+1.6)return true;
       hurtArenaCreature(c,kind,damage,{x:c.x-point.vx,z:c.z-point.vz},'guest');
     }else if(Math.hypot(point.x-pose.x,point.z-pose.z)<2&&Math.abs(point.y-c.y)<2.4&&Number.isFinite(point.angle)&&swordReaches(kind,point.angle,c.x-point.x,c.z-point.z)&&arenaSightClear(point,c)){
-      const now=performance.now();c.remoteHits??={};if(now-(c.remoteHits.guest??-Infinity)<150)return true;c.remoteHits.guest=now;hurtArenaCreature(c,kind,damage,point,'guest');
+      const now=performance.now();c.remoteHits??={};if(now-(c.remoteHits.guest??-Infinity)<(kind==='mace'?850:150))return true;c.remoteHits.guest=now;if(hurtArenaCreature(c,kind,damage,point,'guest')&&kind==='mace')roomEvent('maceConfirm',point.mace.id,epoch);
     }
     return true;
   }
@@ -4364,19 +4442,21 @@ function sendPlayerHit(kind,point,damage,velocity=null,returnId=null){
   for(const [key,pending] of room.pvpPending){
     if(now>pending.expires)room.pvpPending.delete(key);
   }
-  const hit={id,kind,x:point.x,y:point.y,z:point.z,damage,
+  const mace=kind==='mace'?player.maceSwing:null;
+  const hit={id,kind,x:point.x,y:point.y,z:point.z,damage,mace:mace?{id:mace.id,fall:mace.fall}:null,
     facing:player.angle%(Math.PI*2),area:currentRoomArea(),
     epoch:room.epoch,targetEpoch:target.epoch,sprintStrike:velocity==null&&player.sprintStrike===true&&player.swing>0,
     vx:velocity?.vx||0,vy:velocity?.vy||0,vz:velocity?.vz||0,returnId};
-  room.pvpPending.set(id,{kind,damage,epoch:room.epoch,targetEpoch:target.epoch,expires:now+8000});
-  if(room.bot)receiveBotHit(hit);else roomEvent('playerHit',hit);
+  room.pvpPending.set(id,{kind,damage,maceId:mace?.id,epoch:room.epoch,targetEpoch:target.epoch,expires:now+8000});
+  if(mace&&!room.bot)mace.awaiting=true;
+  if(room.bot){if(receiveBotHit(hit)&&mace)confirmMaceStrike(mace.id,room.epoch);}else roomEvent('playerHit',hit);
 }
 function attackPartner(type){
   const peer=combatPartner();
   if(peer&&arenaMode()&&!arenaSightClear(player,peer))return;
   if(!peer||Math.abs(peer.y-player.y)>2.4||
      !swordReaches(type,player.angle,peer.x-player.x,peer.z-player.z))return;
-  sendPlayerHit(type,player,ITEMS[inventory[selectedSlot]?.id]?.damage||1);
+  sendPlayerHit(type,player,type==='mace'?player.maceSwing.damage:ITEMS[inventory[selectedSlot]?.id]?.damage||1);
 }
 function arrowHitsPartner(arrow){
   const peer=combatPartner();
@@ -4401,9 +4481,9 @@ function receivePlayerHit(session,hit){
   const peer=combatPartner();
   if(!peer||!hit||won||player.hp<=0||hit.area!==currentRoomArea()||
      hit.targetEpoch!==session.epoch||hit.epoch!==peer.epoch)return;
-  if(!['jab','sweep','backstab','arrow','returnedArrow'].includes(hit.kind)||
+  if(!['jab','sweep','backstab','mace','arrow','returnedArrow'].includes(hit.kind)||
      ![hit.id,hit.x,hit.y,hit.z,hit.facing,hit.damage,hit.vx,hit.vy,hit.vz].every(Number.isFinite)||
-     !Number.isSafeInteger(hit.id)||(hit.damage!==1&&hit.damage!==2))return;
+     !Number.isSafeInteger(hit.id)||(hit.kind==='mace'?!validMaceStrike(hit.mace,hit.damage):(hit.damage!==1&&hit.damage!==2)))return;
   const ranged=hit.kind==='arrow'||hit.kind==='returnedArrow';
   if(ranged){
     if(Math.hypot(hit.x-player.x,hit.z-player.z)>1.5||hit.y<player.y-.5||hit.y>player.y+2)return;
@@ -4415,26 +4495,29 @@ function receivePlayerHit(session,hit){
       session.pvpPending.delete(hit.returnId);
     }else if(peer.weapon!=='bow'&&peer.offhand!=='bow')return;
   }else{
-    if(peer.weapon!=='sword'||Math.hypot(hit.x-peer.x,hit.z-peer.z)>3||
+    if(peer.weapon!==(hit.kind==='mace'?'mace':'sword')||Math.hypot(hit.x-peer.x,hit.z-peer.z)>3||
        Math.abs(player.y-hit.y)>2.4||
        !swordReaches(hit.kind,hit.facing,player.x-hit.x,player.z-hit.z))return;
     const now=performance.now();
-    if(now-(session.lastPlayerMelee??-Infinity)<150)return;
+    if(now-(session.lastPlayerMelee??-Infinity)<(hit.kind==='mace'?850:150))return;
     session.lastPlayerMelee=now;
   }
   if(!ranged&&arenaMode()&&!arenaSightClear(hit,player))return;
   const dx=ranged?-hit.vx:hit.x-player.x,dz=ranged?-hit.vz:hit.z-player.z;
   if(tryParry(dx,dz)){
+    if(hit.kind==='mace')roomEvent('maceReject',hit.mace.id,hit.epoch);
     if(ranged&&hit.kind==='arrow')returnPlayerArrow(hit);
     else if(!ranged)roomEvent('playerParry',hit.id,session.epoch);
     return;
   }
-  if(player.inv>0||player.dash>0)return;
+  if(player.inv>0||player.dash>0){if(hit.kind==='mace')roomEvent('maceReject',hit.mace.id,hit.epoch);return;}
   if(shieldBlocks(dx,dz)){
+    if(hit.kind==='mace')roomEvent('maceReject',hit.mace.id,hit.epoch);
     burst(player.x,player.y+1,player.z,[.6,.85,1]);return;
   }
   const beforeHP=player.hp;
   player.hp=Math.max(0,player.hp-armoredDamage(hit.damage));
+  if(hit.kind==='mace')roomEvent('maceConfirm',hit.mace.id,hit.epoch);
   if(arenaMode()&&beforeHP>=player.maxHP/2&&player.hp<player.maxHP/2)roomEvent('arenaSupply',hit.id,hit.epoch,arenaState.round);
   player.inv=.5;
   applyHitKnockback(player,dx,dz,hit.kind,hit.sprintStrike===true);
@@ -4450,15 +4533,18 @@ function receivePlayerHit(session,hit){
 }
 function receivePlayerParry(session,id,defenderEpoch){
   const pending=session.pvpPending?.get(id);
-  if(!pending||!['jab','sweep','backstab'].includes(pending.kind)||
+  if(!pending||!['jab','sweep','backstab','mace'].includes(pending.kind)||
      pending.epoch!==session.epoch||pending.targetEpoch!==defenderEpoch||
      performance.now()>pending.expires)return;
   session.pvpPending.delete(id);
+  if(pending.maceId)rejectMaceStrike(pending.maceId,session.epoch);
   player.pvpStun=.9;player.shield=false;player.swing=0;player.bowDraw=null;
   player.vx=player.vz=0;
   toast('Your strike was parried! Staggered.');
 }
 function receiveRoomEvent(session,type,args){
+  if(type==='maceConfirm'){confirmMaceStrike(args[0],args[1]);return;}
+  if(type==='maceReject'){rejectMaceStrike(args[0],args[1]);return;}
   if(receiveArenaMeatEvent(session,type,args)||receiveArenaCreatureEvent(session,type,args))return;
   if(arenaMode()&&type==='arenaRematch'){
     if(session.seat==='host'&&arenaState.stage==='finished'&&args[0]===arenaState.round){arenaState.guestReady=true;tryArenaRematch();}return;
@@ -4501,20 +4587,22 @@ function receiveRoomEvent(session,type,args){
         resolveParry(pending.attacker,pending.projectile,pending.amount,true);
       }
     }else if(type==='hit'&&target.area==='world'){
-      const [id,damage,kind,x,y,z,attackFacing,sprintStrike]=args;
-      if(![id,damage,x,y,z].every(Number.isFinite)||damage<1||damage>2)return;
+      const [id,damage,kind,x,y,z,attackFacing,sprintStrike,maceInfo]=args;
+      if(![id,damage,x,y,z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(maceInfo,damage):damage<1||damage>2))return;
       const enemy=id===SHRINE_BOSS_ID?boss:enemies.find(e=>e.id===id);
       if(!enemy||enemy.hp<=0)return;
-      if(!['arrow','jab','sweep','backstab'].includes(kind))return;
+      if(!['arrow','jab','sweep','backstab','mace'].includes(kind)||kind==='mace'&&target.weapon!=='mace')return;
       const arrow=kind==='arrow',source={x,y,z};
       if(!arrow&&Math.hypot(x-target.x,z-target.z)>8)return;
-      const reach=arrow?3:kind==='sweep'?7.5:6;
+      const reach=arrow?3:kind==='mace'?MACE.range:kind==='sweep'?7.5:6;
       const dx=enemy.x-source.x,dz=enemy.z-source.z;
       if(Math.hypot(dx,dz)>reach||Math.abs(source.y-enemyBase(enemy))>4)return;
       if(kind==='backstab'&&(!Number.isFinite(attackFacing)||Math.abs(attackFacing)>Math.PI*2||
         !swordReaches(kind,attackFacing,dx,dz)))return;
       const direction=arrow?{x:enemy.x-target.x,z:enemy.z-target.z}:{x:dx,z:dz};
-      hitEnemy(enemy,direction.x,direction.z,(kind==='sweep'?1.8:.65)*(!arrow&&sprintStrike===true?1.5:1),damage,true);
+      const before=enemy.hp;
+      hitEnemy(enemy,direction.x,direction.z,(kind==='mace'?1.35:kind==='sweep'?1.8:.65)*(!arrow&&sprintStrike===true?1.5:1),damage,true);
+      if(kind==='mace')roomEvent(enemy.hp<before?'maceConfirm':'maceReject',maceInfo.id,target.epoch);
     }else if(type==='hunt'&&target.area==='world'){
       const animal=wildlife[args[0]];
       if(!animal||animal.defeated)return;
@@ -5349,7 +5437,7 @@ function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;w
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
- updateWebCut(dt);updateArrows(dt);updatePearls(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-terrainHeight(g.x,g.z))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,terrainHeight(g.x,g.z)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All six! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press F to enter the final Sunstone Trial.':'Return to the shrine and press F to place the gems.';}document.querySelector('#region').textContent=player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
+ updateMaceBursts(dt);updateWebCut(dt);updateArrows(dt);updatePearls(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-terrainHeight(g.x,g.z))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,terrainHeight(g.x,g.z)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All six! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press F to enter the final Sunstone Trial.':'Return to the shrine and press F to place the gems.';}document.querySelector('#region').textContent=player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
 function smoothTurn(current,target,dt){let delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+delta*(1-Math.exp(-12*dt));}
 const brown=[.66,.43,.23],green=[.19,.4,.22],stone=[.55,.61,.49];
 function rockHeight(x,z){
@@ -5406,7 +5494,7 @@ function updateVertical(dt){
     player.fallPeak=player.y;
     const safePadLanding=player.padSafeFall;player.padSafeFall=false;
     const damage=fallDamageForDrop(drop,player.hp);
-    if(!wasGrounded&&!safePadLanding&&damage>0)damageSelf(damage);
+    if(!wasGrounded&&!safePadLanding&&damage>0&&!deferMaceFallDamage(damage))damageSelf(damage);
   }
 }
 function pearlActor(pose){return webActor(pose);}
@@ -5628,13 +5716,14 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
   const right=[Math.cos(yaw),0,-Math.sin(yaw)];
   const up=[-right[2]*forward[1],right[2]*forward[0]-right[0]*forward[2],right[0]*forward[1]];
   const active=player.swing>0,sweep=active&&player.attackType==='sweep',rush=active&&player.sprintStrike===true;
-  const duration=sweep?.45:rush?.24:.16,progress=active?clamp(1-player.swing/duration,0,1):0;
+  const mace=active&&player.attackType==='mace';
+  const duration=mace?.38:sweep?.45:rush?.24:.16,progress=active?clamp(1-player.swing/duration,0,1):0;
   const thrust=active?Math.sin(progress*Math.PI):0,bob=player.grounded?Math.sin(player.walkPhase*2)*.012*player.walkBlend:0;
   function part(model,x,y,z,sx,sy,sz,color){
     const point=eye.map((v,i)=>v+right[i]*x+up[i]*(y+bob)+forward[i]*z);
     draw(model,...point,sx,sy,sz,color,yaw+Math.PI,0,HERO_SURFACE,0,-pitch);
   }
-  const x=.29-(sweep?.28*thrust:0),y=-.27+(rush?.20*Math.sin(progress*Math.PI*2):0),z=.48+thrust*(rush?.30:.15);
+  const x=.29-(sweep?.28*thrust:0),y=-.27+(mace?.30*Math.sin(progress*Math.PI*2):rush?.20*Math.sin(progress*Math.PI*2):0),z=.48+thrust*(rush?.30:.15);
   const main=itemKind(equipment[heldSlot]?.id),offhand=itemKind(equipment[OFFHAND]?.id),skin=[.82,.63,.41];
   part(sphere,x,y,z,.095,.10,.12,skin);
   const shieldX=-.29+.15*player.shieldPose,shieldZ=.48+.10*player.shieldPose;
@@ -5642,6 +5731,12 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
   if(main==='sword'){
     part(cube,x,y+.29,z+.12,.035,.27,.035,[.82,.89,.87]);
     part(cube,x,y+.035,z+.12,.145,.035,.045,[.84,.71,.35]);
+  }else if(main==='mace'){
+    part(cube,x,y+.17,z+.12,.030,.23,.032,[.25,.57,.65]);
+    part(cube,x,y+.40,z+.12,.17,.115,.135,[.52,.65,.75]);
+    part(cube,x,y+.49,z+.12,.165,.022,.13,[.83,.91,.94]);
+    part(cube,x,y+.40,z-.017,.13,.055,.012,[.65,.89,.94]);
+    part(sphere,x+.14,y+.49,z-.025,.016,.016,.016,[.88,.73,1]);
   }else if(main==='bow'||offhand==='bow'){
     const bx=main==='bow'?x:shieldX;
     for(let i=-4;i<=4;i++)part(sphere,bx,y+.12+i*.065,z+.12-i*i*.008,.027,.05,.03,[.59,.36,.19]);
@@ -5663,8 +5758,8 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
 function hero(p=player,equipment=inventory,heldSlot=selectedSlot,cap=[.22,.45,.29]){
 if(p===player&&(cameraMode==='first'||cameraNearHero)){drawFirstPersonHands(equipment,heldSlot);return;}
 const visual=potatoVisualPose(p,potatoScene(p));
-const active=p.swing>0,sweep=active&&p.attackType==='sweep',backstab=active&&p.attackType==='backstab',sprintStrike=active&&p.sprintStrike===true;
-const progress=active?Math.max(0,Math.min(1,1-p.swing/(sweep?.45:sprintStrike?.24:.16))):0;
+const active=p.swing>0,sweep=active&&p.attackType==='sweep',backstab=active&&p.attackType==='backstab',sprintStrike=active&&p.sprintStrike===true,mace=active&&p.attackType==='mace';
+const progress=active?Math.max(0,Math.min(1,1-p.swing/(mace?.38:sweep?.45:sprintStrike?.24:.16))):0;
 const rush=sprintStrike?Math.sin(progress*Math.PI):0;
 const sweepTurn=sweep?smoothEdge(.04,.87,progress)*Math.PI*2:0;
 const poseAngle=p.angle+sweepTurn,co=Math.cos(poseAngle),si=Math.sin(poseAngle);
@@ -5676,7 +5771,7 @@ const step=Math.sin(gait)*pace;
 const idle=(1-pace)*Math.sin(time*2.55+p.x*.04);
 const airborne=!p.grounded&&!swim;
 const crouch=visual.land*.07;
-const lean=(sweep?.12*Math.sin(progress*Math.PI):walking?.12*pace+.08*running:0)+rush*.25;
+const lean=(sweep?.12*Math.sin(progress*Math.PI):walking?.12*pace+.08*running:0)+rush*.25+(mace?.18*Math.sin(progress*Math.PI):0);
 const tilt=visual.stun*.50+(swim?(active||p.shieldPose>.6?.55:.86+.18*pace):lean-visual.jump*.13+visual.fall*.13+visual.dash*.42-visual.hurt*.23+visual.climb*.08);
 const calm=walking&&pace<.08&&!active&&p.shieldPose<.1&&visual.hurt<.2&&visual.worried<.3&&visual.brow<.2;
 const happyBob=visual.cheer*Math.max(0,Math.sin(time*5))*.026;
@@ -5759,15 +5854,23 @@ const jab=active&&!sweep?smoothEdge(.09,.43,progress)*(1-smoothEdge(.48,.98,prog
 const windup=active&&!sweep?Math.sin(Math.PI*smoothEdge(0,.30,progress))*.13:0;
 const slash=sweep?Math.sin(Math.PI*smoothEdge(.02,.98,progress)):0;
 const readyPose=p.attackTell||0,healingPose=p.action?.kind==='heal'?.32:0;
-const handleX=.54-.075*jab+spread+.13*slash+balance-rush*.08,handleY=.92+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.13-climbHands)*(active?0:1);
+const handleX=.54-.075*jab+spread+.13*slash+balance-rush*.08,handleY=.92+(mace?.36*Math.sin(progress*Math.PI*2):0)+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.13-climbHands)*(active?0:1);
 const jabDirection=backstab?-1:1;
-const handleZ=.09+rush*.22+(step*.12+paddle*.37)*(1-jab)+jabDirection*(.40*jab-windup)+.16*slash-.15*readyPose-visual.dash*.18*(active?0:1);
+const handleZ=.09+(mace?.24*Math.sin(progress*Math.PI):0)+rush*.22+(step*.12+paddle*.37)*(1-jab)+jabDirection*(.40*jab-windup)+.16*slash-.15*readyPose-visual.dash*.18*(active?0:1);
 const reverseTurn=backstab?smoothEdge(0,.19,progress)*(1-smoothEdge(.70,1,progress)):0;
 const forwardAngle=.28*(1-jab)+slash*1.12-.5*readyPose-rush*.38;
 const weaponAngle=forwardAngle+(Math.PI-forwardAngle)*reverseTurn;
 const bladeX=Math.sin(weaponAngle), bladeZ=Math.cos(weaponAngle);
 const bladeHalf=sweep?.9:.68;
 const bladeCenter=.19+bladeHalf;
+if(equipped==='mace'){
+  part(cube,handleX,handleY+.24,handleZ+.12,.040,.28,.040,[.25,.57,.65]);
+  part(cube,handleX,handleY+.52,handleZ+.12,.24,.16,.19,[.52,.65,.75]);
+  part(cube,handleX,handleY+.65,handleZ+.12,.235,.025,.185,[.83,.91,.94]);
+  part(cube,handleX,handleY+.52,handleZ+.305,.19,.075,.015,[.65,.89,.94]);
+  for(const side of [-1,1])part(cube,handleX+side*.245,handleY+.52,handleZ+.12,.012,.09,.13,[.39,.49,.66]);
+  part(sphere,handleX+.20,handleY+.65,handleZ+.31,.022,.022,.022,[.88,.73,1]);
+}
 if(equipped==='cobweb')part(cobwebMesh,handleX,handleY-.1,handleZ+.14,.25,.25,.25,[.9,.95,.94]);
 if(equipped==='sword'&&(!swim||active)){
 part(cube,handleX+bladeX*bladeCenter,handleY,handleZ+bladeZ*bladeCenter,.065,.06,bladeHalf,[.82,.89,.87],weaponAngle);
@@ -6490,6 +6593,7 @@ function drawHealthBars(eye){
 }
 
 function drawEffects(){
+  drawMaceBursts();
   drawPearls();
   drawCobwebs();
   drawMeatDrops();
