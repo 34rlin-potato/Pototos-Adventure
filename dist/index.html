@@ -27,7 +27,7 @@
 #inventoryBar{margin-top:7px}
 .inv-slot{position:relative;width:var(--slot);height:var(--slot);padding:0;border:0;border-radius:0;background:#8b8b8b;box-shadow:inset 2px 2px #3f3f3f,inset -2px -2px #e3e3e3;display:grid;place-items:center;color:white;touch-action:manipulation}
 .inv-slot:hover,.inv-slot:focus-visible{background:#b0b0b0;outline:2px solid #fff;outline-offset:-2px}
-.inv-slot svg,#inventoryCursor svg{width:75%;height:75%;shape-rendering:crispEdges;pointer-events:none}
+.inv-slot svg,#inventoryCursor svg{width:80%;height:80%;shape-rendering:geometricPrecision;pointer-events:none}
 .inv-slot .ghost{opacity:.26}
 .stack-count,.slot-number{position:absolute;font:700 11px ui-monospace,monospace;text-shadow:1px 1px #111;pointer-events:none}
 .stack-count{bottom:3px;right:4px}
@@ -55,7 +55,7 @@
 #shop p{font-size:13px;line-height:1.5}
 #shopOffers{display:grid;gap:8px;margin:18px 0 12px}
 .shop-offer{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:#24463b;border:1px solid #d8ddb22b;border-radius:8px;padding:9px}
-.shop-offer svg{width:30px;height:30px;shape-rendering:crispEdges}
+.shop-offer svg{width:30px;height:30px;shape-rendering:geometricPrecision}
 .shop-offer strong{display:block;font-size:13px}
 .shop-offer small{font-size:11px;color:#cbd9ba}
 #shop .shop-offer button{margin:0;font-size:12px;padding:9px 10px;border:1px solid #d5dda87a;background:#d6dfaa;color:#234338}
@@ -446,6 +446,31 @@ function arenaSegmentBlocked(from,to,pad=.025){
   return false;
 }
 function arenaSightClear(a,b){return !arenaSegmentBlocked([a.x,a.y+.85,a.z],[b.x,b.y+.85,b.z]);}
+// Sample swept movement so a fast step cannot skip a web from any direction.
+function cobwebStepScale(x,y,z,dx,dy,dz,area='world'){
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/.12));
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    if(cobwebSpeed(x+dx*t,y+dy*t,z+dz*t,area)<1)return .25;
+  }
+  return 1;
+}
+function cobwebVerticalNext(actor,dt,area){
+  const speed=actor.vy||0,dy=(speed-20*dt)*dt;
+  if(cobwebStepScale(actor.x,actor.y,actor.z,0,dy,0,area)===1){actor.vy=speed-20*dt;return actor.y+actor.vy*dt;}
+  const steps=Math.max(1,Math.ceil((Math.abs(speed)+20*dt)*dt/.12)),tick=dt/steps;
+  let y=actor.y;
+  for(let i=0;i<steps;i++){
+    const scale=cobwebStepScale(actor.x,y,actor.z,0,((actor.vy||0)-20*tick)*tick,0,area);
+    actor.vy=(actor.vy||0)-20*tick*scale;
+    if(scale<1){
+      // Sticky drag also catches an existing fast fall or upward launch.
+      actor.vy=Math.max(-4,Math.min(4,actor.vy));actor.fallPeak=y;
+    }
+    y+=actor.vy*tick*scale;
+  }
+  return y;
+}
 function arenaVertical(actor,dt){
   if(arenaClimb(actor,dt))return;
   const oldY=actor.y,height=ARENA_ACTOR_HEIGHT;
@@ -459,8 +484,7 @@ function arenaVertical(actor,dt){
   actor.jumpBuffer=Math.max(0,(actor.jumpBuffer||0)-dt);
   if(actor.grounded){actor.y=floor;actor.vy=0;}
   else{
-    actor.vy=(actor.vy||0)-20*dt;
-    let next=oldY+actor.vy*dt;
+    let next=cobwebVerticalNext(actor,dt,'arena');
     for(const box of arenaObstacles){
       if(!arenaBoxOverlap(box,actor.x,actor.z,.12))continue;
       if(actor.vy>0&&oldY+height<=box.bottom+.035&&next+height>=box.bottom){next=box.bottom-height;actor.vy=0;}
@@ -2143,9 +2167,10 @@ function webArea(actor){
   if(actor.cave===waterfallCave||actor.caveLayer===waterfallCave)return 'waterfall';
   return 'world';
 }
-function cobwebSpeed(x,y,z,area='world'){
-  return cobwebs.some(web=>web.area===area&&Math.hypot(web.x-x,web.z-z)<COBWEB_RADIUS&&
-    y<web.y+1.65&&y+1.2>web.y)? .25:1;
+function cobwebSpeed(x,y,z,area='world',radius=.32,height=ARENA_ACTOR_HEIGHT){
+  // Check the whole body, including side contact and entering feet/head first.
+  return cobwebs.some(web=>web.area===area&&Math.hypot(web.x-x,web.z-z)<COBWEB_RADIUS+radius&&
+    y<web.y+1.65&&y+height>web.y)? .25:1;
 }
 function giveCobweb(count=1){
   if(count<=0)return;
@@ -2342,8 +2367,11 @@ for(const [id,base] of [['steelHelmet','helmet'],['steelChest','chest'],['steelL
   ITEMS[id]={...ITEMS[base],kind:base,name:ITEMS[base].name.replace('Trail','Steel'),protection:2,art:ITEMS[base].art.replaceAll('#527577','#536b8b').replaceAll('#a4b8b4','#c8d3e6').replaceAll('#aac3bf','#c8d3e6').replaceAll('#a6bab9','#c8d3e6')};
 }
 const itemKind=id=>ITEMS[id]?.kind||id;
-ITEMS.spawnEgg={name:'Monster Spawn Egg',max:3,art:'<ellipse cx="8" cy="9" rx="5" ry="6" fill="#b8c582"/><path d="M5 4h2v3H4V5zm4 4h3v3H9zm-4 4h2v2H5z" fill="#576b43"/>'};
+ITEMS.spawnEgg={name:'Sprout Buddy Spawn Egg',max:3,art:'<ellipse cx="8" cy="9" rx="5" ry="6" fill="#b8c582"/><path d="M5 4h2v3H4V5zm4 4h3v3H9zm-4 4h2v2H5z" fill="#576b43"/>'};
 ITEMS.enderPearl={name:'Ender Pearl',max:16,art:'<circle cx="8" cy="8" r="6" fill="#196c66"/><path d="M5 4h4v2H6v3H4V6z" fill="#88e1bb"/><path d="M9 10h3v2H9z" fill="#12463f"/>'};
+// Inventory, hotbar and item-tooltip art only; world equipment uses its existing meshes.
+const inventoryItemArt={"sword":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 22 9 18 24 3 29 3 29 8Z\" fill=\"#a4d5df\"/><path d=\"M12 19 26 5 29 3\" fill=\"none\" stroke=\"#f0ffff\" stroke-width=\"2\"/><path d=\"m8 17 9 9-3 2-9-9Z\" fill=\"#f4c365\"/><path d=\"m7 22 3 3-5 5-3-3Z\" fill=\"#6b9a89\"/><path d=\"m3 26 3 3\" stroke=\"#e7d1a0\"/><circle cx=\"11.8\" cy=\"21.5\" r=\"1.5\" fill=\"#5fb7ad\"/><path d=\"m23 12 3-3\" stroke=\"#719daa\"/><path d=\"m21 4 0-2m-1 1h2\" stroke=\"#ecffff\" stroke-width=\".9\"/></g>","steelSword":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 22-4-4L22 4l7-2-2 7Z\" fill=\"#a8bedf\"/><path d=\"M11 19 25 5 29 2\" fill=\"none\" stroke=\"#f5fbff\" stroke-width=\"2\"/><path d=\"m8 17 10 9-3 3-10-9Z\" fill=\"#e8dba5\"/><path d=\"m7 23 3 3-4 4-4-4Z\" fill=\"#627395\"/><path d=\"m3 26 4 3\" stroke=\"#c7d8ef\"/><path d=\"m12 19 3 3-3 3-3-3Z\" fill=\"#77dce3\"/><path d=\"m19 13 2 2m0-4 2 2\" stroke=\"#748bad\"/><path d=\"m25 1v4m-2-2h4\" stroke=\"#e8fbff\" stroke-width=\"1\"/></g>","bow":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3 25 16 7 29\" fill=\"none\" stroke=\"#f4e6c4\" stroke-width=\"1.5\"/><path d=\"M7 3C26 4 28 27 7 29l2-5c14-3 14-13 0-16Z\" fill=\"#bd8252\"/><path d=\"M10 5c13 4 15 17 1 22\" fill=\"none\" stroke=\"#edbf76\" stroke-width=\"2\"/><path d=\"m21 12 2 8-5 1-2-8Z\" fill=\"#688b76\"/><path d=\"M6 16h20m-4-3 5 3-5 3\" fill=\"none\" stroke=\"#dae8e1\"/><path d=\"m5 14 3 2-3 2\" fill=\"none\" stroke=\"#e6a96d\"/></g>","longbow":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 2 28 16 5 30\" fill=\"none\" stroke=\"#e7f3d4\"/><path d=\"M5 2C28 2 30 30 5 30l3-5c17-3 17-15 0-18Z\" fill=\"#4e8276\"/><path d=\"M9 4c15 4 18 20 0 24\" fill=\"none\" stroke=\"#a4cd95\" stroke-width=\"2\"/><path d=\"m22 11 2 10-5 1-2-10Z\" fill=\"#e8bc72\"/><path d=\"M5 16h23m-4-3 5 3-5 3\" fill=\"none\" stroke=\"#e3eff3\"/><path d=\"m7 24 3-2 1 4m-3-18 3 2 1-4\" fill=\"#d9e4ac\"/></g>","arrow":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 26 15-18m-10 21 12-18\" fill=\"none\" stroke=\"#d5b17f\" stroke-width=\"2.4\"/><path d=\"m19 8 9-6-3 10-3-2Z\" fill=\"#c0dce5\"/><path d=\"m22 10 5-6\" stroke=\"#f5ffff\"/><path d=\"m5 20 5 1-1 6-5 3 1-6-3-1Z\" fill=\"#fff0cc\"/><path d=\"m11 23 5 0-1 6-4 2 0-5-3-1Z\" fill=\"#91b9a5\"/><path d=\"m23 13 6-6-1 9-3-1Z\" fill=\"#a2bfd3\"/></g>","shield":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4q12-5 24 0v12c-1 7-7 12-12 15C9 27 4 22 4 16Z\" fill=\"#e2bd74\"/><path d=\"M7 6q9-3 18 0v10c-1 5-5 9-9 12-5-3-8-7-9-12Z\" fill=\"#527e74\"/><path d=\"M9 7q4-2 7-1v19q-6-4-7-10Z\" fill=\"#7fa393\" stroke=\"none\"/><path d=\"M16 22V10m0 7c-6 0-6-5-6-5 5 0 6 5 6 5m0-2c5 0 6-6 6-6-5 0-6 6-6 6\" fill=\"#c3d5a1\" stroke=\"#dce4b7\" stroke-width=\"1\"/><circle cx=\"7\" cy=\"6\" r=\"1\" fill=\"#fff0b8\" stroke=\"none\"/><circle cx=\"25\" cy=\"6\" r=\"1\" fill=\"#fff0b8\" stroke=\"none\"/></g>","meat":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m19 13 7-7c-1-3 3-5 4-2 3 0 3 4 0 5l-8 8Z\" fill=\"#f7e4bd\"/><path d=\"M3 17c1-7 9-10 16-6s7 12 1 16S2 28 3 17Z\" fill=\"#b96549\"/><path d=\"M5 16c2-5 7-7 12-4 4 2 6 7 2 10-4 4-14 1-14-6Z\" fill=\"#e99563\" stroke=\"none\"/><path d=\"m7 16 5-2m-3 6 7-2\" stroke=\"#ffe0a1\" stroke-width=\"2\"/><path d=\"m7 24 4 1m7-13 3 3\" stroke=\"#914a39\"/></g>","helmet":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 24V13C5 1 27 1 27 13v11h-7v-8h-8v8Z\" fill=\"#698f91\"/><path d=\"M8 13c0-9 15-11 16-2L8 15Z\" fill=\"#b6d6cf\" stroke=\"none\"/><path d=\"M4 13h24v4H4Z\" fill=\"#dfc184\"/><path d=\"M16 5v8m-8 6v3m16-3v3\" stroke=\"#daeae1\"/><path d=\"m16 10 3 4-3 4-3-4Z\" fill=\"#81bc94\"/></g>","chest":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 5 7-2 2 4h6l2-4 7 2 3 9-7 3v13H8V17l-7-3Z\" fill=\"#658c8c\"/><path d=\"m7 7 4-1 1 4h8l1-4 4 1 2 6-6 2v12H11V15l-6-2Z\" fill=\"#b7d2ca\" stroke=\"none\"/><path d=\"M9 17h14M9 24h14\" stroke=\"#719996\"/><path d=\"m16 13 4 4-4 5-4-5Z\" fill=\"#d6b775\"/><path d=\"m16 15 2 2-2 3-2-3Z\" fill=\"#70a693\" stroke=\"none\"/><path d=\"M7 28h18v3H7Z\" fill=\"#d1ae70\"/></g>","legs":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h20v27h-8V17h-4v13H6Z\" fill=\"#628c8c\"/><path d=\"M9 7h14v20h-3V14h-8v13H9Z\" fill=\"#b9d6ce\" stroke=\"none\"/><path d=\"M5 3h22v5H5Z\" fill=\"#b79561\"/><rect x=\"13\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\" fill=\"#f0d393\"/><path d=\"M7 20h7v5H7Zm11 0h7v5h-7Z\" fill=\"#80aaa5\"/><path d=\"M9 21h3m8 0h3\" stroke=\"#e7eee1\"/></g>","boots":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5h9v23H2v-9h3Zm13 0h9v14h3v9H18Z\" fill=\"#577d7c\"/><path d=\"M7 8h5v15H4v-3h3Zm13 0h5v12h3v3h-8Z\" fill=\"#a5c9c2\" stroke=\"none\"/><path d=\"M4 4h11v5H4Zm13 0h11v5H17Z\" fill=\"#e5cb92\"/><path d=\"M2 25h12v5H2Zm16 0h12v5H18Z\" fill=\"#8c785a\"/><path d=\"M8 13h3m-3 4h3m10-4h3m-3 4h3\" stroke=\"#eff3e5\"/></g>","cobweb":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\"><path d=\"M16 2v28M2 16h28M5 5l22 22M5 27 27 5\" stroke=\"#668c9e\" stroke-width=\"2.8\"/><path d=\"M16 2v28M2 16h28M5 5l22 22M5 27 27 5\" stroke=\"#e6f6fb\" stroke-width=\"1.3\"/><path d=\"m16 6 7 3 3 7-3 7-7 3-7-3-3-7 3-7Zm0 5 3 2 2 3-2 3-3 2-3-2-2-3 2-3Z\" stroke=\"#d8f0f4\" stroke-width=\"1.5\"/></g><circle cx=\"23\" cy=\"9\" r=\"1.6\" fill=\"#b7e6ec\"/><circle cx=\"9\" cy=\"23\" r=\"1.3\" fill=\"#fffbea\"/><path d=\"M25 24v4m-2-2h4\" stroke=\"#f5ffff\" stroke-width=\"1\"/></g>","potion":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 3h10v5H11Z\" fill=\"#cf9e68\"/><path d=\"M10 8h12v6c9 6 8 16-2 16h-8c-10 0-11-10-2-16Z\" fill=\"#b8d5e0\"/><path d=\"M8 19h16c4 6 1 9-5 9h-6c-6 0-9-3-5-9Z\" fill=\"#d88db7\" stroke=\"none\"/><path d=\"M10 9h12M10 12h3\" stroke=\"#f3f9ec\" stroke-width=\"2\"/><path d=\"M9 17 7 20v4\" stroke=\"#f3fbff\" stroke-width=\"2.3\"/><path d=\"M16 20c-5-5-7 2 0 6 7-4 5-11 0-6Z\" fill=\"#fff0da\" stroke=\"#b8759d\" stroke-width=\".8\"/><circle cx=\"22\" cy=\"24\" r=\"1\" fill=\"#f8cfdf\" stroke=\"none\"/></g>","spawnEgg":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19C5 12 10 3 16 3s11 9 11 16c0 7-5 11-11 11S5 26 5 19Z\" fill=\"#e5f2d5\"/><path d=\"M17 5c7 4 11 18 4 23 9-2 7-18-1-23Z\" fill=\"#b8d6ac\" stroke=\"none\"/><path d=\"M9 12c-1-2 2-5 4-4 2 2-1 5-4 4Zm12 1c3 0 4 4 1 4-4-1-4-4-1-4Z\" fill=\"#9fc4a5\" stroke=\"none\"/><path d=\"M10 16v3m12-3v3\" stroke=\"#344344\" stroke-width=\"2.5\"/><path d=\"M9.5 16h.2m11.8 0h.2\" stroke=\"#fffef2\" stroke-width=\".9\"/><ellipse cx=\"8\" cy=\"21\" rx=\"2.3\" ry=\"1.2\" fill=\"#efa3ad\" stroke=\"none\"/><ellipse cx=\"24\" cy=\"21\" rx=\"2.3\" ry=\"1.2\" fill=\"#efa3ad\" stroke=\"none\"/><path d=\"M13 21q1.5 3 3 0 1.5 3 3 0\" fill=\"none\" stroke-width=\"1.1\"/><path d=\"M16 6C7 5 9 0 16 3 20-2 25 2 16 6Z\" fill=\"#83b881\"/><path d=\"M8 14v1\" stroke=\"#fffef0\" stroke-width=\"1.4\"/></g>","enderPearl":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"16\" cy=\"16\" r=\"13\" fill=\"#255f65\"/><circle cx=\"15\" cy=\"15\" r=\"10\" fill=\"#5bb8ac\" stroke=\"none\"/><path d=\"M7 17c-1-8 5-13 12-9\" fill=\"none\" stroke=\"#c1f5d7\" stroke-width=\"3\"/><path d=\"M8 23c8 5 18-1 17-11\" fill=\"none\" stroke=\"#377e81\" stroke-width=\"2\"/><path d=\"m19 11 2 4 4 1-4 2-2 4-2-4-4-2 4-1Z\" fill=\"#cef5d9\" stroke=\"none\"/><circle cx=\"10\" cy=\"10\" r=\"1.8\" fill=\"#f0fff0\" stroke=\"none\"/><circle cx=\"12\" cy=\"24\" r=\"1\" fill=\"#86d9c4\" stroke=\"none\"/></g>","steelHelmet":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 24V13C5 1 27 1 27 13v11h-7v-8h-8v8Z\" fill=\"#6d87ae\"/><path d=\"M8 13c0-9 15-11 16-2L8 15Z\" fill=\"#e0eafa\" stroke=\"none\"/><path d=\"M4 13h24v4H4Z\" fill=\"#dfc184\"/><path d=\"M16 5v8m-8 6v3m16-3v3\" stroke=\"#daeae1\"/><path d=\"m16 10 3 4-3 4-3-4Z\" fill=\"#87cde3\"/></g>","steelChest":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4 5 7-2 2 4h6l2-4 7 2 3 9-7 3v13H8V17l-7-3Z\" fill=\"#6b80a1\"/><path d=\"m7 7 4-1 1 4h8l1-4 4 1 2 6-6 2v12H11V15l-6-2Z\" fill=\"#d8e3f4\" stroke=\"none\"/><path d=\"M9 17h14M9 24h14\" stroke=\"#8faac9\"/><path d=\"m16 13 4 4-4 5-4-5Z\" fill=\"#d6b775\"/><path d=\"m16 15 2 2-2 3-2-3Z\" fill=\"#78cce3\" stroke=\"none\"/><path d=\"M7 28h18v3H7Z\" fill=\"#d1ae70\"/></g>","steelLegs":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h20v27h-8V17h-4v13H6Z\" fill=\"#6d83a8\"/><path d=\"M9 7h14v20h-3V14h-8v13H9Z\" fill=\"#dae6f8\" stroke=\"none\"/><path d=\"M5 3h22v5H5Z\" fill=\"#7386a5\"/><rect x=\"13\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\" fill=\"#f0d393\"/><path d=\"M7 20h7v5H7Zm11 0h7v5h-7Z\" fill=\"#9cb8d8\"/><path d=\"M9 21h3m8 0h3\" stroke=\"#e7eee1\"/></g>","steelBoots":"<g transform=\"scale(.5)\" stroke=\"#344344\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5h9v23H2v-9h3Zm13 0h9v14h3v9H18Z\" fill=\"#6b80a3\"/><path d=\"M7 8h5v15H4v-3h3Zm13 0h5v12h3v3h-8Z\" fill=\"#d5e2f4\" stroke=\"none\"/><path d=\"M4 4h11v5H4Zm13 0h11v5H17Z\" fill=\"#c8d8ed\"/><path d=\"M2 25h12v5H2Zm16 0h12v5H18Z\" fill=\"#6d7690\"/><path d=\"M8 13h3m-3 4h3m10-4h3m-3 4h3\" stroke=\"#eff3e5\"/></g>"};
+for(const [id,art] of Object.entries(inventoryItemArt))ITEMS[id].art=art;
 const HOTBAR_SIZE=9,STORAGE_SIZE=36,OFFHAND=40;
 const armorNames=['helmet','chest','legs','boots'];
 const inventory=Array(OFFHAND+1).fill(null),arrows=[],pearls=[];
@@ -2759,10 +2787,13 @@ function wouldOverlapEnemy(actor,x,z){
 }
 function move(o,dx,dz){
   if(o.area===arena&&o.climbing)return;
-  const speed=cobwebSpeed(o.x,o.y??enemyBase(o),o.z,webArea(o));
-  dx*=speed;dz*=speed;
-  if(dx&&!collides(o.x+dx,o.z,o)&&!wouldOverlapEnemy(o,o.x+dx,o.z))o.x+=dx;
-  if(dz&&!collides(o.x,o.z+dz,o)&&!wouldOverlapEnemy(o,o.x,o.z+dz))o.z+=dz;
+  const area=webArea(o),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));
+  for(let i=0;i<steps;i++){
+    const speed=cobwebStepScale(o.x,o.y??enemyBase(o),o.z,dx/steps,0,dz/steps,area);
+    const stepX=dx/steps*speed,stepZ=dz/steps*speed;
+    if(stepX&&!collides(o.x+stepX,o.z,o)&&!wouldOverlapEnemy(o,o.x+stepX,o.z))o.x+=stepX;
+    if(stepZ&&!collides(o.x,o.z+stepZ,o)&&!wouldOverlapEnemy(o,o.x,o.z+stepZ))o.z+=stepZ;
+  }
   if(o!==player||o.area)return;
   const cave=walkCaveAt(o.x,o.z);
   if(o.caveLayer){if(!cave)o.caveLayer=null;}
@@ -3608,12 +3639,7 @@ const pendingArenaEggs=new Set();
 function resetArenaCreatures(){
   arenaMeatDrops.length=0;pendingArenaMeat.clear();arenaMeatGrants.clear();
   arenaCreatures.length=0;nextArenaCreature=0;arenaEggUses={host:0,guest:0};pendingArenaEggs.clear();
-  const species=['rabbit','fox','deer','boar'];
-  for(let i=0;i<4;i++){
-    let x=arena.cx+(i%2?1:-1)*(8+(i*7)%21),z=-24+(i*11)%48;
-    if(arenaSolidAt(x,arenaTerrainHeight(x,z),z)){x=arena.cx+(i%2?3:-3);z=-24+i*6;}
-    arenaCreatures.push({id:'wild-'+i,kind:species[i%4],x,y:arenaTerrainHeight(x,z),z,area:arena,hp:2,maxHP:2,angle:i*1.7,heading:i*1.7,grounded:true,vy:0,vx:0,vz:0,side:i%2?1:-1,wander:0,cd:0,down:0,phase:i});
-  }
+  // Arena rounds start empty. Creatures enter only through a player's spawn egg.
 }
 function arenaSpawnPoint(actor){
   for(const distance of [1.8,1.2,.65,0]){
@@ -3627,7 +3653,7 @@ function spawnArenaMonster(owner,point){
   if((arenaEggUses[owner]||0)>=3)return false;
   arenaEggUses[owner]++;
   arenaCreatures.push({id:'mob-'+arenaState.round+'-'+(++nextArenaCreature),kind:'monster',owner,...point,area:arena,hp:5,maxHP:5,angle:owner==='host'?0:Math.PI,grounded:true,vy:0,vx:0,vz:0,side:owner==='host'?1:-1,cd:.8,down:0});
-  burst(point.x,point.y+.5,point.z,[.70,.82,.49]);return true;
+  burst(point.x,point.y+.5,point.z,owner==='host'?[.71,.93,.79]:[.86,.77,.98]);return true;
 }
 function useArenaSpawnEgg(){
   if(!arenaMode()||!started||paused||won||player.shield||player.pvpStun>0||player.attackCD>0||inventory[selectedSlot]?.id!=='spawnEgg')return false;
@@ -3728,7 +3754,7 @@ function receiveArenaCreatureEvent(session,type,args){
     const spawned=valid&&spawnArenaMonster('guest',point);roomEvent('arenaSpawnAck',request,Boolean(spawned),epoch,round);return true;
   }
   if(type==='arenaSpawnAck'&&session.seat==='guest'){
-    const [request,ok,epoch,round]=args;if(epoch===room.epoch&&round===arenaState.round&&pendingArenaEggs.delete(request)&&!ok){giveArenaItem('spawnEgg',1);toast('No safe space for that monster. Egg returned.');}return true;
+    const [request,ok,epoch,round]=args;if(epoch===room.epoch&&round===arenaState.round&&pendingArenaEggs.delete(request)&&!ok){giveArenaItem('spawnEgg',1);toast('No safe space for your buddy. Egg returned.');}return true;
   }
   if(type==='arenaCreatureHit'&&session.seat==='host'){
     const [id,kind,damage,point,epoch,round]=args,pose=session.latestPose,c=arenaCreatures.find(c=>c.id===id);
@@ -3803,12 +3829,79 @@ function arenaCreatureVisual(c){
     down:smoothEdge(0,.22,c.down||0),air:!c.grounded&&!c.climbing?clamp(Math.abs(c.vy||0)/7,0,1):0,
     climb:c.climbing?1:0,weak:c.hp<=1?1:0};
 }
+function drawArenaBuddy(c,pose){
+  const seed=(Number(c.id.split('-').at(-1))||0)*.71,phase=c.stride||0;
+  const mint=c.owner==='host',coat=mint?[.65,.85,.72]:[.80,.72,.92];
+  const light=mint?[.82,.96,.84]:[.93,.86,.99],cream=[1,.94,.83],ink=[.19,.22,.25];
+  const co=Math.cos(c.angle),si=Math.sin(c.angle);
+  const bounce=Math.sin(phase*2)*.036*pose.walk+Math.sin(time*2.6+seed)*.012*(1-pose.walk);
+  const tilt=pose.walk*.06+pose.strike*.13-pose.brace*.08-pose.down*.66,cp=Math.cos(tilt),sp=Math.sin(tilt);
+  function part(model,x,y,z,sx,sy,sz,col,roll=0){
+    const py=(y-.22)*cp-z*sp+.22+bounce-pose.down*.08,pz=(y-.22)*sp+z*cp;
+    draw(model,c.x+x*co+pz*si,c.y+py,c.z-x*si+pz*co,sx,sy,sz,col,c.angle,0,0,roll,tilt);
+  }
+  const headTilt=Math.sin(time*1.5+seed)*.055*(1-pose.walk)+pose.brace*.035;
+  function head(model,x,y,z,sx,sy,sz,col,roll=0){
+    const dy=y-1.05,cr=Math.cos(headTilt),sr=Math.sin(headTilt);
+    part(model,x*cr-dy*sr,1.05+x*sr+dy*cr,z,sx,sy,sz,col,roll+headTilt);
+  }
+  function depth(x,y){return .04+.32*Math.sqrt(Math.max(.03,1-(x/.42)**2-((y-1.05)/.39)**2));}
+  function line(ax,ay,bx,by,width=.009,col=ink){
+    const x=(ax+bx)*.5,y=(ay+by)*.5;
+    head(cube,x,y,depth(x,y)+.018,Math.hypot(bx-ax,by-ay)*.5,width,.009,col,Math.atan2(by-ay,bx-ax));
+  }
+  // Plush pear-shaped body, oversized round head and a little cream tummy.
+  part(sphere,0,.59,0,.34,.40,.29,coat);
+  part(sphere,0,.56,.266,.235,.25,.045,cream);
+  part(sphere,0,.55,-.29,.12,.12,.12,light);
+  head(sphere,0,1.05,.04,.42,.39,.32,coat);
+  for(const side of [-1,1]){
+    const step=Math.sin(phase+side*Math.PI*.5)*pose.walk;
+    part(sphere,side*.21,.17+Math.max(0,step)*.075,.09+step*.10,.16,.13,.185,light,step*.09);
+    part(sphere,side*.395,.58+step*.06+pose.climb*.21-pose.down*.12,.06+pose.strike*.22+pose.climb*.13,.135,.18,.14,coat,side*(.20+pose.brace*.32-pose.strike*.24));
+    part(sphere,side*.395,.52+step*.06+pose.climb*.21-pose.down*.12,.178+pose.strike*.22+pose.climb*.13,.067,.065,.025,cream);
+    head(sphere,side*.34,1.33,.02,.14,.165,.11,coat,side*.34);
+    head(sphere,side*.35,1.345,.114,.070,.095,.022,[.97,.73,.77],side*.34);
+    const x=side*.16,y=1.09,z=depth(x,y)+.015;
+    const blink=(time+seed*1.7)%4.9<.12;
+    if(pose.hurt>.2||pose.down>.35){
+      line(x-.05,y-.005,x,y+.025,.011);line(x,y+.025,x+.05,y-.005,.011);
+    }else if(blink){line(x-.05,y,x+.05,y,.010);}
+    else{
+      head(sphere,x,y,z,.080,.105-pose.weak*.008,.032,ink);
+      head(sphere,x-.023,y+.037,z+.032,.028,.031,.009,[.96,.99,1]);
+      head(sphere,x+.031,y-.027,z+.033,.013,.015,.008,[.96,.99,1]);
+      head(sphere,x-.012,y-.054,z+.031,.007,.008,.006,[.72,.89,.96]);
+    }
+    head(sphere,side*.285,.975,depth(side*.285,.975)+.016,.085,.042,.019,[.99,.65,.70]);
+    head(sphere,side*.268,.986,depth(side*.268,.986)+.038,.024,.008,.005,[1,.84,.83]);
+    if(pose.brace>.15){line(x-side*.052,1.24,x+side*.028,1.22,.007,[.40,.38,.40]);}
+  }
+  head(sphere,0,1.005,.37,.024,.018,.018,[.48,.40,.42]);
+  // Tiny rounded w smile, rather than teeth or an angry monster face.
+  for(const side of [-1,1])for(let i=0;i<4;i++){
+    const a=i/4,b=(i+1)/4,smile=pose.hurt>.2?.009:.023;
+    line(side*a*.070,.948-Math.sin(a*Math.PI)*smile,side*b*.070,.948-Math.sin(b*Math.PI)*smile,.009);
+  }
+  // Two soft leaves sway with the head and identify the egg's little sprout buddy.
+  const sway=Math.sin(time*2+seed)*.08;
+  head(sphere,-.078,1.477,.025,.115,.052,.055,[.43,.71,.44],-.48+sway);
+  head(sphere,.065,1.505,.025,.105,.055,.055,[.65,.85,.48],.55+sway);
+  head(sphere,.068,1.515,.072,.048,.012,.009,[.85,.95,.64],.55+sway);
+  part(sphere,-.033,.60,.315,.042,.044,.014,[.94,.62,.65],-.5);
+  part(sphere,.033,.60,.315,.042,.044,.014,[.94,.62,.65],.5);
+  part(sphere,0,.565,.315,.045,.048,.014,[.94,.62,.65]);
+  if(pose.down>.5)for(let i=0;i<2;i++){
+    const angle=time*3+i*Math.PI;part(cube,Math.sin(angle)*.42,1.66,Math.cos(angle)*.32,.045,.045,.018,[1,.86,.48],angle);
+  }
+}
 function drawArenaCreatures(eye=null){
   if(!arenaMode())return;
   for(const c of arenaCreatures){
     if(c.hp<=0||!inView(c.x,c.y+.8,c.z,2))continue;
     if(eye){drawHealthBar(c.x,c.y+(c.kind==='deer'?2.1:1.7),c.z,c.hp,c.maxHP,eye,.8);continue;}
     const pose=arenaCreatureVisual(c),monster=c.kind==='monster',deer=c.kind==='deer',rabbit=c.kind==='rabbit',fox=c.kind==='fox';
+    if(monster){drawArenaBuddy(c,pose);continue;}
     const co=Math.cos(c.angle),si=Math.sin(c.angle),phase=pose.climb?time*6:c.stride||0,seed=c.phase??(Number(c.id.split('-').at(-1))||0)*.71;
     const color=monster?(c.owner==='host'?[.57,.75,.53]:[.71,.63,.81]):fox?[.82,.53,.31]:rabbit?[.85,.80,.70]:deer?[.72,.55,.36]:[.59,.49,.42];
     const h=monster?.76:deer?.85:rabbit?.30:.43,w=rabbit?.25:.38;
@@ -5122,6 +5215,15 @@ function swimSpeed(p,input){
   return p.shield?2.8:p.sprint&&input.w?4.8:3.2;
 }
 
+// One potato is the full standing body height, also used by arena collision.
+function fallDamageForDrop(drop,hp){
+  const potatoes=Math.max(0,drop)/ARENA_ACTOR_HEIGHT;
+  if(potatoes>=10-1e-7)return hp;
+  if(potatoes>=8-1e-7)return 4;
+  if(potatoes>=6-1e-7)return 3;
+  if(potatoes>=4-1e-7)return 1.5;
+  return 0;
+}
 function damageSelf(amount,cause='fall'){
   if(won||player.hp<=0)return;
   player.hp=Math.max(0,player.hp-amount);updateHUD();
@@ -5142,7 +5244,8 @@ function updateVertical(dt){
     const drop=Math.max(0,(player.fallPeak??previous)-player.y);
     player.fallPeak=player.y;
     const safePadLanding=player.padSafeFall;player.padSafeFall=false;
-    if(!wasGrounded&&!safePadLanding&&drop>3)damageSelf(Math.ceil((drop-3)*2)/2);
+    const damage=fallDamageForDrop(drop,player.hp);
+    if(!wasGrounded&&!safePadLanding&&damage>0)damageSelf(damage);
   }
 }
 function pearlActor(pose){return webActor(pose);}
@@ -5265,7 +5368,7 @@ function updateVerticalPhysics(dt){let p=player;
    return;
  }
  if(p.swimming){p.swimming=false;p.grounded=true;p.vy=0;}
- let floor=supportHeight(p.x,p.z);if(p.y>=7.7&&Math.abs(p.x-30)<1.9&&Math.abs(p.z-16)<1.65)floor=Math.max(floor,8);p.landing=Math.max(0,p.landing-dt*5);if(p.jumpBuffer>0&&p.grounded){if(!inPond(p.x,p.z)||floor>.12)jumpDust(p.x,floor,p.z);p.vy=7.5;p.grounded=false;p.jumpBuffer=0;}p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);if(p.grounded&&p.y-floor>1.2){p.grounded=false;p.vy=0;}if(p.grounded){p.y+=(floor-p.y)*(1-Math.exp(-20*dt));}else{p.vy-=20*dt;p.y+=p.vy*dt;if(p.vy<=0&&p.y<=floor){p.y=floor;p.vy=0;p.grounded=true;p.landing=1;}}p.cameraLift+=(p.y-p.cameraLift)*(1-Math.exp(-8*dt));}
+ let floor=supportHeight(p.x,p.z);if(p.y>=7.7&&Math.abs(p.x-30)<1.9&&Math.abs(p.z-16)<1.65)floor=Math.max(floor,8);p.landing=Math.max(0,p.landing-dt*5);if(p.jumpBuffer>0&&p.grounded){if(!inPond(p.x,p.z)||floor>.12)jumpDust(p.x,floor,p.z);p.vy=7.5;p.grounded=false;p.jumpBuffer=0;}p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);if(p.grounded&&p.y-floor>1.2){p.grounded=false;p.vy=0;}if(p.grounded){p.y+=(floor-p.y)*(1-Math.exp(-20*dt));}else{p.y=cobwebVerticalNext(p,dt,currentRoomArea());if(p.vy<=0&&p.y<=floor){p.y=floor;p.vy=0;p.grounded=true;p.landing=1;}}p.cameraLift+=(p.y-p.cameraLift)*(1-Math.exp(-8*dt));}
 function inPond(x,z){return Math.hypot(x-pond.x,z-pond.z)<pond.r-.2;}
 function drawWaterRipples(x,z,inland){
   const radiusLimit=inland?Math.min(1.35,pond.r-Math.hypot(x-pond.x,z-pond.z)-.04):1.15;
@@ -5486,7 +5589,17 @@ function heldBow(x,y,z){
 if(equipped==='bow'&&(!swim||p.bowDraw))heldBow(handleX,handleY,handleZ+.10);
 if(offhand==='bow'&&(!swim||p.bowDraw))heldBow(shieldX,shieldY,shieldZ+.10);
 if(equipped==='enderPearl')part(sphere,handleX,handleY,handleZ+.14,.15,.15,.15,[.13,.64,.59]);
-if(equipped==='spawnEgg'){part(sphere,handleX,handleY,handleZ+.14,.14,.2,.14,[.72,.77,.51]);part(sphere,handleX+.07,handleY+.07,handleZ+.24,.05,.06,.025,[.34,.42,.26]);}
+if(equipped==='spawnEgg'){
+  part(sphere,handleX,handleY,handleZ+.14,.16,.22,.16,[.88,.97,.83]);
+  for(const side of [-1,1]){
+    part(sphere,handleX+side*.071,handleY+.015,handleZ+.283,.021,.030,.010,[.19,.24,.23]);
+    part(sphere,handleX+side*.071-.006,handleY+.025,handleZ+.294,.007,.009,.003,[1,1,.97]);
+    part(sphere,handleX+side*.11,handleY-.035,handleZ+.254,.029,.013,.008,[.99,.69,.71]);
+    part(sphere,handleX+side*.047,handleY+.21,handleZ+.14,.064,.024,.034,side<0?[.43,.71,.44]:[.65,.85,.48],side*.45);
+  }
+  part(sphere,handleX,handleY-.046,handleZ+.296,.018,.010,.007,[.34,.38,.30]);
+  part(sphere,handleX-.070,handleY+.12,handleZ+.252,.034,.026,.012,[.65,.84,.68]);
+}
 if(equipped==='meat')part(sphere,handleX,handleY,handleZ+.16,.17,.11,.19,[.71,.39,.24]);
 if(offhand==='meat')part(sphere,shieldX,shieldY,shieldZ+.16,.17,.11,.19,[.71,.39,.24]);
 if(equipped==='potion')part(sphere,handleX,handleY,handleZ+.16,.13,.20,.13,[.64,.41,.73]);

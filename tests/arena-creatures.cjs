@@ -9,7 +9,7 @@ vm.createContext(c);vm.runInContext(core+knock+creatures+`;globalThis.api={arena
 const a=c.api;c.player.area=a.arena;
 c.collides=(x,z,actor)=>Math.abs(x-300)>33.75||Math.abs(z)>43.5||a.arenaSolidAt(x,actor.y||0,z);
 c.move=(actor,dx,dz)=>{if(actor.climbing)return;const slow=c.cobwebSpeed();if(!c.collides(actor.x+dx*slow,actor.z,actor))actor.x+=dx*slow;if(!c.collides(actor.x,actor.z+dz*slow,actor))actor.z+=dz*slow;};
-a.resetArenaCreatures();assert.equal(a.arenaCreatures.length,4);assert.equal(new Set(a.arenaCreatures.map(x=>x.kind)).size,4);
+a.resetArenaCreatures();assert.equal(a.arenaCreatures.length,0,'arena starts without automatic mobs');
 for(let i=0;i<3;i++){c.player.attackCD=0;assert(a.useArenaSpawnEgg());}
 c.player.attackCD=0;assert(!a.useArenaSpawnEgg());assert.equal(itemCount,0);assert.equal(a.arenaCreatures.filter(x=>x.kind==='monster'&&x.owner==='host').length,3);
 assert(!a.spawnArenaMonster('host',{x:300,y:0,z:-30}));
@@ -17,7 +17,7 @@ for(let i=0;i<3;i++)assert(a.spawnArenaMonster('guest',{x:300,y:0,z:30}));assert
 assert(a.arenaCreatures.filter(x=>x.kind==='monster').every(x=>x.hp===5&&x.maxHP===5));
 const foe=a.arenaCreatures.find(x=>x.owner==='guest');for(let i=0;i<4;i++)assert(a.hurtArenaCreature(foe,'jab',1,c.player,'host'));assert.equal(foe.hp,1);a.hurtArenaCreature(foe,'jab',1,c.player,'host');assert.equal(foe.hp,0);
 const ally=a.arenaCreatures.find(x=>x.owner==='host');assert(!a.hurtArenaCreature(ally,'jab',1,c.player,'host'));assert.equal(ally.hp,5);
-const animal=a.arenaCreatures[0];a.hurtArenaCreature(animal,'jab',2,c.player,'host');assert.equal(meat,0);assert.equal(a.arenaMeatDrops.find(d=>d.id.endsWith(animal.id)).count,1);
+const animal={id:'loot-fixture',kind:'rabbit',x:300,y:0,z:0,hp:2,maxHP:2,area:a.arena};a.arenaCreatures.push(animal);a.hurtArenaCreature(animal,'jab',2,c.player,'host');assert.equal(meat,0);assert.equal(a.arenaMeatDrops.find(d=>d.id.endsWith(animal.id)).count,1);
 // Space climbs continuously; A/D releases the ladder.
 const l=a.arenaLadders[0];Object.assign(c.player,{x:l.x,z:l.z,y:0,grounded:true,jumpBuffer:.15,ladderDetach:0,climbing:null});c.keys[' ']=true;
 assert(a.arenaClimb(c.player,.05));assert(c.player.climbing);assert(c.player.y>0);const first=c.player.y;a.arenaClimb(c.player,.05);assert(c.player.y>first);c.keys.a=true;assert(!a.arenaClimb(c.player,.02));assert.equal(c.player.climbing,null);c.keys={};
@@ -32,7 +32,7 @@ c.room.seat='host';events=[];for(let i=0;i<4;i++)a.receiveArenaCreatureEvent(c.r
 // A minion lands a telegraphed hit on its owner's opponent, not its owner.
 a.resetArenaCreatures();Object.assign(c.player,{x:300,y:0,z:-30,hp:5,inv:0,attackCD:0,climbing:null,grounded:true});a.spawnArenaMonster('guest',{x:300,y:0,z:-28.8});for(let i=0;i<90;i++){c.worldTime+=.02;a.updateArenaCreatures(.02);}assert.equal(c.player.hp,4);assert(c.player.knockTime>0);
 assert(html.includes("if(k==='c')selectSlot(7)"));assert(html.includes("[7,'spawnEgg',3]"));
-console.log('PASS: directional / collision-safe knockback, webs reduce knockback, Space climbs, 4 wildlife species, eggs in slot 8 / C, 3 per owner / round, 5 HP, friendly summons, damage, ground meat drops, snapshots, guest quotas and minion attacks.');
+console.log('PASS: directional / collision-safe knockback, webs reduce knockback, Space climbs, empty arena, eggs in slot 8 / C, 3 per owner / round, 5 HP, friendly summons, damage, ground meat drops, snapshots, guest quotas and minion attacks.');
 
 // Keep creature motion, climbing and attack cues in the shared snapshot.
 a.resetArenaCreatures();a.spawnArenaMonster('host',{x:300,y:0,z:0});
@@ -46,4 +46,4 @@ c.room.ai={area:a.arena,x:300,y:0,z:20,angle:0,hp:5,maxHP:5,eggs:3,sensed:{attac
 a.resetArenaCreatures();c.worldTime=100;vm.runInContext(decision+';botDecision(room.ai,{},20);',c);assert.equal(c.room.ai.eggs,2);
 c.worldTime+=13;vm.runInContext('botDecision(room.ai,{},20);',c);assert.equal(c.room.ai.eggs,2);
 a.arenaCreatures.find(x=>x.owner==='guest').hp=0;vm.runInContext('botDecision(room.ai,{},20);',c);assert.equal(c.room.ai.eggs,1);
-console.log('PASS: four ambient animals, replicated movement / attack / climb state and one active practice-bot summon.');
+console.log('PASS: no automatic animals, replicated movement / attack / climb state and one active practice-bot summon.');
