@@ -48,7 +48,12 @@ c.holdingAimTool=()=>true;c.player=actor(wall.x-wall.w-R-.04,0,wall.z);c.yaw=0;
 pose=a.cameraPose();assert(pose.target[0]<wall.x-wall.w-.23);c.holdingAimTool=()=>false;
 // First person uses the real player eye position and looks along the same mouse yaw/pitch.
 c.cameraMode='first';c.player=actor(300,2,-30);c.yaw=.7;c.pitch=-.4;pose=a.cameraPose();
-assert.deepEqual(Array.from(pose.eye),[300,3.25,-30]);assert(pose.target[1]>pose.eye[1]);
+assert.deepEqual(Array.from(pose.eye),[300,3.65,-30]);assert(pose.target[1]>pose.eye[1]);
+// The raised eye retreats below low platforms instead of entering their underside.
+c.player=actor(platform.x,platform.bottom-H-.02,platform.z);pose=a.cameraPose();
+assert(pose.eye[1]<=platform.bottom-.24,'raised first-person eye stays below ceiling');
+c.player=actor(300,2,-30);c.player.swimming=true;pose=a.cameraPose();
+assert(Math.abs(pose.eye[1]-2.98)<1e-9,'swimming eye sits above the waterline');
 const keycode=html.slice(html.indexOf("window.addEventListener('keydown',e=>{"),html.indexOf("canvas.addEventListener('wheel'"));vm.runInContext(keycode,c);
 for(const repeat of [false,true,false])c.keydown({key:'F5',repeat,preventDefault:()=>prevented++});
 assert.equal(prevented,3,'F5 always cancels browser refresh');assert.equal(c.cameraMode,'first','repeat does not switch twice');assert(calls.some(x=>x.includes('Third-person')));assert(calls.some(x=>x.includes('First-person')));
