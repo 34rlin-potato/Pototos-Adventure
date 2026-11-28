@@ -1,0 +1,41 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.html'),'utf8');
+const code=html.slice(html.indexOf('const potatoVisualStates='),html.indexOf('const gable='));
+let now=1,draws=[];
+const p={x:0,y:0,z:0,angle:0,walkBlend:0,walkPhase:0,grounded:true,vy:0,vx:0,vz:0,hp:5,maxHP:5,inv:0,swing:0,shieldPose:0,landing:0,pvpStun:0,dash:0,parryAnimation:0,epoch:1};
+const c={Math,WeakMap,performance:{now:()=>now*1000},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),time:1,paused:false,player:p,room:null,boss:null,enemies:[],sleep:null,gems:[],inventory:[],selectedSlot:0,armorNames:['helmet','chest','legs','boots'],ITEMS:{helmet:{armor:36},chest:{armor:37},legs:{armor:38},boots:{armor:39}},itemKind:id=>id,OFFHAND:40,currentRoomArea:()=> 'world',webArea:()=> 'world',arenaFighting:()=>false,combatPartner:()=>null,inVillage:()=>false,biomeAt:()=>null,froststone:{},inPond:()=>false,inOcean:()=>false,SEA_LEVEL:0,FLOAT_DEPTH:.8,underwaterView:false,HERO_SURFACE:16,brown:[.66,.43,.23],sphere:'sphere',cube:'cube',draw:(...a)=>draws.push(a),smoothEdge:(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},parryMotion:()=>0,bowPower:()=>0};vm.createContext(c);vm.runInContext(code+';globalThis.api={hero,potatoPoseTargets,potatoVisualPose};',c);const a=c.api;
+const base=a.potatoPoseTargets(p,{});assert(Object.values(base).every(Number.isFinite));assert(base.smile>.5);
+assert(a.potatoPoseTargets({...p,grounded:false,vy:7.5},{}).jump>.9);
+assert(a.potatoPoseTargets({...p,grounded:false,vy:-10},{}).fall>.9);
+assert.equal(a.potatoPoseTargets({...p,dash:.2},{}).dash,1);
+assert(a.potatoPoseTargets({...p,hp:1},{}).smile<base.smile);
+assert(a.potatoPoseTargets({...p,swimming:true},{underwater:true}).open>.35);
+assert(a.potatoPoseTargets(p,{cozy:true}).happy>0);
+assert(a.potatoPoseTargets(p,{curious:true}).curious>0);
+a.potatoVisualPose(p,{},now);p.hp=4;now+=.02;assert(a.potatoVisualPose(p,{},now).hurt>0);p.hp=5;now+=.05;assert(a.potatoVisualPose(p,{},now).happy>0);
+for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25},{inv:.5,hp:4},{landing:1},{swimming:true,y:-2},{pvpStun:.8}]){
+ const actor={...p,...pose};draws=[];now+=.05;a.hero(actor,[],0);
+ assert(draws.length>15,'hero stays visible, including while hurt');
+ const body=draws.find(d=>d[0]==='sphere'&&d[4]===.55&&d[5]===.73&&d[6]===.43);
+ assert(body,'original body dimensions');assert.deepEqual(Array.from(body[7]),[.76,.56,.34]);
+ for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v),'finite rendered geometry');
+ assert(draws.some(d=>d[0]==='cube'&&d[4]===.5&&d[5]===.075&&d[6]===.43),'belt preserved');
+}
+// Hand, sword guard and shield grip stay aligned through the new poses.
+const equipment=[];equipment[0]={id:'sword'};equipment[40]={id:'shield'};
+for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shieldPose:1},{swing:.3,attackType:'sweep'}]){
+ draws=[];a.hero({...p,...pose},equipment,0);
+ const hand=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+ const guard=draws.find(d=>d[0]==='cube'&&d[4]===.23&&d[5]===.08&&d[6]===.06);
+ assert(Math.abs(Math.hypot(...hand.slice(1,4).map((v,i)=>v-guard[i+1]))-.17)<1e-6);
+ const shieldHand=draws.find(d=>d[0]==='sphere'&&d[4]===.15&&d[5]===.14&&d[6]===.15);
+ const grip=draws.find(d=>d[0]==='cube'&&d[4]===.18&&d[5]===.055&&d[6]===.04);
+ assert(Math.abs(Math.hypot(...shieldHand.slice(1,4).map((v,i)=>v-grip[i+1]))-.08)<1e-6);
+}
+// Remote bot poses are replaced, but their expression blend must survive that replacement.
+c.room={peer:{...p,epoch:2}};a.potatoVisualPose(c.room.peer,{},now);c.room.peer={...p,hp:3,epoch:2};now+=.05;assert(a.potatoVisualPose(c.room.peer,{},now).hurt>0);
+// The room relay preserves optional visual fields and the egg appearance.
+const server=fs.readFileSync(require('node:path').join(__dirname,'../server/rooms.mjs'),'utf8');const valid=server.slice(server.indexOf('function validPose('),server.indexOf('function validCandidates('));
+const relay={};vm.createContext(relay);vm.runInContext(valid+';globalThis.validPose=validPose;',relay);
+const clean=relay.validPose({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,vx:0,vy:0,vz:0,inv:.5,landing:.8,climbing:true,weapon:'spawnEgg'});assert(clean);assert.equal(clean.inv,.5);assert.equal(clean.landing,.8);assert(clean.climbing);assert.equal(clean.weapon,'spawnEgg');
+console.log('PASS: contextual expressions, jump/fall/dash/hurt/landing poses, smooth remote state, unchanged body/belt/colors, visible hurt reaction, finite render geometry and relay visual fields.');

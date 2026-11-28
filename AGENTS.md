@@ -1,0 +1,9 @@
+# Instructions for future game edits
+
+- Every game edit should also update the GitHub repository `34rlin-potato/Pototos-Adventure` at https://github.com/34rlin-potato/Pototos-Adventure .
+- Treat this as the user's standing instruction for this game. After making a game change, run the relevant checks, commit the updated source, and push it to this repository. If edits start in the original Sites project, synchronize those same changes here as part of completing the edit.
+- Preserve the existing game and Sites project identity. Do not rebuild or replace the game unless the user asks.
+- Keep credentials, authentication tokens, live multiplayer room data, and local generated state out of GitHub.
+- Preserve unrelated changes already in the repository. If GitHub access is unavailable, explicitly report that the source has not yet been synchronized; do not claim a push succeeded.
+- A source upload is separate from deployment: only report the game as published after its hosting deployment succeeds.
+

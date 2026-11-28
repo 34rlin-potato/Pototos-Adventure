@@ -1,0 +1,9 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {"idx": 0, "version": "6", "when": 1794373200000, "tag": "0000_potato_rooms", "breakpoints": true},
+    {"idx": 1, "version": "6", "when": 1794459600000, "tag": "0001_room_enemy_defeats", "breakpoints": true},
+    {"idx": 2, "version": "6", "when": 1794461400000, "tag": "0002_room_live_state", "breakpoints": true}
+  ]
+}

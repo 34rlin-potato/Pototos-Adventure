@@ -1,0 +1,1 @@
+ALTER TABLE potato_rooms ADD COLUMN defeated INTEGER NOT NULL DEFAULT 0;
