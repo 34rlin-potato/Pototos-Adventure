@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.ht
 const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const helpers=slice('function projectileMomentum(','function holdingCobweb('),combat=slice('const COMBAT=','function confirmMaceStrike(');
 let hits=[],landed=false;
-const c={Math,Map,performance,player:{},inventory:[],selectedSlot:0,OFFHAND:40,itemKind:id=>id,started:true,paused:false,won:false,room:null,arena:{cx:300},arenaState:{round:1},yaw:0,ARROW_GRAVITY:8,arrows:[],pearls:[],windCharges:[],windBursts:[],nextProjectileId:0,nextPearlId:0,nextWindChargeId:0,
+const c={receiveExplorationEvent:()=>false,Math,Map,performance,player:{},inventory:[],selectedSlot:0,OFFHAND:40,itemKind:id=>id,started:true,paused:false,won:false,room:null,arena:{cx:300},arenaState:{round:1},yaw:0,ARROW_GRAVITY:8,arrows:[],pearls:[],windCharges:[],windBursts:[],nextProjectileId:0,nextPearlId:0,nextWindChargeId:0,
  ITEMS:{bow:{speed:41,damage:1},longbow:{speed:49,damage:2}},norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},
  bowPower:()=>c.power,aimTarget:()=>[0,10,-25],itemCount:()=>10,removeItem:(id,slot)=>{c.used++;c.consumedSlot=slot;return true},refreshInventory:()=>{},arenaMode:()=>c.player.area===c.arena,arenaFighting:()=>true,
  cameraPose:()=>({eye:[c.player.x,c.player.y+1.65,c.player.z],target:[c.player.x,c.player.y-5,c.player.z]}),collides:()=>false,cobwebSpeed:()=>1,webArea:()=> 'world',pearlSurface:()=>0,pearlLanding:()=>{landed=true},

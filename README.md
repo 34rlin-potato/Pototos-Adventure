@@ -4,6 +4,14 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Open-world expeditions
+
+- **Cloudstep Isles:** find the Sky map marker west of Veilfall. Press G on the Cloudlift, jump between floating stones, collect three optional sky crystals, and solve the cloud-song bells to unlock the Cloud Vault. Island checkpoints cushion falls; G at the first island’s anchor returns to the meadow.
+- **Moonblue Ruins:** dive at the Ruins marker with Down Arrow. Read the tide mosaic with G, play the shell chimes in order, then inspect the shell-marked eastern wall for a hidden passage and Tide Vault.
+- **Acorn Crossing:** seven shopkeepers now walk between home, garden, shop and plaza, then return home at night. Egg’s apricot cottage and Dripp’s blue cottage have their own shops and expedition quests. Press G beside any shopkeeper to talk and trade, even outdoors. Quest rewards and vaults are once per player per adventure.
+
+These optional sky crystals are separate from the six main story crystals. Multiplayer shares puzzle gates through host-validated interactions and world snapshots; rewards remain personal. Day routines use the shared world clock.
+
 ## Project files
 
 - `dist/index.html`: complete browser game, with its JavaScript embedded in the page.
