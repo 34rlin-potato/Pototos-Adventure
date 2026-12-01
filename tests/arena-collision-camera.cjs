@@ -64,15 +64,24 @@ for(const view of ['first','third']){
  c.cameraMode=view;c.yaw=.83;c.pitch=.34;c.player.angle=1.27;
  c.keydown({key:'r',code:'KeyR',repeat:false,preventDefault:()=>{}});
  assert.equal(chosenSlot,6);assert.equal(c.yaw,.83);assert.equal(c.pitch,.34);assert.equal(c.player.angle,1.27);
+ c.keydown({key:'v',code:'KeyV',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,5);
+ c.keydown({key:'Z',code:'KeyZ',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,4);
  c.keydown({key:'C',code:'KeyC',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,7);
  c.keydown({key:'7',code:'Digit7',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,6);
  c.keydown({key:'8',code:'Digit8',repeat:false,preventDefault:()=>{}});assert.equal(chosenSlot,7);
+}
+// Real mouse input reaches nearly straight down in either camera view.
+c.document.pointerLockElement=c.canvas;c.document.addEventListener=(type,fn)=>{if(type==='mousemove')c.mousemove=fn;};
+vm.runInContext(html.slice(html.indexOf("document.addEventListener('mousemove'"),html.indexOf("canvas.addEventListener('mousedown'")),c);
+for(const mode of ['first','third']){
+ c.cameraMode=mode;c.pitch=0;c.mousemove({movementX:0,movementY:2000});assert.equal(c.pitch,1.52);
+ const down=a.cameraPose();assert(down.target[1]<down.eye[1],'camera aims down in '+mode);
 }
 c.cameraMode='first';
 // Every held item renders finite geometry in first person; the full head/body stays absent.
 const hands=html.slice(html.indexOf('function drawFirstPersonHands('),html.indexOf('function hero('));
 Object.assign(c,{sphere:'sphere',cube:'cube',cobwebMesh:'web',HERO_SURFACE:16,OFFHAND:40,itemKind:id=>id,inventory:[],selectedSlot:0,draw:(...args)=>calls.push(args)});vm.runInContext(hands+';globalThis.drawHands=drawFirstPersonHands;',c);
-for(const id of ['sword','mace','bow','spawnEgg','cobweb','enderPearl','meat','potion']){
+for(const id of ['sword','mace','bow','spawnEgg','cobweb','enderPearl','windCharge','meat','potion']){
  const equipment=[];equipment[0]={id};equipment[40]={id:'shield'};calls=[];c.drawHands(equipment,0);assert(calls.length>=3);
  for(const d of calls)for(const v of d.slice(1,7))assert(Number.isFinite(v),'first-person item geometry');
  assert(!calls.some(d=>d[4]===.55&&d[5]===.73),'body does not obstruct eye');

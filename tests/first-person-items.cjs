@@ -33,9 +33,9 @@ function cameraLocal(draws){
 const poses=[{}, {grounded:false,walkBlend:0}, {swing:.08,attackType:'jab'}, {swing:.22,attackType:'sweep'}, {swing:.18,attackType:'jab',sprintStrike:true}, {swing:.19,attackType:'mace'}, {shieldPose:1}, {bowDraw:{started:0}}];
 for(const pose of poses){
  Object.assign(c.player,{grounded:true,walkBlend:1,swing:0,attackType:'jab',sprintStrike:false,shieldPose:0,bowDraw:null},pose);c.power=pose.bowDraw?1:0;
- for(const id of ['sword','steelSword','mace','bow','longbow','spawnEgg','cobweb','enderPearl','meat','potion','shield','arrow',null]){
+ for(const id of ['sword','steelSword','mace','bow','longbow','spawnEgg','cobweb','enderPearl','windCharge','meat','potion','shield','arrow',null]){
   c.yaw=c.pitch=0;const baseline=cameraLocal(frameDraws(id,'shield'));
-  for(const [yaw,pitch] of [[.8,-1.25],[2.4,.9],[-1.7,1.15]]){
+  for(const [yaw,pitch] of [[.8,-1.52],[2.4,.9],[-1.7,1.52]]){
    c.yaw=yaw;c.pitch=pitch;const actual=cameraLocal(frameDraws(id,'shield'));assert.equal(actual.length,baseline.length);
    actual.forEach((v,i)=>assert(Math.abs(v-baseline[i])<.000005,'item centers and mesh axes share one camera frame: '+id));
   }

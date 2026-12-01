@@ -9,3 +9,5 @@
 
 
 - Keep R bound only to selecting hotbar slot 7 (the mace by default). R must never reset the camera or perform another action. Spawn eggs belong in slot 8, selected with C.
+
+- Keep meat in hotbar slot 5 (Z) and wind charges in slot 6 (V) in both starter and arena kits.

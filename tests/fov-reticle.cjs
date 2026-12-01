@@ -17,7 +17,7 @@ for(const aspect of [4/3,16/9,21/9,32/9]){
  assert(Math.hypot(near/projection[0],near/projection[5])<.24,'wide near-plane corners fit camera collision padding');
 }
 assert.match(html,/cpuVP=mul\(perspective\(w\/h\),view\(e,target\)\)/,'all camera modes use the same FOV');
-for(const cameraMode of ['first','third'])for(const id of [null,'sword','steelSword','mace','bow','steelBow','cobweb','enderPearl','spawnEgg','meat','potion','shield','arrow','helmet','chest','legs','boots']){
+for(const cameraMode of ['first','third'])for(const id of [null,'sword','steelSword','mace','bow','steelBow','cobweb','enderPearl','windCharge','spawnEgg','meat','potion','shield','arrow','helmet','chest','legs','boots']){
  c.cameraMode=cameraMode;c.inventory[0]=id?{id}:null;c.api.updateBowHUD();
  assert(!reticle.classList.contains('hidden'),'dot visible with '+id+' in '+cameraMode);
  assert.equal(charge.classList.contains('hidden'),id!=='bow'&&id!=='steelBow','charge bar only for bows');
