@@ -221,7 +221,7 @@
       <button type="button" class="title-button" id="openMultiplayer">Multi-Potatoes</button>
       <button type="button" class="title-button" id="openArena">Arena PvP</button>
     </div>
-    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Double-click to sweep<br>Bow · Hold LMB to charge, release to fire<br>Jab cooldown: 0.2s · Sweep cooldown: 5s<br>Left Shift to dash on the ground or in midair · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>F to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
+    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Double-click to sweep<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Jab cooldown: 0.2s · Sweep cooldown: 5s<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>F to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
     <button type="button" data-music-toggle aria-pressed="true">Music: On</button>
   </div>
 </section>
@@ -2862,7 +2862,8 @@ function move(o,dx,dz){
   if(o.caveLayer){if(!cave)o.caveLayer=null;}
   else if(cave&&caveMouth(cave,o.x,o.z)&&o.y<exteriorHeight(o.x,o.z)+.8)o.caveLayer=cave;
 }
-const COMBAT={jabCooldown:.2,sweepCooldown:5,doubleTapWindow:.3,jabRange:4,sweepRange:5.5};
+const COMBAT={jabCooldown:.2,sweepCooldown:5,doubleTapWindow:.3,jabRange:4,sweepRange:2.2};
+function validArrowDamage(damage){return Number.isFinite(damage)&&damage>=1&&damage<=5&&Number.isInteger(damage*2);}
 const MACE={range:3.2,cooldown:.95,smashThreshold:1.5,maxFall:64,maxDamage:8};
 function maceDamage(fall){return fall>=MACE.smashThreshold?Math.min(MACE.maxDamage,2+Math.floor(fall)*.5):2;}
 function validMaceStrike(info,damage){
@@ -3020,6 +3021,18 @@ function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null){
   }
 }
 const BOW_DRAW_TIME=1.05,ARROW_GRAVITY=8;
+function projectileMomentum(actor=player){
+  // Actual simulation velocity carries through jumps, falls, dashes and knockback.
+  return ['vx','vy','vz'].map((key,i)=>{
+    const base=Number.isFinite(actor[key])?actor[key]:0;
+    const knock=actor.knockTime>0?(i===0?actor.knockX:i===2?actor.knockZ:0):0;
+    return Math.max(-120,Math.min(120,base+(Number.isFinite(knock)?knock:0)));
+  });
+}
+function arrowLaunchDamage(base,momentum){
+  // Snapshot at release: each eight units/second adds half a heart, up to three.
+  return base+Math.min(3,Math.floor(Math.hypot(...momentum)/8)*.5);
+}
 function holdingCobweb(){return inventory[selectedSlot]?.id==='cobweb';}
 function holdingAimTool(){return holdingBow()||holdingCobweb()||['enderPearl','windCharge'].includes(inventory[selectedSlot]?.id);}
 function holdingBow(){
@@ -3190,10 +3203,13 @@ function releaseBow(button){
     velocity=[delta[0]/horizontal*Math.cos(angle)*speed,Math.sin(angle)*speed,
       delta[2]/horizontal*Math.cos(angle)*speed];
   }
+  const momentum=projectileMomentum(player);
+  velocity=velocity.map((value,i)=>value+momentum[i]);
+  const damage=arrowLaunchDamage(power>=.75?ITEMS[draw.id].damage:1,momentum);
   if(!removeItem('arrow')){player.bowDraw=null;return false;}
   player.angle=facing;player.bowCD=.25;player.bowDraw=null;
   arrows.push({id:++nextProjectileId,x:origin[0],y:origin[1],z:origin[2],vx:velocity[0],vy:velocity[1],vz:velocity[2],
-    dx:Math.sin(facing),dz:Math.cos(facing),damage:power>=.75?ITEMS[draw.id].damage:1,
+    dx:Math.sin(facing),dz:Math.cos(facing),damage,
     life:1.2+power*3.8,area:player.area,cave:player.caveLayer});
   return true;
 }
@@ -3615,7 +3631,7 @@ function receiveBotHit(hit){
   if(b.shield&&!recovering&&b.pvpStun<=0&&botFront(b,dx,dz)){
     if(!b.parrySpent&&worldTime-b.parryStart<PARRY_WINDOW_MS/1000){
       b.parrySpent=true;burst(b.x,b.y+1,b.z,[.63,.97,1]);
-      if(hit.kind==='arrow')fireBotArrow(1,hit.id);
+      if(hit.kind==='arrow')fireBotArrow(1,hit.id,hit.damage);
       else if(!ranged){player.pvpStun=.9;player.shield=false;player.swing=0;player.bowDraw=null;player.dash=0;player.vx=player.vz=0;toast('The bot parried your strike!');}
     }else burst(b.x,b.y+1,b.z,[.6,.85,1]);
     return;
@@ -3635,12 +3651,12 @@ function botHitPlayer(kind,point,velocity=null,returnId=null){
   const pose=room.latestPose;
   // Projectiles retain the weapon that fired them even if the bot has switched tools.
   if(velocity)pose.weapon='bow';
-  receivePlayerHit(room,{id:++room.eventId,kind,x:point.x,y:point.y,z:point.z,damage:1,
+  receivePlayerHit(room,{id:++room.eventId,kind,x:point.x,y:point.y,z:point.z,damage:velocity?.damage??1,
     facing:b.angle,area:'arena',epoch:b.epoch,targetEpoch:room.epoch,
     vx:velocity?.vx||0,vy:velocity?.vy||0,vz:velocity?.vz||0,returnId});
   syncPracticeBot();
 }
-function fireBotArrow(power,returnId=null){
+function fireBotArrow(power,returnId=null,returnDamage=1){
   const b=room.ai,cfg=BOT_LEVELS[room.level],target=b.sensed;
   const x=b.x+Math.sin(b.angle)*.6,y=b.y+1.02,z=b.z+Math.cos(b.angle)*.6;
   const speed=8+33*power,flight=Math.hypot(target.x-x,target.z-z)/speed;
@@ -3650,8 +3666,9 @@ function fireBotArrow(power,returnId=null){
   const error=(Math.random()-.5)*2*cfg.aimError;
   const yaw=Math.atan2(dx,dz)+error;
   const elevation=disc>=0&&horizontal>.05?Math.atan((speed**2-Math.sqrt(disc))/(ARROW_GRAVITY*horizontal)):Math.atan2(height,horizontal)+.1;
-  room.remoteArrows.push({id:++nextProjectileId,x,y,z,vx:Math.sin(yaw)*Math.cos(elevation)*speed,
-    vy:Math.sin(elevation)*speed,vz:Math.cos(yaw)*Math.cos(elevation)*speed,area:'arena',life:1.2+power*3.8,returnId});
+  const momentum=projectileMomentum(b),damage=returnId==null?arrowLaunchDamage(1,momentum):returnDamage;
+  room.remoteArrows.push({id:++nextProjectileId,x,y,z,vx:Math.sin(yaw)*Math.cos(elevation)*speed+momentum[0],
+    vy:Math.sin(elevation)*speed+momentum[1],vz:Math.cos(yaw)*Math.cos(elevation)*speed+momentum[2],damage,area:'arena',life:1.2+power*3.8,returnId});
 }
 function stepBotArrows(dt){
   for(let i=room.remoteArrows.length-1;i>=0;i--){
@@ -3686,7 +3703,7 @@ function botDecision(b,cfg,d){
     return;
   }
   if(!b.navPath?.length&&!b.climbing&&!b.action&&!b.shield&&target.bowPower>.6&&b.dashCD<=0&&room.level!=='easy'){
-    b.dash=.28;b.dashCD=1.1;b.dashX=Math.cos(b.angle)*b.side;b.dashZ=-Math.sin(b.angle)*b.side;
+    b.dash=.28;b.dashCD=.3;b.dashX=Math.cos(b.angle)*b.side;b.dashZ=-Math.sin(b.angle)*b.side;
   }
   if(b.action||b.shield)return;
   if(d<26&&botItemCount('spawnEgg')&&!arenaCreatures.some(c=>c.kind==='monster'&&c.owner==='guest'&&c.hp>0)&&worldTime>=(b.nextEggAt||0)){const point=arenaSpawnPoint(b);if(point&&spawnArenaMonster('guest',point)){botRemoveItem('spawnEgg');b.nextEggAt=worldTime+12;return;}}
@@ -3997,7 +4014,7 @@ function receiveArenaCreatureEvent(session,type,args){
   }
   if(type==='arenaCreatureHit'&&session.seat==='host'){
     const [id,kind,damage,point,epoch,round]=args,pose=session.latestPose,c=arenaCreatures.find(c=>c.id===id);
-    if(!arenaFighting()||!c||!pose?.alive||epoch!==pose.epoch||round!==arenaState.round||!['jab','backstab','sweep','mace','arrow'].includes(kind)||!point||![point.x,point.y,point.z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(point.mace,damage):![1,2].includes(damage)))return true;
+    if(!arenaFighting()||!c||!pose?.alive||epoch!==pose.epoch||round!==arenaState.round||!['jab','backstab','sweep','mace','arrow'].includes(kind)||!point||![point.x,point.y,point.z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(point.mace,damage):kind==='arrow'?!validArrowDamage(damage):![1,2].includes(damage)))return true;
     if(kind==='mace'&&pose.weapon!=='mace')return true;
     if(kind==='arrow'){
       if(![point.vx,point.vz].every(Number.isFinite)||Math.hypot(point.x-c.x,point.z-c.z)>1.1||Math.abs(point.y-c.y)>.1+1.6)return true;
@@ -4477,8 +4494,9 @@ function returnPlayerArrow(hit){
   const x=player.x,y=player.y+.9,z=player.z;
   const dx=peer.x-x,dz=peer.z-z,speed=24;
   const flight=Math.max(.06,Math.hypot(dx,dz)/speed);
-  arrows.push({id:++nextProjectileId,x,y,z,vx:dx/flight,vz:dz/flight,
-    vy:(peer.y+.8-y)/flight+ARROW_GRAVITY*flight*.5,
+  const momentum=projectileMomentum(player);
+  arrows.push({id:++nextProjectileId,x,y,z,vx:dx/flight+momentum[0],vz:dz/flight+momentum[2],
+    vy:(peer.y+.8-y)/flight+ARROW_GRAVITY*flight*.5+momentum[1],
     damage:hit.damage,dx:dx/Math.max(.01,Math.hypot(dx,dz)),dz:dz/Math.max(.01,Math.hypot(dx,dz)),
     life:Math.min(4,flight+1),area:player.area,cave:player.caveLayer,pvpReturnId:hit.id});
 }
@@ -4489,7 +4507,7 @@ function receivePlayerHit(session,hit){
      hit.targetEpoch!==session.epoch||hit.epoch!==peer.epoch)return;
   if(!['jab','sweep','backstab','mace','arrow','returnedArrow'].includes(hit.kind)||
      ![hit.id,hit.x,hit.y,hit.z,hit.facing,hit.damage,hit.vx,hit.vy,hit.vz].every(Number.isFinite)||
-     !Number.isSafeInteger(hit.id)||(hit.kind==='mace'?!validMaceStrike(hit.mace,hit.damage):(hit.damage!==1&&hit.damage!==2)))return;
+     !Number.isSafeInteger(hit.id)||(hit.kind==='mace'?!validMaceStrike(hit.mace,hit.damage):['arrow','returnedArrow'].includes(hit.kind)?!validArrowDamage(hit.damage):(hit.damage!==1&&hit.damage!==2)))return;
   const ranged=hit.kind==='arrow'||hit.kind==='returnedArrow';
   if(ranged){
     if(Math.hypot(hit.x-player.x,hit.z-player.z)>1.5||hit.y<player.y-.5||hit.y>player.y+2)return;
@@ -4595,13 +4613,13 @@ function receiveRoomEvent(session,type,args){
       }
     }else if(type==='hit'&&target.area==='world'){
       const [id,damage,kind,x,y,z,attackFacing,sprintStrike,maceInfo]=args;
-      if(![id,damage,x,y,z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(maceInfo,damage):damage<1||damage>2))return;
+      if(![id,damage,x,y,z].every(Number.isFinite)||(kind==='mace'?!validMaceStrike(maceInfo,damage):kind==='arrow'?!validArrowDamage(damage):damage<1||damage>2))return;
       const enemy=id===SHRINE_BOSS_ID?boss:enemies.find(e=>e.id===id);
       if(!enemy||enemy.hp<=0)return;
       if(!['arrow','jab','sweep','backstab','mace'].includes(kind)||kind==='mace'&&target.weapon!=='mace')return;
       const arrow=kind==='arrow',source={x,y,z};
       if(!arrow&&Math.hypot(x-target.x,z-target.z)>8)return;
-      const reach=arrow?3:kind==='mace'?MACE.range:kind==='sweep'?7.5:6;
+      const reach=arrow?3:kind==='mace'?MACE.range:kind==='sweep'?COMBAT.sweepRange:6;
       const dx=enemy.x-source.x,dz=enemy.z-source.z;
       if(Math.hypot(dx,dz)>reach||Math.abs(source.y-enemyBase(enemy))>4)return;
       if(kind==='backstab'&&(!Number.isFinite(attackFacing)||Math.abs(attackFacing)>Math.PI*2||
@@ -5436,7 +5454,7 @@ function startPlayerDash(){
   if(length){x/=length;z/=length;}else{x=0;z=-1;}
   player.dashX=x*Math.cos(yaw)+z*Math.sin(yaw);
   player.dashZ=-x*Math.sin(yaw)+z*Math.cos(yaw);
-  player.dash=.28;player.dashCD=1.1;
+  player.dash=.28;player.dashCD=.3;
   player.vx=player.dashX*15;player.vz=player.dashZ*15;
   // Leave vertical velocity alone: an air dash does not reset a jump or fall.
   burst(player.x,player.y+.3,player.z,[.85,.85,.65]);
@@ -5539,7 +5557,8 @@ function throwPearl(){
   if(inventory[selectedSlot]?.id!=='enderPearl'||!removeItem('enderPearl',selectedSlot))return false;
   const {eye,target}=cameraPose(),direction=norm(target.map((v,i)=>v-eye[i]));
   const x=player.x+direction[0]*.65,y=player.y+1.1,z=player.z+direction[2]*.65;
-  pearls.push({id:++nextPearlId,x,y,z,vx:direction[0]*21,vy:direction[1]*21+3,vz:direction[2]*21,
+  const momentum=projectileMomentum(player);
+  pearls.push({id:++nextPearlId,x,y,z,vx:direction[0]*21+momentum[0],vy:direction[1]*21+3+momentum[1],vz:direction[2]*21+momentum[2],
     life:5,area:player.area,cave:player.caveLayer,epoch:room?.epoch??0});
   player.attackCD=.33;player.swing=.16;player.attackType='jab';refreshInventory();return true;
 }
@@ -5568,8 +5587,9 @@ function botThrowPearl(){
   const angle=Math.atan2(b.x-player.x,b.z-player.z)+b.side*.75,distance=12;
   const targetX=clamp(b.x+Math.sin(angle)*distance,arena.cx-30,arena.cx+30),targetZ=clamp(b.z+Math.cos(angle)*distance,-38,38);
   const flight=.9;
-  pearls.push({id:++nextPearlId,bot:true,x:b.x,y:b.y+1.1,z:b.z,vx:(targetX-b.x)/flight,vz:(targetZ-b.z)/flight,
-    vy:(0-b.y-1.1)/flight+6*flight,life:4,area:arena,cave:undefined,epoch:b.epoch});
+  const momentum=projectileMomentum(b);
+  pearls.push({id:++nextPearlId,bot:true,x:b.x,y:b.y+1.1,z:b.z,vx:(targetX-b.x)/flight+momentum[0],vz:(targetZ-b.z)/flight+momentum[2],
+    vy:(0-b.y-1.1)/flight+6*flight+momentum[1],life:4,area:arena,cave:undefined,epoch:b.epoch});
   b.pearlCD=8;b.attackCD=.33;b.weapon='enderPearl';
 }
 function drawPearls(){
@@ -5587,8 +5607,9 @@ function throwWindCharge(){
   if(!started||paused||won||player.shield||player.pvpStun>0||player.attackCD>0||arenaMode()&&!arenaFighting())return false;
   if(inventory[selectedSlot]?.id!=='windCharge'||!removeItem('windCharge',selectedSlot))return false;
   const {eye,target}=cameraPose(),direction=norm(target.map((v,i)=>v-eye[i]));
+  const momentum=projectileMomentum(player);
   windCharges.push({id:++nextWindChargeId,x:eye[0],y:eye[1],z:eye[2],
-    vx:direction[0]*WIND_CHARGE.speed,vy:direction[1]*WIND_CHARGE.speed,vz:direction[2]*WIND_CHARGE.speed,
+    vx:direction[0]*WIND_CHARGE.speed+momentum[0],vy:direction[1]*WIND_CHARGE.speed+momentum[1],vz:direction[2]*WIND_CHARGE.speed+momentum[2],
     life:WIND_CHARGE.life,area:player.area,cave:player.caveLayer,epoch:room?.epoch??0,round:arenaState.round});
   player.attackCD=WIND_CHARGE.cooldown;player.swing=.16;player.attackType='jab';return true;
 }
@@ -6060,7 +6081,7 @@ if(offhand==='meat')part(sphere,shieldX,shieldY,shieldZ+.16,.17,.11,.19,[.71,.39
 if(equipped==='potion')part(sphere,handleX,handleY,handleZ+.16,.13,.20,.13,[.64,.41,.73]);
 if(offhand==='potion')part(sphere,shieldX,shieldY,shieldZ+.16,.13,.20,.13,[.64,.41,.73]);
 
-if(sweep){for(let i=0;i<36;i++){let a=weaponAngle-i/36*Math.PI*2;part(sphere,Math.sin(a)*5.3,.9,Math.cos(a)*5.3,.065,.04,.065,i<12?[1,.94,.56]:[.77,.91,.59]);}}
+if(sweep){for(let i=0;i<36;i++){let a=weaponAngle-i/36*Math.PI*2;part(sphere,Math.sin(a)*COMBAT.sweepRange*.96,.9,Math.cos(a)*COMBAT.sweepRange*.96,.065,.04,.065,i<12?[1,.94,.56]:[.77,.91,.59]);}}
 else if(active){for(let i=0;i<5;i++){let trail=bladeCenter+bladeHalf+i*.12;part(sphere,handleX+bladeX*trail,handleY,handleZ+bladeZ*trail,.04,.04,.08,[.92,.99,.77]);}}
 }
 

@@ -40,7 +40,7 @@ for(let i=0;i<a.arenaObstacles.length;i++){assert.equal(a.arenaObstacles[i].x,ot
 const release=html.slice(html.indexOf('function releaseBow(button){'),html.indexOf('const stuckArrows=[];'));
 function shot(power){
  const c={arenaMode:()=>false,arenaFighting:()=>true,player:{x:300,y:0,z:-30,shield:false,bowDraw:{slot:0,id:'bow',button:0}},inventory:[{id:'bow'}],selectedSlot:0,started:true,paused:false,won:false,itemCount:()=>10,itemKind:id=>id,ITEMS:{bow:{speed:41,damage:1}},bowPower:()=>power,aimTarget:()=>[300,2,-6],yaw:Math.PI,ARROW_GRAVITY:8,arrows:[],nextProjectileId:0,norm:ctx.norm,Math,removeItem:()=>{c.used=(c.used||0)+1;return true}};
- vm.createContext(c);vm.runInContext(release+';releaseBow(0);',c);assert.equal(c.used,1);return c.arrows[0];
+ vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function projectileMomentum('),html.indexOf('function holdingCobweb('))+release+';releaseBow(0);',c);assert.equal(c.used,1);return c.arrows[0];
 }
 const full=shot(1),weak=shot(.1);assert(Math.hypot(full.vx,full.vy,full.vz)>Math.hypot(weak.vx,weak.vy,weak.vz)*2);
 const flight=(-6-full.z)/full.vz;assert(Math.abs(full.y+full.vy*flight-4*flight*flight-2)<1e-6);

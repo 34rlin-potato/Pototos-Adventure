@@ -5,7 +5,7 @@ const creatures=html.slice(html.indexOf('const arenaCreatures=[];'),html.indexOf
 const knock=html.slice(html.indexOf('function applyHitKnockback('),html.indexOf('function hitEnemy('));
 let events=[],itemCount=3,meat=0;
 const c={Math,performance,console,COBWEB_RADIUS:1.05,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),keys:{},worldTime:0,player:{x:300,y:0,z:-30,angle:0,area:null,hp:5,maxHP:5,epoch:1,grounded:true,vy:0,pvpStun:0,attackCD:0},room:{seat:'host',epoch:1,bot:false,latestPose:{x:300,y:0,z:30,angle:Math.PI,alive:true,epoch:1}},arenaState:{round:1,stage:'fight',motionTime:0},started:true,paused:false,won:false,inventory:[{id:'spawnEgg',count:3}],selectedSlot:0,ITEMS:{spawnEgg:{max:3},sword:{damage:1}},norm:v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cobwebSpeed:()=>1,burst:()=>{},jumpDust:()=>{},arenaMode:()=>true,arenaFighting:()=>true,guestWorld:()=>c.room.seat==='guest',stack:(id,count)=>({id,count}),storeStack:item=>{if(item.id==='meat')meat+=item.count;else itemCount+=item.count;item.count=0},refreshInventory:()=>{},removeItem:()=>itemCount>0?!!itemCount--:false,toast:()=>{},roomEvent:(...args)=>events.push(args),armoredDamage:x=>x,tryParry:()=>false,shieldBlocks:()=>false,updateHUD:()=>{},endArena:()=>{},syncPracticeBot:()=>{},grantArenaSupplies:()=>{},practiceEvent:()=>{},smoothTurn:(a,b)=>b};
-vm.createContext(c);vm.runInContext(core+knock+creatures+`;globalThis.api={arena,arenaCreatures,arenaMeatDrops,arenaLadders,arenaClimb,arenaSolidAt,arenaFloorHeight,resetArenaCreatures,useArenaSpawnEgg,spawnArenaMonster,hurtArenaCreature,updateArenaCreatures,arenaCreatureSnapshot,receiveArenaCreatures,receiveArenaCreatureEvent,receiveArenaCreatureStrike,applyHitKnockback,updateHitKnockback};`,c);
+vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function validArrowDamage('),html.indexOf('const MACE='))+core+knock+creatures+`;globalThis.api={arena,arenaCreatures,arenaMeatDrops,arenaLadders,arenaClimb,arenaSolidAt,arenaFloorHeight,resetArenaCreatures,useArenaSpawnEgg,spawnArenaMonster,hurtArenaCreature,updateArenaCreatures,arenaCreatureSnapshot,receiveArenaCreatures,receiveArenaCreatureEvent,receiveArenaCreatureStrike,applyHitKnockback,updateHitKnockback};`,c);
 const a=c.api;c.player.area=a.arena;
 c.collides=(x,z,actor)=>Math.abs(x-300)>33.75||Math.abs(z)>43.5||a.arenaSolidAt(x,actor.y||0,z);
 c.move=(actor,dx,dz)=>{if(actor.climbing)return;const slow=c.cobwebSpeed();if(!c.collides(actor.x+dx*slow,actor.z,actor))actor.x+=dx*slow;if(!c.collides(actor.x,actor.z+dz*slow,actor))actor.z+=dz*slow;};
@@ -47,3 +47,9 @@ a.resetArenaCreatures();c.worldTime=100;vm.runInContext(decision+';botDecision(r
 c.worldTime+=13;vm.runInContext('botDecision(room.ai,{},20);',c);assert.equal(c.room.ai.eggs,2);
 a.arenaCreatures.find(x=>x.owner==='guest').hp=0;vm.runInContext('botDecision(room.ai,{},20);',c);assert.equal(c.room.ai.eggs,1);
 console.log('PASS: no automatic animals, replicated movement / attack / climb state and one active practice-bot summon.');
+
+// The host accepts legitimate speed-boosted arrows against a spawned creature.
+c.room.seat='host';c.room.bot=false;c.room.latestPose={x:300,y:0,z:0,epoch:42,alive:true,weapon:'bow'};
+const movingArrowTarget={id:'momentum-target',kind:'monster',owner:'host',x:300,y:0,z:2,hp:10,maxHP:10};a.arenaCreatures.push(movingArrowTarget);
+a.receiveArenaCreatureEvent(c.room,'arenaCreatureHit',[movingArrowTarget.id,'arrow',2.5,{x:300,y:.7,z:2,vx:0,vz:40},42,c.arenaState.round]);assert.equal(movingArrowTarget.hp,7.5);
+a.receiveArenaCreatureEvent(c.room,'arenaCreatureHit',[movingArrowTarget.id,'arrow',6,{x:300,y:.7,z:2,vx:0,vz:40},42,c.arenaState.round]);assert.equal(movingArrowTarget.hp,7.5);
