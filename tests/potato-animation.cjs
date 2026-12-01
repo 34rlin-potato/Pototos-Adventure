@@ -47,3 +47,13 @@ const server=fs.readFileSync(require('node:path').join(__dirname,'../server/room
 const relay={};vm.createContext(relay);vm.runInContext(valid+';globalThis.validPose=validPose;',relay);
 const clean=relay.validPose({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,vx:0,vy:0,vz:0,inv:.5,landing:.8,climbing:true,weapon:'spawnEgg',sprintStrike:true});assert(clean);assert.equal(clean.inv,.5);assert.equal(clean.landing,.8);assert(clean.climbing);assert.equal(clean.weapon,'spawnEgg');assert.equal(clean.sprintStrike,true);
 console.log('PASS: contextual expressions, jump/fall/dash/hurt/landing poses, smooth remote state, unchanged body/belt/colors, visible hurt reaction, finite render geometry and relay visual fields.');
+
+// Defeat poses rotate and shrink the same connected body, then remove it completely.
+for(const scale of [1,.5]){
+ draws=[];a.hero({...p,endingActor:true,defeatPose:1,defeatScale:scale,walkBlend:0,swing:0,inv:0},equipment,0);
+ const body=draws.find(d=>d[0]==='sphere'&&Math.abs(d[4]-.55*scale)<1e-8&&Math.abs(d[5]-.73*scale)<1e-8);
+ assert(body&&body[12]>1.4,'body lies down');assert(body[2]<.6,'body settles toward the floor');
+ for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v));
+}
+draws=[];a.hero({...p,defeatScale:0},equipment,0);assert.equal(draws.length,0,'defeated body disappears');
+draws=[];a.hero({...p,endingHidden:true},equipment,0);assert.equal(draws.length,0,'no duplicate standing body behind the fall');

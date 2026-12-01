@@ -44,6 +44,11 @@
 #inventory .selected{outline:2px solid #f8f5b9;outline-offset:-2px}
 #inventory .paint{background:#b7d8c0;outline:2px solid #f5fff6;outline-offset:-2px}
 #inventoryTooltip{position:fixed;z-index:3;pointer-events:none;white-space:pre-line;max-width:min(250px,calc(100vw - 16px));padding:10px;background:#150c23f5;color:#f4e9ff;border:2px solid #796594;box-shadow:0 3px 0 #1119;font:12px/1.6 ui-monospace,monospace}
+#endingFade{position:fixed;inset:0;background:#000;opacity:0;z-index:19;pointer-events:none}
+#end{z-index:20;background:transparent;backdrop-filter:none}
+#end .card{background:#111b17;border:1px solid #607265;border-radius:18px;box-shadow:0 15px 80px #0008}
+#end h1{font-size:clamp(36px,7vw,64px);margin:10px 0}
+#endMenu{background:#314c40;color:#edf5ed}
 .half-heart{color:transparent;background:linear-gradient(90deg,#ffbca9 50%,#8c5c5d 50%);background-clip:text;letter-spacing:0;margin-right:6px}
 .hud{padding-bottom:70px}
 #hotbar #hudOffhand{position:absolute;right:calc(100% + 9px);bottom:0}
@@ -285,7 +290,7 @@
     <button type="button" class="title-button" id="backToTitle">Back</button>
   </div>
 </section>
-<div class="veil hidden" id="end"><div class="card"><div class="tag" id="endtag">THE WILDWOOD SHINES AGAIN</div><h1 id="endtitle">A hero takes root.</h1><p id="endtext">Six crystals. One very brave potato. You restored the forest shrine!</p><button id="restart">Play again →</button><button id="leaveArenaResult" class="hidden" style="margin-top:12px">Leave Arena</button></div></div><script>
+<div id="endingFade" class="hidden" aria-hidden="true"></div><div class="veil hidden" id="end" role="dialog" aria-modal="true" aria-labelledby="endtitle" aria-hidden="true"><div class="card"><div class="tag" id="endtag">THE WILDWOOD SHINES AGAIN</div><h1 id="endtitle">A hero takes root.</h1><p id="endtext">Six crystals. One very brave potato. You restored the forest shrine!</p><button id="restart">Play again</button><button id="endMenu" style="margin-top:12px">Return to menu</button><button id="leaveArenaResult" class="hidden" style="margin-top:12px">Leave Arena</button></div></div><script>
 'use strict';
 const arena={cx:300,name:'Sunspud Stadium',scale:1.5};
 // Fixed seed keeps the deliberately asymmetric arena identical on both clients.
@@ -2946,8 +2951,9 @@ for(const [index,g] of gems.entries()){
   enemies.push({id:biomes.length*ENEMIES_PER_BIOME+index,x,z,homeX:x,homeZ:z,hp:guardianKinds[g.guardian].hp,hit:0,cd:0,region:g.region,guardian:g.guardian,angle:0});
 }
 won=false;updateHUD()}
-function resetPlayer(){player={x:0,z:3,angle:Math.PI,hp:5,maxHP:5,coins:5,bowDraw:null,bowCD:0,y:0,vy:0,vx:0,vz:0,grounded:true,jumpBuffer:0,landing:0,cameraLift:0,inv:0,swing:0,attackCD:0,sweepCD:0,attackType:"jab",lastSpaceTap:-Infinity,lastWTap:-Infinity,sprint:false,sprintStrike:false,dash:0,dashCD:0,dashX:0,dashZ:0,walkPhase:0,walkBlend:0,shield:false,shieldPose:0,shieldDisabled:0,parryStart:-Infinity,parryPose:0,parrySpent:true,pvpStun:0,swimming:false,area:null,caveLayer:null,deposited:false};yaw=0;pitch=.48;resetInventory();}
+function resetPlayer(){clearEnding();player={x:0,z:3,angle:Math.PI,hp:5,maxHP:5,coins:5,bowDraw:null,bowCD:0,y:0,vy:0,vx:0,vz:0,grounded:true,jumpBuffer:0,landing:0,cameraLift:0,inv:0,swing:0,attackCD:0,sweepCD:0,attackType:"jab",lastSpaceTap:-Infinity,lastWTap:-Infinity,sprint:false,sprintStrike:false,dash:0,dashCD:0,dashX:0,dashZ:0,walkPhase:0,walkBlend:0,shield:false,shieldPose:0,shieldDisabled:0,parryStart:-Infinity,parryPose:0,parrySpent:true,pvpStun:0,swimming:false,area:null,caveLayer:null,deposited:false};yaw=0;pitch=.48;resetInventory();}
 let boss=null;
+let endingScene=null;
 const cameraDistance=4.5;
 let cameraMode='third',cameraNearHero=false;
 let player,yaw=0,pitch=.48,started=false,paused=false,won=false,time=0,msgTimer=0;const keys={};const initialEnemySeed=seed;reset();
@@ -3588,7 +3594,8 @@ function jumpDust(x,y,z){
 }
 window.addEventListener('keydown',e=>{
   let k=e.key.toLowerCase();
-  if(k==='f5'){e.preventDefault();if(started&&!e.repeat)toggleCameraPerspective();return;}
+  if(k==='f5'){e.preventDefault();if(started&&!won&&!e.repeat)toggleCameraPerspective();return;}
+  if(won)return;
   if(!started){
     if(k==='escape'&&!e.repeat&&!multiplayerMenu.classList.contains('hidden')){
       e.preventDefault();
@@ -4386,7 +4393,7 @@ function resetArenaPlayer(){
   arenaArrowReserve=0;arenaGateLift=0;room.pvpPending=new Map();room.lastPlayerMelee=-Infinity;
   arenaLocalRound=arenaState.round;room.arenaPreviousPeerEpoch=room.latestPose?.epoch??0;room.samples.length=0;room.peer=null;
   document.querySelector('#end').classList.add('hidden');
-  document.querySelector('#restart').textContent='Rematch →';
+  document.querySelector('#restart').textContent='Play again';
   document.querySelector('#lockTag').textContent='ARENA PVP · MATCH LIVE';
   document.querySelector('#bossHUD').classList.add('hidden');
   document.querySelector('#questStatus').textContent='Below half health: +10 arrows, +7 webs and +3 pearls for the attacker.';
@@ -4406,9 +4413,9 @@ function receiveArenaState(state){
 function showArenaResult(winner){
   finish(winner===room.seat);
   document.querySelector('#endtag').textContent='ARENA PVP · ROUND '+arenaState.round;
-  document.querySelector('#endtitle').textContent=winner===room.seat?'Victory, brave spud!':room.bot?'The practice bot wins!':'Your opponent wins!';
+  document.querySelector('#endtitle').textContent=winner===room.seat?'You Win!':'You Lose';
   document.querySelector('#endtext').textContent=room.bot?'Try again with fresh supplies, or leave the arena to choose another difficulty.':'Both players can choose Rematch for fresh supplies and another three-second countdown.';
-  document.querySelector('#restart').textContent='Rematch →';
+  document.querySelector('#restart').textContent='Play again';
 }
 function endArena(winner){
   if(arenaState.stage==='finished')return;
@@ -4421,7 +4428,7 @@ function tryArenaRematch(){
   resetArenaPlayer();
 }
 function updateArena(dt){
-  if(!started||!arenaMode()||paused)return;
+  if(!started||!arenaMode()||paused||won)return;
   updateArenaMotion(dt);
   arenaCrowdTime+=dt;
   if(room.seat==='host'){
@@ -4699,7 +4706,7 @@ function receivePlayerHit(session,hit){
     if(arenaMode()){endArena(session.seat==='host'?'guest':'host');return;}
     finish(false);
     document.querySelector('#endtag').textContent='DUEL FINISHED';
-    document.querySelector('#endtitle').textContent='Your partner won this round!';
+    document.querySelector('#endtitle').textContent='You Lose';
     document.querySelector('#endtext').textContent='Press Play again to respawn and keep adventuring together.';
   }
 }
@@ -4745,7 +4752,7 @@ function receiveRoomEvent(session,type,args){
   if(type==='playerParry'){receivePlayerParry(session,...args);return;}
   if(type==='playerDefeated'){
     if(args[0]===session.latestPose?.epoch){
-      if(arenaMode())endArena(session.seat);else toast('You won the duel! Your partner can respawn.');
+      if(arenaMode())endArena(session.seat);else finish(true,true);
     }
     return;
   }
@@ -5147,6 +5154,7 @@ async function enterLobby(action,data){
   }
 }
 function leaveRoom(message=''){
+  clearEnding();
   const session=room;
   clearTimeout(roomTimer);room=null;roomRequestId++;
   document.querySelector('#arenaBanner').classList.add('hidden');
@@ -5172,7 +5180,7 @@ function leaveRoom(message=''){
   refreshRoomMenu();
 }
 function drawRoomPeer(eye){
-  if(!room?.peer||room.peer.alive===false||performance.now()-room.lastPoseReceived>5000||room.peer.area!==currentRoomArea())return;
+  if(endingScene?.hideOpponent||!room?.peer||room.peer.alive===false||performance.now()-room.lastPoseReceived>5000||room.peer.area!==currentRoomArea())return;
   if(Math.hypot(room.peer.x-eye[0],room.peer.z-eye[2])<100){
     hero(room.peer,room.gear,0,room.seat==='host'?[.30,.45,.70]:[.63,.40,.24]);
   }
@@ -5248,7 +5256,7 @@ function partnerDestination(peer){
   return [0,-26,'Sunstone Shrine'];
 }
 function updatePartnerCompass(){
-  const peer=started&&room&&performance.now()-room.lastPoseReceived<5000?room.peer:null;
+  const peer=started&&!won&&room&&performance.now()-room.lastPoseReceived<5000?room.peer:null;
   partnerCompass.classList.toggle('hidden',!peer);
   if(!peer)return;
   const [x,z,baseLabel]=partnerDestination(peer),label=room.bot?'AI Bot':baseLabel;
@@ -5288,11 +5296,13 @@ roomPlay.onclick=async()=>{
   }
 };
 
+document.querySelector('#endMenu').onclick=returnFromEnding;
 document.querySelector('#restart').onclick=()=>{
+  if(endingScene&&endingScene.phase!=='result')return;
   if(arenaMode()){
     if(arenaState.stage!=='finished')return;
     if(room.bot){arenaState={round:arenaState.round+1,stage:'waiting',remaining:3,winner:null,hostReady:false,guestReady:false};resetArenaPlayer();lockGame();return;}
-    document.querySelector('#restart').textContent='Waiting for opponent…';
+    document.querySelector('#restart').textContent='Waiting for opponent…';document.querySelector('#restart').disabled=true;
     if(room.seat==='host'){arenaState.hostReady=true;tryArenaRematch();}
     else roomEvent('arenaRematch',arenaState.round);
     return;
@@ -5303,7 +5313,7 @@ document.querySelector('#restart').onclick=()=>{
     updateHUD();
   }else reset();
   document.querySelector('#end').classList.add('hidden');
-  started=true;paused=!liveRoom();
+  started=true;paused=!liveRoom();refreshWallet();
   document.querySelector('#lockPause').classList.remove('hidden');
   lockGame();
 };
@@ -5553,12 +5563,105 @@ function drawBoss(){
   drawBossTelegraph(b);
 }
 function depositGems(){if(!started||paused||won)return;if(Math.hypot(player.x,player.z+26)>=2.8)return;if(!gems.every(g=>g.got)){toast('Find all six gems first.');return;}ensureBoss();if(room?!(room.defeated&(1<<SHRINE_BOSS_ID)):boss&&boss.hp>0){toast('You must be worthy');player.hp=Math.max(0,player.hp-1);updateHUD();if(player.hp===0)finish(false);return;}travelTo(shrineTrial,shrineTrial.cx,-10);toast('Cross the stones, then light three seals to finish.');}
-function finish(win){won=true;clearInput();
-if(room){
-  inventoryOpen=false;journalOpen=false;activeShop=null;sleep=null;
-  for(const id of ['inventory','journal','shop','sleepFade'])document.querySelector('#'+id).classList.add('hidden');
+const ENDING_TIMING={fall:.75,hold:.35,vanish:.35,fade:.8};
+function clearEnding(){
+  if(endingScene){
+    if(endingScene.source)endingScene.source.endingHidden=false;
+    cameraMode=endingScene.previousView;player.endingVictory=false;
+    document.querySelector('#toast').classList.remove('hidden');
+    if(room)document.querySelector('#roomHud').classList.remove('hidden');
+    if(started)for(const id of ['gameHud','hotbar'])document.querySelector('#'+id).classList.remove('hidden');
+  }
+  endingScene=null;
+  const fade=document.querySelector('#endingFade');fade.style.opacity='0';fade.classList.add('hidden');
+  document.querySelector('#end').classList.add('hidden');
+  document.querySelector('#end').setAttribute('aria-hidden','true');
 }
-document.querySelector('#lockPause').classList.add('hidden');if(document.pointerLockElement===canvas)document.exitPointerLock();document.querySelector('#end').classList.remove('hidden');document.querySelector('#endtag').textContent=win?'THE WILDWOOD SHINES AGAIN':'EVERY HERO NEEDS ANOTHER TRY';document.querySelector('#endtitle').textContent=win?'A hero takes root.':'A little rest, brave spud.';document.querySelector('#endtext').textContent=win?'Six crystals. One very brave potato. You restored the forest shrine!':'The watermelon guards got you. Try dashing away, then turn and swing your sword.'}
+function beginEnding(win,opponentDefeated=false){
+  if(endingScene)return false;
+  const opponent=arenaMode()||opponentDefeated?(room?.bot?room.ai:room?.peer||room?.latestPose):null;
+  const source=win?opponent:player;
+  const equipment=win?(room?.bot?room.ai.kit:room?.gear)||[]:inventory;
+  const actor=source?{...source,area:player.area,caveLayer:player.caveLayer,
+    endingActor:true,endingHidden:false,defeatPose:0,defeatScale:1,
+    y:Number.isFinite(source.y)?source.y:player.y,hp:0,maxHP:source.maxHP||5,
+    swing:0,shield:false,shieldPose:0,parryAnimation:0,inv:0,pvpStun:0,
+    dash:0,dashing:false,climbing:false,bowDraw:null,bowPower:0,walkBlend:0,walkPhase:0,vx:0,vz:0,
+    vy:Math.min(0,source.vy||source.netVY||0),netVX:0,netVY:0,netVZ:0,swimming:false}:null;
+  endingScene={win,source,actor,equipment:equipment.map(item=>item?{...item}:null),
+    heldSlot:win?0:selectedSlot,elapsed:0,landedAt:actor&&!actor.grounded?null:0,vanish:0,phase:'fall',
+    hideOpponent:Boolean(win&&opponent),previousView:cameraMode,viewAngle:(source?.angle??player.angle)+.85};
+  if(source)source.endingHidden=true;
+  won=true;paused=false;player.endingVictory=win;clearInput();cameraMode='third';cameraNearHero=false;
+  inventoryOpen=false;journalOpen=false;activeShop=null;sleep=null;conversationLook=false;
+  for(const id of ['inventory','journal','shop','sleepFade','lockPause','end','arenaBanner','bossHUD','hotbar','wallet','partnerCompass','gameHud','roomHud','toast'])document.querySelector('#'+id).classList.add('hidden');
+  document.querySelector('#bowAim').classList.add('hidden');
+  document.querySelector('#end').setAttribute('aria-hidden','true');
+  document.querySelector('#leaveArenaResult').classList.add('hidden');
+  document.querySelector('#restart').disabled=true;
+  const fade=document.querySelector('#endingFade');fade.style.opacity='0';fade.classList.remove('hidden');
+  if(document.pointerLockElement===canvas)document.exitPointerLock();
+  return true;
+}
+function updateEnding(elapsed){
+  const scene=endingScene;if(!scene||scene.phase==='result')return;
+  // A separate clock keeps the ending moving after combat and controls stop.
+  const dt=Number.isFinite(elapsed)?Math.max(0,elapsed):0,previousTime=scene.elapsed;scene.elapsed+=dt;
+  const actor=scene.actor;
+  if(actor){
+    const floor=supportHeight(actor.x,actor.z,actor);
+    if(actor.y>floor+.025){
+      const landingTime=(actor.vy+Math.sqrt(actor.vy*actor.vy+40*Math.max(0,actor.y-floor)))/20;
+      actor.y=Math.max(floor,actor.y+actor.vy*dt-10*dt*dt);actor.vy-=20*dt;actor.grounded=actor.y<=floor+.025;
+      if(actor.grounded&&scene.landedAt===null)scene.landedAt=previousTime+Math.min(dt,landingTime);
+    }else{actor.y=floor;actor.vy=0;actor.grounded=true;if(scene.landedAt===null)scene.landedAt=previousTime;}
+    actor.defeatPose=smoothEdge(0,ENDING_TIMING.fall,scene.elapsed);
+  }
+  const vanishAt=Math.max(ENDING_TIMING.fall+ENDING_TIMING.hold,(scene.landedAt??Infinity)+ENDING_TIMING.hold);
+  scene.vanish=clamp((scene.elapsed-vanishAt)/ENDING_TIMING.vanish,0,1);
+  if(actor)actor.defeatScale=1-smoothEdge(0,1,scene.vanish);
+  const fadeAt=vanishAt+ENDING_TIMING.vanish+.1;
+  const black=clamp((scene.elapsed-fadeAt)/ENDING_TIMING.fade,0,1);
+  scene.phase=black>0?'fade':scene.vanish>0?'vanish':'fall';
+  document.querySelector('#endingFade').style.opacity=String(black);
+  if(black>=1){
+    scene.phase='result';
+    const end=document.querySelector('#end');end.classList.remove('hidden');end.setAttribute('aria-hidden','false');
+    document.querySelector('#restart').disabled=false;document.querySelector('#restart').focus();
+  }
+}
+function endingCameraPose(){
+  const scene=endingScene,p=scene.actor||player,target=[p.x,p.y+.65,p.z],boxes=cameraCollisionBoxes();
+  let eye=null,reach=-1;
+  for(const turn of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+    const a=scene.viewAngle+turn,wanted=[target[0]+Math.sin(a)*5.5,target[1]+2.2,target[2]+Math.cos(a)*5.5];
+    const candidate=clipCameraSegment(target,wanted,boxes),distance=Math.hypot(...candidate.map((v,i)=>v-target[i]));
+    if(distance>reach){eye=candidate;reach=distance;}
+  }
+  return {target,eye};
+}
+function drawEndingActors(){
+  const scene=endingScene;if(!scene?.actor||scene.phase==='result')return;
+  const actor=scene.actor;
+  if(actor.defeatScale>.005)hero(actor,scene.equipment,scene.heldSlot,scene.win?[.30,.45,.70]:[.22,.45,.29]);
+  if(scene.vanish>0&&scene.vanish<1){
+    for(let i=0;i<10;i++){
+      const angle=i*Math.PI/5,spread=.25+scene.vanish*.8,size=.045*(1-scene.vanish);
+      draw(sphere,actor.x+Math.cos(angle)*spread,actor.y+.3+scene.vanish*.8+(i%3)*.08,actor.z+Math.sin(angle)*spread,size,size,size,[.88,.97,.80],0,0,8);
+    }
+  }
+}
+function returnFromEnding(){
+  clearEnding();showTitleMenu();
+  document.querySelector('#start').focus();
+}
+function finish(win,opponentDefeated=false){
+  if(!beginEnding(win,opponentDefeated))return;
+  document.querySelector('#endtag').textContent=arenaMode()?'ARENA PVP':'POTATO’S ADVENTURES';
+  document.querySelector('#endtitle').textContent=win?'You Win!':'You Lose';
+  document.querySelector('#endtext').textContent=win?'Nice work, brave spud! Ready for another adventure?':'A little tumble, another chance. Ready to try again?';
+  document.querySelector('#restart').textContent='Play again';
+}
 function updateWorldCombat(dt){
  if(arenaMode())return;
  updateEnemyShots(dt);
@@ -5927,7 +6030,7 @@ function potatoScene(p){
     (area==='arena'&&arenaFighting()&&combatPartner()&&Math.hypot(p.x-combatPartner().x,p.z-combatPartner().z)<12);
   return {velocity:p===player?p.vy:p.netVY??p.vy??0,underwater:Boolean(p.swimming&&p.y< -1.3),danger:Boolean(danger),cozy:outdoors&&inVillage(p.x,p.z),curious:['well','bramble','waterfall','trial'].includes(area),
     cold:outdoors&&!p.swimming&&biomeAt(p.x,p.z)===froststone,
-    sleepy:p===player&&Boolean(sleep),gems:p===player?gems.filter(g=>g.got).length:0};
+    joy:p.endingVictory===true,sleepy:p.endingActor||p===player&&Boolean(sleep),gems:p===player?gems.filter(g=>g.got).length:0};
 }
 function potatoPoseTargets(p,scene={}){
   const vy=scene.velocity??p.netVY??p.vy??0,air=!p.grounded&&!p.swimming&&!p.climbing;
@@ -6074,7 +6177,10 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
   }
 }
 function hero(p=player,equipment=inventory,heldSlot=selectedSlot,cap=[.22,.45,.29]){
+if(p.endingHidden)return;
 if(p===player&&(cameraMode==='first'||cameraNearHero)){drawFirstPersonHands(equipment,heldSlot);return;}
+const defeat=clamp(p.defeatPose||0,0,1),defeatScale=p.defeatScale??1;
+if(defeatScale<=.005)return;
 const visual=potatoVisualPose(p,potatoScene(p));
 const active=p.swing>0,sweep=active&&p.attackType==='sweep',backstab=active&&p.attackType==='backstab',sprintStrike=active&&p.sprintStrike===true,mace=active&&p.attackType==='mace';
 const progress=active?Math.max(0,Math.min(1,1-p.swing/(mace?.38:sweep?.45:sprintStrike?.24:.16))):0;
@@ -6090,18 +6196,18 @@ const idle=(1-pace)*Math.sin(time*2.55+p.x*.04);
 const airborne=!p.grounded&&!swim;
 const crouch=visual.land*.07;
 const lean=(sweep?.12*Math.sin(progress*Math.PI):walking?.12*pace+.08*running:0)+rush*.25+(mace?.18*Math.sin(progress*Math.PI):0);
-const tilt=visual.stun*.50+(swim?(active||p.shieldPose>.6?.55:.86+.18*pace):lean-visual.jump*.13+visual.fall*.13+visual.dash*.42-visual.hurt*.23+visual.climb*.08);
+const tilt=defeat>0?defeat*Math.PI*.48:visual.stun*.50+(swim?(active||p.shieldPose>.6?.55:.86+.18*pace):lean-visual.jump*.13+visual.fall*.13+visual.dash*.42-visual.hurt*.23+visual.climb*.08);
 const calm=walking&&pace<.08&&!active&&p.shieldPose<.1&&visual.hurt<.2&&visual.worried<.3&&visual.brow<.2;
 const happyBob=visual.cheer*Math.max(0,Math.sin(time*5))*.026;
-const bank=(walking?step*.027:visual.fall*Math.sin(time*4)*.035)+(calm?Math.sin(time*1.8)*.016:0)+visual.cheer*Math.sin(time*4)*.02;
+const bank=defeat>0?0:(walking?step*.027:visual.fall*Math.sin(time*4)*.035)+(calm?Math.sin(time*1.8)*.016:0)+visual.cheer*Math.sin(time*4)*.02;
 const cp=Math.cos(tilt),sp=Math.sin(tilt),cb=Math.cos(bank),sb=Math.sin(bank),swimBob=swim?.037*Math.sin(time*4+gait):0;
 function part(m,x,y,z,sx,sy,sz,c,a=0,roll=0,extraTilt=0){
   // Rigid transforms preserve the original potato silhouette and every item's grip.
   const side=x*cb-(y-.9)*sb,lifted=.9+x*sb+(y-.9)*cb;
   const forward=(lifted-.9)*sp+z*cp;
   const height=(lifted-.9)*cp-z*sp+.9;
-  draw(m,p.x+side*co+forward*si,height+bob+swimBob+happyBob-crouch+p.y,p.z-side*si+forward*co,
-    sx,sy,sz,c,poseAngle+a,0,HERO_SURFACE,roll+bank,tilt+extraTilt);
+  draw(m,p.x+(side*co+forward*si)*defeatScale,(height+bob+swimBob+happyBob-crouch-.45)*defeatScale+.45+p.y-defeat*.44,p.z+(-side*si+forward*co)*defeatScale,
+    sx*defeatScale,sy*defeatScale,sz*defeatScale,c,poseAngle+a,0,HERO_SURFACE,roll+bank,tilt+extraTilt);
 }
 function foot(side){
   if(swim){
@@ -6905,7 +7011,7 @@ function drawHealthBar(x,y,z,hp,maxHP,eye,width=1.05){
 }
 function drawHealthBars(eye){
   if(arenaMode())drawArenaCreatures(eye);
-  if(!started)return;
+  if(!started||won)return;
   drawHealthBar(player.x,player.y+2.05,player.z,player.hp,player.maxHP,eye);
   const peer=room?.peer;
   if(peer&&peer.alive!==false&&peer.area===currentRoomArea()&&performance.now()-room.lastPoseReceived<5000){
@@ -7025,7 +7131,7 @@ function render(now){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  gl.viewport(0,0,w,h);
  gl.uniform1f(loc.clock,time);
- const {eye:e,target}=cameraPose();
+ const {eye:e,target}=endingScene?endingCameraPose():cameraPose();
  const wellCamera=usingWellCamera();
  underwaterView=!wellCamera&&inOcean(e[0],e[2])&&e[1]<SEA_LEVEL;
  visualEye=e;lightFrame(e);
@@ -7034,7 +7140,7 @@ function render(now){
  cpuVP=mul(perspective(w/h),view(e,target));updateViewPlanes(cpuVP);gl.uniformMatrix4fv(loc.vp,false,cpuVP);gl.uniform3fv(loc.eye,e);
  if(wellCamera||player.area){
    if(wellCamera)drawWellInterior(e);else if(player.area===arena)drawArena();else drawPocket(player.area);
-   hero();drawRoomPeer(e);drawEffects();drawHealthBars(e);drawGlows(e);
+   hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);drawGlows(e);
    if(software)cpuFlush();
    drawRain(now,e);
    return;
@@ -7054,7 +7160,7 @@ for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45
   draw(cube,g.x,height,g.z,.27,.42,.27,[.73,1,.87],time,0,8);
 }
 for(const enemy of enemies)drawEnemy(enemy,e);
-for(let i=0;i<12;i++){let a=i/12*Math.PI*2;draw(cube,Math.sin(a)*1.7,.31,-26+Math.cos(a)*1.7,.06,.025,.18,[.9,.79,.46],a);}drawCanopyChest();drawBoss();hero();drawRoomPeer(e);drawEffects();drawHealthBars(e);
+for(let i=0;i<12;i++){let a=i/12*Math.PI*2;draw(cube,Math.sin(a)*1.7,.31,-26+Math.cos(a)*1.7,.06,.025,.18,[.9,.79,.46],a);}drawCanopyChest();drawBoss();hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);
  if(!software&&!underwaterView&&!visibleCave())draw(sphere,e[0],e[1],e[2],110,110,110,frameLight.sky,0,0,10);
  drawGlows(e);if(software)cpuFlush();
  drawRain(now,e);
@@ -7209,6 +7315,7 @@ let averageFrame=16.7,nextQualityCheck=last+1500;
 function loop(now){
   const elapsed=(now-last)/1000,dt=Math.min(elapsed,.035);
   last=now;
+  updateEnding(elapsed);
   updateArena(elapsed);
   update(dt,elapsed);
   updatePracticeBot(dt);updateArenaCreatures(dt);
@@ -7220,6 +7327,7 @@ function loop(now){
   outdoorWeather(dt);
   if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)document.querySelector('#toast').style.opacity=0;}
   updateBowHUD();animateRoomPeer(dt,now);animateRoomWorld(dt);sendDirectRoom(now);
+  const ending=endingScene&&endingScene.phase!=='result';
   const playing=started&&!paused&&!won;
   if(playing&&!software){
     averageFrame+=(Math.min(100,elapsed*1000)-averageFrame)*.06;
@@ -7229,7 +7337,7 @@ function loop(now){
       nextQualityCheck=now+1500;
     }
   }
-  const renderInterval=playing?(software?31:0):room?.peer?48:125;
+  const renderInterval=ending?(software?31:0):playing?(software?31:0):room?.peer?48:125;
   if(now-lastRender>=renderInterval){
     lastRender=now;
     updatePartnerCompass();render(now);
@@ -7238,5 +7346,5 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.gameState=()=>({player:{...player},boss:boss?{...boss}:null,yaw,pitch,cameraDistance,cameraMode,inventory:inventory.map(item=>item&&{...item}),selectedSlot,inventoryOpen,started,paused,won,crystals:gems.filter(g=>g.got).length});
+window.gameState=()=>({player:{...player},boss:boss?{...boss}:null,yaw,pitch,cameraDistance,cameraMode,inventory:inventory.map(item=>item&&{...item}),selectedSlot,inventoryOpen,started,paused,won,ending:endingScene?{phase:endingScene.phase,win:endingScene.win,elapsed:endingScene.elapsed}:null,crystals:gems.filter(g=>g.got).length});
 </script></body></html>

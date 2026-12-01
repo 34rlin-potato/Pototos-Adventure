@@ -15,3 +15,5 @@
 - Dash cooldown is 0.3 seconds and can recharge midair. Projectiles inherit the shooter's movement; arrow damage uses movement speed at release. Keep the spin attack radius at 2.2 world units.
 
 - F swaps main hand / offhand during play and the hovered slot / offhand in inventory. G uses the former eat/interact action; H still uses food/healing. Inside inventory, 1–9 swap the hovered item with that hotbar slot; Z/V/R/C/X only select their matching slots.
+
+- Round endings play a fall-over and disappearance animation, fade fully to black, then show You Win / You Lose with Play again and Return to menu. Keep online rematch waiting visible until both players are ready.
