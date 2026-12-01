@@ -13,3 +13,5 @@
 - Keep meat in hotbar slot 5 (Z) and wind charges in slot 6 (V) in both starter and arena kits.
 
 - Dash cooldown is 0.3 seconds and can recharge midair. Projectiles inherit the shooter's movement; arrow damage uses movement speed at release. Keep the spin attack radius at 2.2 world units.
+
+- F swaps main hand / offhand during play and the hovered slot / offhand in inventory. G uses the former eat/interact action; H still uses food/healing. Inside inventory, 1–9 swap the hovered item with that hotbar slot; Z/V/R/C/X only select their matching slots.

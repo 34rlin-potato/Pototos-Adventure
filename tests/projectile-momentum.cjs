@@ -3,15 +3,15 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.ht
 const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const helpers=slice('function projectileMomentum(','function holdingCobweb('),combat=slice('const COMBAT=','function confirmMaceStrike(');
 let hits=[],landed=false;
-const c={Math,Map,performance,player:{},inventory:[],selectedSlot:0,started:true,paused:false,won:false,room:null,arena:{cx:300},arenaState:{round:1},yaw:0,ARROW_GRAVITY:8,arrows:[],pearls:[],windCharges:[],windBursts:[],nextProjectileId:0,nextPearlId:0,nextWindChargeId:0,
+const c={Math,Map,performance,player:{},inventory:[],selectedSlot:0,OFFHAND:40,itemKind:id=>id,started:true,paused:false,won:false,room:null,arena:{cx:300},arenaState:{round:1},yaw:0,ARROW_GRAVITY:8,arrows:[],pearls:[],windCharges:[],windBursts:[],nextProjectileId:0,nextPearlId:0,nextWindChargeId:0,
  ITEMS:{bow:{speed:41,damage:1},longbow:{speed:49,damage:2}},norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},
- bowPower:()=>c.power,aimTarget:()=>[0,10,-25],itemCount:()=>10,removeItem:()=>{c.used++;return true},refreshInventory:()=>{},arenaMode:()=>c.player.area===c.arena,arenaFighting:()=>true,
+ bowPower:()=>c.power,aimTarget:()=>[0,10,-25],itemCount:()=>10,removeItem:(id,slot)=>{c.used++;c.consumedSlot=slot;return true},refreshInventory:()=>{},arenaMode:()=>c.player.area===c.arena,arenaFighting:()=>true,
  cameraPose:()=>({eye:[c.player.x,c.player.y+1.65,c.player.z],target:[c.player.x,c.player.y-5,c.player.z]}),collides:()=>false,cobwebSpeed:()=>1,webArea:()=> 'world',pearlSurface:()=>0,pearlLanding:()=>{landed=true},
  currentRoomArea:()=>c.player.area===c.arena?'arena':'world',combatPartner:()=>({x:0,y:0,z:0,epoch:2,weapon:'bow',alive:true,area:c.currentRoomArea()}),
  tryParry:()=>false,shieldBlocks:()=>false,armoredDamage:n=>n,applyHitKnockback:()=>{},burst:()=>{},updateHUD:()=>{},roomEvent:()=>{},arenaSightClear:()=>true,syncPracticeBot:()=>{},
  receiveArenaMeatEvent:()=>false,receiveArenaCreatureEvent:()=>false,enemyBase:()=>0,SHRINE_BOSS_ID:999,enemies:[],boss:null,
  hitEnemy:(enemy,dx,dz,kb,damage)=>{enemy.hp-=damage;hits.push(damage);},BOT_LEVELS:{easy:{lead:0,aimError:0}}};
-vm.createContext(c);vm.runInContext(helpers+combat+slice('function swordReaches(','function isSprintStrike(')+slice('function releaseBow(','const stuckArrows=[];')+slice('function throwPearl(','function botThrowPearl(')+slice('const WIND_CHARGE=','function windTargets(')+slice('function returnPlayerArrow(','function receivePlayerHit(')+slice('function receivePlayerHit(','function receivePlayerParry(')+slice('function receiveRoomEvent(','function receiveRoomWire(')+slice('function fireBotArrow(','function stepBotArrows(')+`;globalThis.api={projectileMomentum,arrowLaunchDamage,validArrowDamage,releaseBow,throwPearl,updatePearls,throwWindCharge,returnPlayerArrow,receivePlayerHit,receiveRoomEvent,fireBotArrow,swordReaches};`,c);
+vm.createContext(c);vm.runInContext(helpers+combat+slice('function swordReaches(','function isSprintStrike(')+slice('function releaseBow(','const stuckArrows=[];')+slice('function throwPearl(','function botThrowPearl(')+slice('const WIND_CHARGE=','function windTargets(')+slice('function returnPlayerArrow(','function receivePlayerHit(')+slice('function receivePlayerHit(','function receivePlayerParry(')+slice('function receiveRoomEvent(','function receiveRoomWire(')+slice('function fireBotArrow(','function stepBotArrows(')+slice('function useOffhand(','function armoredDamage(')+`;globalThis.api={projectileMomentum,arrowLaunchDamage,validArrowDamage,releaseBow,throwPearl,updatePearls,throwWindCharge,returnPlayerArrow,receivePlayerHit,receiveRoomEvent,fireBotArrow,swordReaches,useOffhand};`,c);
 const a=c.api;
 function reset(velocity=[0,0,0],id='bow'){
  c.started=true;c.paused=c.won=false;c.power=1;c.used=0;c.selectedSlot=0;c.room=null;c.arrows.length=c.pearls.length=c.windCharges.length=0;landed=false;hits=[];
@@ -49,4 +49,9 @@ assert(html.includes('Math.sin(a)*COMBAT.sweepRange*.96'),'sweep visual matches 
 reset();c.room={level:'easy',remoteArrows:[],ai:{x:0,y:0,z:0,angle:0,vx:15,vy:-10,vz:0,sensed:{x:0,y:0,z:20,vx:0,vz:0}}};
 a.fireBotArrow(1);const shot=c.room.remoteArrows.at(-1);assert.equal(shot.vx,15);assert.equal(shot.damage,2);
 a.fireBotArrow(1,8,3.5);assert.equal(c.room.remoteArrows.at(-1).damage,3.5);
+// F-swapped throwable stacks can be used from the offhand without selecting them.
+for(const id of ['windCharge','enderPearl']){
+ reset([0,0,0],'sword');c.inventory[40]={id,count:3};a.useOffhand();assert.equal(c.consumedSlot,40);assert.equal(c.inventory[0].id,'sword');assert.equal(c.selectedSlot,0);
+ assert.equal(id==='windCharge'?c.windCharges.length:c.pearls.length,1);
+}
 console.log('PASS: three-axis projectile inheritance, falling pearl arrives before player, speed-based arrow damage captured at firing, capped PvP/world damage and reflection, bot parity, and 2.2-unit sweep hit/visual radius.');
