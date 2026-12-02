@@ -2986,13 +2986,13 @@ function explorationSolid(x,y,z,height=1.55,pad=.35){
  return explorationBoxes().some(b=>Math.abs(x-b.x)<b.w+pad&&Math.abs(z-b.z)<b.d+pad&&y<b.top-.045&&y+height>b.bottom+.035);
 }
 function explorationFloor(x,z,feet){
- let top=-Infinity;for(const b of explorationBoxes())if(Math.abs(x-b.x)<b.w+.28&&Math.abs(z-b.z)<b.d+.28&&b.top<=feet+.08)top=Math.max(top,b.top);return top;
+ let top=-Infinity;for(const b of explorationBoxes())if(Math.abs(x-b.x)<b.w+.35&&Math.abs(z-b.z)<b.d+.35&&b.top<=feet+.08)top=Math.max(top,b.top);return top;
 }
 function explorationVerticalContact(previousY){
  if(player.area||player.caveLayer)return;
  const y=player.y;
  if(y>previousY)for(const b of explorationBoxes()){
-  if(Math.abs(player.x-b.x)>=b.w+.32||Math.abs(player.z-b.z)>=b.d+.32)continue;
+  if(Math.abs(player.x-b.x)>=b.w+.35||Math.abs(player.z-b.z)>=b.d+.35)continue;
   if(previousY+1.55<=b.bottom+.05&&y+1.55>=b.bottom){player.y=b.bottom-1.56;player.vy=0;}
  }
  if(player.swimming)player.y=Math.max(player.y,explorationFloor(player.x,player.z,player.y+.12));
@@ -6246,8 +6246,9 @@ function supportHeight(x,z,actor=player){
   if(actor.area===arena)return arenaFloorHeight(x,z,actor.y||0);
   if(actor.area===well)return wellFloor(z);
   if(wellDistance(x,z)<well.radius&&!actor.area)return well.floor;
-  if(!actor.caveLayer&&walkCaveAt(x,z))return exteriorHeight(x,z);
-  let h=Math.max(rockHeight(x,z),platformSurface(x,z),!actor.caveLayer?explorationFloor(x,z,actor.y??0):-Infinity);
+  // Cave entrances choose the ground surface, but must not hide platforms above them.
+  const ground=!actor.caveLayer&&walkCaveAt(x,z)?exteriorHeight(x,z):Math.max(rockHeight(x,z),platformSurface(x,z));
+  let h=Math.max(ground,!actor.caveLayer?explorationFloor(x,z,actor.y??0):-Infinity);
   const house=houseAt(x,z);
   if(house)h=Math.max(h,surfaceHeight(house.x,house.z)+.25);
   return h;
