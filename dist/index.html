@@ -852,7 +852,7 @@ void main(){
   // Hero-only material: no directional shading, foliage mottling, or wet darkening.
   // Keep the same colors on every side, including while turning and swimming.
   if(material>15.5&&material<16.5){
-    vec3 heroColor=color*mix(.72,1.,skyDay);
+    vec3 heroColor=color*mix(.72,1.,skyDay)*(.88+.12*sqrt(max(0.,dot(normal,viewDir))));
     float heroFog=min(.85,1.-exp(-distanceToEye*(.0045+rain*.014+mist*.025)));
     vec3 heroSurface=mix(heroColor,skyColor,heroFog);
     vec3 heroUnderwater=mix(heroColor*vec3(.49,.78,.88),vec3(.12,.37,.49),smoothstep(4.,29.,distanceToEye));
@@ -924,10 +924,15 @@ void main(){
     normal=normalize(vec3(slope.x,1.,slope.y));
     float fresnel=pow(1.-max(0.,dot(normal,viewDir)),4.);
     float glint=pow(max(0.,sin(a+b*.58)),8.)*.12;
+    float shore=67.+7.*sin(W.x*.072)+3.*cos(W.x*.15)+19.*smoothstep(84.,144.,abs(W.x))*sin(W.x*.032);
+    float sea=step(shore-.7,W.z),depth=max(0.,W.z-shore);
+    base=mix(base,mix(vec3(.21,.62,.61),vec3(.12,.35,.49),smoothstep(0.,10.,depth)),sea*.8);
     vec3 reflected=mix(skyColor,vec3(.30,.51,.66),.23);
     vec4 mirrorPoint=reflectionVP*vec4(W,1.);vec2 mirrorUV=mirrorPoint.xy/max(.001,mirrorPoint.w)*.5+.5+slope*.035;
     if(reflectionReady>.5&&reflectionPass<.5&&mirrorPoint.w>0.&&mirrorUV.x>0.&&mirrorUV.x<1.&&mirrorUV.y>0.&&mirrorUV.y<1.)reflected=mix(reflected,texture2D(waterReflection,mirrorUV).rgb,.85);
     base=mix(base*vec3(.57,.87,.91),reflected,.24+fresnel*.67)+glint*vec3(.46,.81,.86);
+    float foam=sea*(1.-smoothstep(-.4,.75,depth+sin(clock*1.1+W.x*.9)*.18));
+    base=mix(base,vec3(.87,.97,.92),foam*.65);
     roughness=mix(.12,.28,rain);
   }else if(material<7.5){
     base*=.89+.16*noise(W*vec3(18.,.8,18.));roughness=.26;
@@ -1068,7 +1073,8 @@ function filmColor(value){
 function cpuDraw(m,x,y,z,sx,sy,sz,col,angle,sway,material,roll,tilt){
   const co=Math.cos(angle),si=Math.sin(angle),cr=Math.cos(roll),sr=Math.sin(roll);
   const cp=tilt?Math.cos(tilt):1,sp=tilt?Math.sin(tilt):0;
-  const pts=[],depth=[],world=[],mat=cpuVP;
+  const pts=[],depth=[],world=[],vertexLight=[],mat=cpuVP;
+  const smooth=material===3||material===4||material===HERO_SURFACE;
   const outsideWell=!usingWellCamera();
   for(let i=0;i<m.v.length;i+=3){
     const localX=m.v[i]*sx,localY=m.v[i+1]*sy,localZ=m.v[i+2]*sz;
@@ -1080,6 +1086,7 @@ function cpuDraw(m,x,y,z,sx,sy,sz,col,angle,sway,material,roll,tilt){
     const yy=y+ry,zz=z-rx*si+tiltedZ*co;
     const w=mat[3]*xx+mat[7]*yy+mat[11]*zz+mat[15];
     world.push([xx,yy,zz]);depth.push(w);
+    if(smooth){const nx=m.n[i]/sx,ny=m.n[i+1]/sy,nz=m.n[i+2]/sz,ty=ny*cp-nz*sp,tz=ny*sp+nz*cp,nrx=nx*cr-ty*sr,nry=nx*sr+ty*cr;vertexLight.push(softVertexLight(norm([nrx*co+tz*si,nry,-nrx*si+tz*co]),[xx,yy,zz],material===HERO_SURFACE));}
     pts.push([(mat[0]*xx+mat[4]*yy+mat[8]*zz+mat[12])/w*canvas.width/2+canvas.width/2,
       canvas.height/2-(mat[1]*xx+mat[5]*yy+mat[9]*zz+mat[13])/w*canvas.height/2]);
   }
@@ -1100,7 +1107,14 @@ function cpuDraw(m,x,y,z,sx,sy,sz,col,angle,sway,material,roll,tilt){
       :norm([rx*co+tiltedZ*si,ry,-rx*si+tiltedZ*co]);
     const viewDir=water?norm(visualEye.map((value,j)=>value-center[j])):null;
     const reflection=water?.22+Math.pow(1-Math.max(0,dot(normal,viewDir)),4)*.62:0;
-    const reflected=water?blendColor(col,frameLight.sky,reflection):col;
+    let reflected=water?blendColor(col,frameLight.sky,reflection):col;
+    if(water){const shore=coastZ(center[0]),ocean=center[2]>=shore-.7,depth=ocean?Math.max(0,center[2]-shore):4;
+      const tint=ocean?blendColor([.21,.62,.61],[.12,.35,.49],smoothEdge(0,10,depth)):col;
+      reflected=blendColor(tint,frameLight.sky,reflection);
+      const half=norm(frameLight.sun.map((v,i)=>v+viewDir[i])),glint=Math.pow(Math.max(0,dot(normal,half)),65)*.20*frameLight.shine;
+      reflected=reflected.map((v,i)=>Math.min(1,v+glint*[1,.94,.76][i]));
+      if(ocean){const foam=1-smoothEdge(-.4,.75,depth+Math.sin(time*1.1+center[0]*.9)*.18);reflected=blendColor(reflected,[.87,.97,.92],foam*.65);}
+    }
     const facing=dot(normal,frameLight.sun);
     const diffuse=water?Math.max(0,facing):.30+.57*smoothEdge(-.55,.85,facing);
     const d=(depth[a]+depth[b]+depth[c])/3;
@@ -1123,7 +1137,10 @@ function cpuDraw(m,x,y,z,sx,sy,sz,col,angle,sway,material,roll,tilt){
       return 255*(tinted*(1-haze)+(underwaterView?[.12,.37,.49]:frameLight.sky)[j]*haze);
     });
     const uv=texture&&d<27?texture.map(k=>[world[a][k]*za,world[b][k]*zb,world[c][k]*zc]):null;
-    triangles.push({pa,pb,pc,za,zb,zc,color:packColor(...color),uv,textureStrength:roughness*(1-fog)});
+    const baseLight=smooth?(material===HERO_SURFACE?1:softVertexLight(normal,center)):1;
+    const light=smooth?[vertexLight[a]*za/baseLight,vertexLight[b]*zb/baseLight,vertexLight[c]*zc/baseLight]:null;
+    const decal=material===14?[[m.v[a*3]*za,m.v[b*3]*zb,m.v[c*3]*zc],[m.v[a*3+1]*za,m.v[b*3+1]*zb,m.v[c*3+1]*zc]]:null;
+    triangles.push({pa,pb,pc,za,zb,zc,color:material===14?packColor(20,36,33):packColor(...color),uv,light,decal,textureStrength:roughness*(1-fog)});
   }
 }
 let cpuImage=null,cpuPixels=null,cpuDepth=null;
@@ -1156,8 +1173,9 @@ function cpuFlush(){
     const shade=blendColor(zenith,horizon,smoothEdge(0,height*.68,y));
     cpuPixels.fill(packColor(...shade.map(v=>Math.round(v*255))),y*width,(y+1)*width);
   }
+  paintCpuSky(width,height);
   cpuDepth.fill(0);
-  for(const {pa,pb,pc,za,zb,zc,color,uv,textureStrength} of triangles){
+  for(const {pa,pb,pc,za,zb,zc,color,uv,light,decal,textureStrength} of triangles){
     const abX=pb[0]-pa[0],abY=pb[1]-pa[1],acX=pc[0]-pa[0],acY=pc[1]-pa[1];
     const area=abX*acY-abY*acX;
     if(Math.abs(area)<.001)continue;
@@ -1177,12 +1195,14 @@ function cpuFlush(){
       let uAt=u[0]+b*duB+c*duC,vAt=v[0]+b*dvB+c*dvC;
       for(let x=xMin;x<=xMax;x++,index++,b+=stepB,c+=stepC,z+=stepZ,uAt+=stepU,vAt+=stepV){
         if(b>=-.00001&&c>=-.00001&&b+c<=1.00001&&z>cpuDepth[index]){
+          if(decal){const qx=(decal[0][0]+b*(decal[0][1]-decal[0][0])+c*(decal[0][2]-decal[0][0]))/z,qy=(decal[1][0]+b*(decal[1][1]-decal[1][0])+c*(decal[1][2]-decal[1][0]))/z,r=qx*qx+qy*qy;if(r<1){const alpha=.19*(1-r)**2,base=cpuPixels[index];cpuPixels[index]=packColor((base&255)*(1-alpha)+red*alpha,((base>>>8)&255)*(1-alpha)+green*alpha,((base>>>16)&255)*(1-alpha)+blue*alpha);}continue;}
           cpuDepth[index]=z;
+          const shade=light?(light[0]+b*(light[1]-light[0])+c*(light[2]-light[0]))/z:1;
           if(uv){
             const scale=16/z;
             const grain=Math.round(groundGrain[((uAt*scale)&127)+(((vAt*scale)&127)*128)]*textureStrength);
-            cpuPixels[index]=packColor(red+grain,green+grain,blue+grain);
-          }else cpuPixels[index]=color;
+            cpuPixels[index]=packColor(red*shade+grain,green*shade+grain,blue*shade+grain);
+          }else cpuPixels[index]=light?packColor(red*shade,green*shade,blue*shade):color;
         }
       }
     }
@@ -1235,13 +1255,13 @@ function villagePathDistance(x,z){
   }
   return nearest;
 }
-const meadow={name:'The Whispering Meadow',x:0,z:0,ground:[.50,.47,.31],leaf:[.25,.49,.29],grass:[.31,.53,.24],bloom:[.98,.83,.57]};
-const amberwood={name:'Amberwood',x:-62,z:-23,ground:[.62,.44,.30],leaf:[.79,.42,.20],grass:[.66,.49,.24],bloom:[1,.59,.37]};
-const froststone={name:'Froststone Ridge',x:63,z:-31,ground:[.72,.79,.79],leaf:[.31,.53,.56],grass:[.5,.67,.68],bloom:[.78,.86,1]};
-const bloomfield={name:'Bloomfield',x:-24,z:50,ground:[.48,.48,.38],leaf:[.64,.37,.57],grass:[.37,.55,.37],bloom:[.94,.53,.77]};
+const meadow={name:'The Whispering Meadow',x:0,z:0,ground:[.30,.46,.27],leaf:[.23,.47,.27],grass:[.31,.53,.24],bloom:[.98,.83,.57]};
+const amberwood={name:'Amberwood',x:-62,z:-23,ground:[.47,.37,.24],leaf:[.79,.42,.20],grass:[.66,.49,.24],bloom:[1,.59,.37]};
+const froststone={name:'Froststone Ridge',x:63,z:-31,ground:[.58,.69,.68],leaf:[.31,.53,.56],grass:[.5,.67,.68],bloom:[.78,.86,1]};
+const bloomfield={name:'Bloomfield',x:-24,z:50,ground:[.32,.48,.29],leaf:[.64,.37,.57],grass:[.37,.55,.37],bloom:[.94,.53,.77]};
 const beach={name:'Shellwind Beach',ground:[.86,.74,.48],leaf:[.38,.57,.27],grass:[.62,.61,.32],bloom:[1,.88,.62]};
 const ocean={name:'Moonblue Ocean',ground:[.41,.49,.43],leaf:[.24,.46,.41],grass:[.27,.54,.47],bloom:[.54,.8,.77]};
-const pasture={name:'Golden Pastures',x:109,z:-109,ground:[.61,.53,.35],leaf:[.43,.54,.24],grass:[.49,.60,.28],bloom:[.99,.86,.48]};
+const pasture={name:'Golden Pastures',x:109,z:-109,ground:[.45,.49,.27],leaf:[.43,.54,.24],grass:[.49,.60,.28],bloom:[.99,.86,.48]};
 const bluffs={name:'Copper Bluffs',x:-118,z:-115,ground:[.57,.46,.36],leaf:[.53,.46,.29],grass:[.53,.52,.32],bloom:[.94,.68,.47]};
 const inlandBiomes=[meadow,amberwood,froststone,bloomfield,pasture,bluffs];
 const biomes=[...inlandBiomes,beach,ocean];
@@ -3391,7 +3411,7 @@ function drawWorldAtmosphere(eye){
   for(let i=0;i<(software?10:35);i++){const fall=(time*(season===3?.42:.27)+i*.37)%10,x=Math.floor(eye[0]/10)*10+Math.sin(i*27)*13+Math.sin(fall+i)*.8,z=Math.floor(eye[2]/10)*10+Math.cos(i*19)*13+fall*.12;if(inOcean(x,z))continue;const y=terrainHeight(x,z)+10-fall;draw(season===3?sphere:cube,x,y,z,season===3?.035:.06,.014,season===3?.035:.10,season===3?[.92,.97,1]:[.88,.49,.21],time+i,0,season===3?8:4);}
  }
  // Feathered contact shadows follow the sunlight near individual trees.
- if(!software&&(frameLight.day??1)>.18){
+ if((frameLight.day??1)>.18){
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   for(const t of trees){if(Math.hypot(t.x-eye[0],t.z-eye[2])>22||inOcean(t.x,t.z))continue;const length=2.5*t.s/Math.max(.3,frameLight.sun[1]),x=t.x-frameLight.sun[0]*length*.45,z=t.z-frameLight.sun[2]*length*.45,y=terrainHeight(x,z)+.035;draw(glowQuad,x,y,z,1.5*t.s,Math.min(4,length*.55),1,[.08,.15,.14],Math.atan2(frameLight.sun[0],frameLight.sun[2]),0,14,0,-Math.PI/2);}
   gl.depthMask(true);gl.disable(gl.BLEND);
@@ -3412,6 +3432,41 @@ function updateWaterReflection(now,eye,target,w,h){
   gl.uniform1f(loc.reflectionPass,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
  }
  if(mirror.vp){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mirror.texture);gl.uniform1i(loc.waterReflection,0);gl.uniformMatrix4fv(loc.reflectionVP,false,mirror.vp);gl.uniform1f(loc.reflectionReady,1);}
+}
+
+// Small, bounded visual helpers are shared by the fallback and GPU renderers.
+function softVertexLight(normal,point,hero=false){
+ if(hero){const v=visualEye.map((n,i)=>n-point[i]),len=Math.hypot(...v)||1;return .88+.12*Math.sqrt(Math.max(0,normal.reduce((s,n,i)=>s+n*v[i]/len,0)));}
+ return .66+.28*Math.max(0,dot(normal,frameLight.sun))+.06*Math.max(0,normal[1]);
+}
+function paintCpuSky(width,height){
+ if(underwaterView||player.area||visibleCave())return;
+ const day=frameLight.day??1,cloudColor=blendColor([.20,.27,.39],[.96,.97,.94],day);
+ function project(x,y,z){const m=cpuVP,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=.1)return null;return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w*width*.5+width*.5,height*.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*height*.5,w];}
+ function ellipse(x,y,rx,ry,tint,opacity){
+  if(rx<.1||ry<.1)return;const loX=Math.max(0,Math.floor(x-rx)),hiX=Math.min(width-1,Math.ceil(x+rx)),loY=Math.max(0,Math.floor(y-ry)),hiY=Math.min(height-1,Math.ceil(y+ry));
+  for(let py=loY;py<=hiY;py++)for(let px=loX;px<=hiX;px++){const d=((px-x)/rx)**2+((py-y)/ry)**2;if(d>=1)continue;const a=opacity*(1-d)**.65,index=py*width+px,base=cpuPixels[index];cpuPixels[index]=packColor((base&255)*(1-a)+tint[0]*255*a,((base>>>8)&255)*(1-a)+tint[1]*255*a,((base>>>16)&255)*(1-a)+tint[2]*255*a);}
+ }
+ const sun=frameLight.sun,p=project(visualEye[0]+sun[0]*110,visualEye[1]+sun[1]*110,visualEye[2]+sun[2]*110);
+ if(p){const r=height/(p[2]||1);ellipse(p[0],p[1],r*3.4,r*3.4,[1,.85,.57],day*.18*(1-rainStrength));ellipse(p[0],p[1],r*.7,r*.7,[1,.96,.79],day*.92*(1-rainStrength));}
+ for(let i=0;i<12;i++){const a=i*2.3999,x=visualEye[0]+Math.sin(a)*105+Math.sin(time*.014+i)*5,z=visualEye[2]+Math.cos(a)*105,y=visualEye[1]+22+(i%4)*8,p=project(x,y,z);if(!p)continue;const size=height/p[2];for(let lobe=0;lobe<3;lobe++)ellipse(p[0]+(lobe-1)*size*5,p[1]-Math.sin(lobe*2+i)*size, size*(7+(i%3)),size*(1.7+lobe*.3),cloudColor,(.48+rainStrength*.22)*(lobe===1?1:.75));}
+ if(day<.2)for(let i=0;i<45;i++){const a=i*2.3999,p=project(visualEye[0]+Math.sin(a)*105,visualEye[1]+28+(i*17)%70,visualEye[2]+Math.cos(a)*105);if(p)ellipse(p[0],p[1],.7,.7,[.86,.92,1],(1-day)*.75);}
+}
+function drawSoftGroundShadow(x,y,z,rx,rz,angle=0){
+ if(rx<=0||rz<=0)return;
+ if(!software){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+ draw(glowQuad,x,y,z,rx,rz,1,[.08,.14,.13],angle,0,14,0,-Math.PI/2);
+ if(!software){gl.depthMask(true);gl.disable(gl.BLEND);}
+}
+function drawGroundingShadows(eye){
+ if(underwaterView||potatoProfile.graphics==='low')return;
+ const actors=replayPlayer?replayActors():[player,room?.peer,...(arenaExpansion?.actors||[]),...(!player.area?enemies.filter(e=>e.hp>0):[])].filter(Boolean);
+ for(const p of actors){
+  if(p.endingHidden||p.hp<=0||Math.hypot(p.x-eye[0],p.z-eye[2])>(software?18:30)||p.swimming)continue;
+  const y=Number.isFinite(p.y)?p.y:enemyBase(p),floor=player.area===arena?arenaFloorHeight(p.x,p.z,y+.1):supportHeight(p.x,p.z,{...p,area:player.area,caveLayer:player.caveLayer});
+  if(!Number.isFinite(floor)||y-floor>9)continue;const spread=.48+Math.max(0,y-floor)*.04;
+  drawSoftGroundShadow(p.x,floor+.028,p.z,spread,spread*.74);
+ }
 }
 
 function reset(sharedWorld=false){
@@ -6999,7 +7054,7 @@ function drawForestTree(t,eye,target){
     draw(sphere,t.x+dx*.24*scale,floor+.10*scale,t.z+dz*.24*scale,.41*scale,.14*scale,.18*scale,[.37,.28,.18],angle,0,2);
     for(let j=0;j<3;j++)draw(cube,t.x+dx*j*.22*scale,floor+(1.78+j*.19)*scale,t.z+dz*j*.22*scale,.15*scale,.16*scale,.15*scale,[.37,.28,.18],angle,0,2);
   }
-  for(let i=0;i<6;i++){
+  for(let i=0;i<(software||distant?6:8);i++){
     const angle=i*2.399+t.c*6.28,spread=i===0?0:(.62+.19*Math.sin(t.c*9+i))*scale;
     const x=t.x+Math.sin(angle)*spread,z=t.z+Math.cos(angle)*spread;
     const y=floor+(i===0?3.55:2.83+(i%3)*.29+.11*Math.sin(t.c*8+i))*scale;
@@ -7265,7 +7320,7 @@ function makePlants(x0,z0,near){
         [x+Math.cos(b)*.054,y+h+.018,z+Math.sin(b)*.054]],[gold,gold,gold]);
     }
   }
-  const sites=near?106:48;
+  const sites=near?(software?106:136):(software?48:64);
   for(let i=0;i<sites;i++){
     seed=(tileSeed^Math.imul(i+1,0x9e3779b1))>>>0;
     const x=x0+random()*8,z=z0+random()*8,biome=biomeAt(x,z),cover=groundCover.get(biome);
@@ -7313,12 +7368,8 @@ function makePlants(x0,z0,near){
 let underwaterView=false;
 function makeOceanTile(x,z){
   if(z+8<56)return null;
-  const vertices=[],normals=[],indices=[];
-  for(let i=0;i<=8;i++){
-    const px=x+i,z0=Math.max(z,coastZ(px)-.7),z1=Math.max(z0,z+8);
-    vertices.push(px,0,z0,px,0,z1);normals.push(0,1,0,0,1,0);
-    if(i<8){const a=i*2;indices.push(a,a+1,a+2,a+2,a+1,a+3);}
-  }
+  const vertices=[],normals=[],indices=[],steps=software?4:8;
+  for(let row=0;row<=steps;row++)for(let col=0;col<=steps;col++){const px=x+col*8/steps,pz=Math.max(z+row*8/steps,coastZ(px)-.7);vertices.push(px,0,pz);normals.push(0,1,0);if(col<steps&&row<steps){const a=row*(steps+1)+col,b=a+steps+1;indices.push(a,b,a+1,a+1,b,b+1);}}
   return mesh(vertices,normals,indices);
 }
 const landscape=new Map();
@@ -7660,7 +7711,7 @@ function render(now){
  if(replayPlayer){drawArena();drawArenaExtras(e);if(software)cpuFlush();return;}
  if(wellCamera||player.area){
    if(wellCamera)drawWellInterior(e);else if(player.area===arena)drawArena();else drawPocket(player.area);
-   hero();drawRoomPeer(e);drawArenaExtras(e);drawPotatoEquipment(player);drawEndingActors();drawEffects();drawHealthBars(e);drawGlows(e);
+   hero();drawRoomPeer(e);drawArenaExtras(e);drawPotatoEquipment(player);drawEndingActors();drawEffects();drawHealthBars(e);drawGlows(e);drawGroundingShadows(e);
    if(software)cpuFlush();
    drawRain(now,e);
    return;
@@ -7682,7 +7733,7 @@ for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45
 for(const enemy of enemies)drawEnemy(enemy,e);
 for(let i=0;i<12;i++){let a=i/12*Math.PI*2;draw(cube,Math.sin(a)*1.7,.31,-26+Math.cos(a)*1.7,.06,.025,.18,[.9,.79,.46],a);}drawCanopyChest();drawBoss();hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);
  if(!software&&!underwaterView&&!visibleCave())draw(sphere,e[0],e[1],e[2],110,110,110,frameLight.sky,0,0,10);
- drawPotatoEquipment(player);drawWorldAtmosphere(e);drawGlows(e);if(software)cpuFlush();
+ drawPotatoEquipment(player);drawWorldAtmosphere(e);drawGlows(e);drawGroundingShadows(e);if(software)cpuFlush();
  drawRain(now,e);
 }
 const mc=document.querySelector('#map').getContext('2d');

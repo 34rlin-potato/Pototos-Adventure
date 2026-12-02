@@ -24,6 +24,10 @@ These optional sky crystals are separate from the six main story crystals. Multi
 
 Profile data, cosmetics and replay history use this browser's local storage and do not follow you to another device. Multiplayer cosmetics/glider/emote fields are sanitized by the relay. Inventory refreshes reuse unchanged slot markup.
 
+## Visual polish
+
+The inland palette now has greener meadow, Bloomfield and pasture ground. The fallback renderer adds perspective-correct smooth lighting on curved rocks, foliage and characters, soft sky clouds/sun/stars, and translucent contact/tree shadows that respect the depth buffer. GPU characters get matching gentle rounding; near foliage has more detail. Ocean tiles use a finer surface grid, shallow turquoise water, small glints and shoreline foam on both renderers. Low graphics keeps the additional grounding/tree shadows disabled. Physics and collision geometry are unchanged.
+
 ## Project files
 
 - `dist/index.html`: complete browser game, with its JavaScript embedded in the page.
