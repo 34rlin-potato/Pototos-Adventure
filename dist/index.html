@@ -196,7 +196,7 @@
 #partnerCompassLabel { text-align: center; }
 #roomHud { position: fixed; z-index: 2; left: 50%; top: 13px; transform: translateX(-50%); padding: 7px 12px; border-radius: 8px; background: #163a31ed; color: #f6e8ac; font: 700 12px ui-monospace, monospace; pointer-events: none; }
 #leaveOnlineGame { display: block; margin: 10px auto 0; }
-.mini-map-frame{display:inline-block;text-align:center;margin-bottom:10px;filter:drop-shadow(0 3px 8px #10251db3)}.mini-map-frame #wallet{position:static;display:table;margin:0 0 6px auto;font-weight:700;background:#12372fed}.mini-map-frame #map{margin-bottom:0;border:3px solid #e9f5d4}.mini-map-caption{font:700 11px sans-serif;letter-spacing:.6px;background:#12372fed;border:1px solid #d4e8c966;border-radius:6px;padding:5px 9px;margin-top:4px;color:#fff}.mini-map-frame{pointer-events:none}</style></head><body><style>#worldAtlas{z-index:45;background:#102b25eF}#worldAtlas .atlas-panel{width:min(850px,96vw);height:min(94vh,1000px);overflow:auto;padding:20px;background:#193d32;border:1px solid #a7bda0;border-radius:18px}#worldAtlas h1{margin:0 0 8px}#atlasCanvas{display:block;width:min(100%,72vh);height:auto;aspect-ratio:1;margin:12px auto;border:1px solid #89a28b;border-radius:10px;cursor:crosshair}#worldAtlas p{font-size:14px;line-height:1.5}#worldAtlas select{font:inherit;padding:8px;background:#294b3d;color:#fff3d7}#worldAtlas .atlas-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}</style><section id="worldAtlas" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlas-panel"><h1 id="atlasTitle">The Great Wildwood Atlas</h1><p id="atlasInfo"></p><div class="atlas-tools"><label>Layer <select id="atlasLayer"><option value="ground">Ground & landmarks</option><option value="sky">Sky archipelago</option></select></label><label>Zoom <select id="atlasZoom"><option value="1">Whole world</option><option value="2">2× around you</option><option value="4">4× around you</option><option value="8">8× around you</option></select></label><button id="closeAtlas">Back · F4 / Esc</button></div><canvas id="atlasCanvas" width="640" height="640" aria-label="Full world map with five crystal locations, mountain launcher, village and sky islands"></canvas><p>◆ Crystals · ▲ Mountain launcher · Cyan arrow: your view · North is up · Click to place a waypoint.<br>Enter Skywind Mountain from the south, then press G at its launcher. Sky island wind pads send you toward the direction you look. The minimap shows only nearby surroundings.</p></div></section><style>
+.mini-map-frame{display:inline-block;text-align:center;margin-bottom:10px;filter:drop-shadow(0 3px 8px #10251db3)}.mini-map-frame #wallet{position:static;display:table;margin:0 0 6px auto;font-weight:700;background:#12372fed}.mini-map-frame #map{margin-bottom:0;border:3px solid #e9f5d4}.mini-map-caption{font:700 11px sans-serif;letter-spacing:.6px;background:#12372fed;border:1px solid #d4e8c966;border-radius:6px;padding:5px 9px;margin-top:4px;color:#fff}.mini-map-frame{pointer-events:none}</style></head><body><style>#worldAtlas{z-index:45;background:#102b25eF}#worldAtlas .atlas-panel{width:min(850px,96vw);height:min(94vh,1000px);overflow:auto;padding:20px;background:#193d32;border:1px solid #a7bda0;border-radius:18px}#worldAtlas h1{margin:0 0 8px}#atlasCanvas{display:block;width:min(100%,72vh);height:auto;aspect-ratio:1;margin:12px auto;border:1px solid #89a28b;border-radius:10px;cursor:crosshair}#worldAtlas p{font-size:14px;line-height:1.5}#worldAtlas select{font:inherit;padding:8px;background:#294b3d;color:#fff3d7}#worldAtlas .atlas-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}</style><section id="worldAtlas" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlas-panel"><h1 id="atlasTitle">The Great Wildwood Atlas</h1><p id="atlasInfo"></p><div class="atlas-tools"><label>Layer <select id="atlasLayer"><option value="ground">Ground & landmarks</option><option value="sky">Sky archipelago</option></select></label><label>Zoom <select id="atlasZoom"><option value="1">Whole world</option><option value="2">2× around you</option><option value="4">4× around you</option><option value="8">8× around you</option></select></label><button id="closeAtlas">Back · F4 / Esc</button></div><canvas id="atlasCanvas" width="640" height="640" aria-label="Full world map with five crystal locations, mountain launcher, village and sky islands"></canvas><p>◆ Crystals · ▲ Mountain launcher · Peach: settlements · Rose: guarded sites · Lilac: mysteries · Cyan arrow: your view. Click to place a waypoint.<br>Enter Skywind Mountain from the south, then press G at its launcher. Sky island wind pads send you toward the direction you look. The minimap shows only nearby surroundings.</p></div></section><style>
 #potatoProfile{z-index:40}#potatoBadge{pointer-events:auto}#potatoProfile .card{width:min(740px,94vw);max-height:90vh;overflow:auto;text-align:left;padding:24px}#potatoProfile h2{margin:20px 0 8px}#potatoProfile p,#potatoProfile label{font-size:15px;line-height:1.55}#potatoProfile button,#kitEditor input,#kitEditor select,#arenaExpansionOptions select{font-size:15px;padding:9px 12px}#potatoProfile progress{width:100%;accent-color:#a9df9e;height:14px}#profileStats,#potatoChallenges{white-space:pre-line}#potatoStyles,#potatoReplays{display:flex;flex-wrap:wrap;gap:8px}#potatoBadge{font-size:12px;padding:6px 10px;margin-top:6px}#potatoProfile select{font:inherit;margin:6px;padding:7px;background:#254437;color:#fff4ce}#arenaExpansionOptions{max-width:520px;margin:18px auto;display:grid;gap:12px;text-align:left;background:#172c24;padding:18px;border-radius:12px}#arenaExpansionOptions label{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}#arenaExpansionOptions select{max-width:260px;background:#2a4939;color:#fff7df}#kitEditor{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kitEditor label{display:grid;gap:5px;font-size:14px}#kitEditor input,#kitEditor select{width:100%;box-sizing:border-box;background:#2e493e;color:#fff4ce;border:1px solid #819781}#replayControls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;width:min(680px,95vw);padding:16px;background:#142e26ed;color:#fff4ce;border:1px solid #a7bfa1;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}#replayControls input{flex:1;min-width:150px}#replayControls select{padding:8px;background:#2e493e;color:#fff4ce}.inv-slot{transition:transform 90ms ease,box-shadow 90ms ease}.inv-slot.selected{transform:translateY(-3px)}.inventory-panel{animation:inventory-arrive 120ms ease-out}@keyframes inventory-arrive{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.inv-slot{transition:none}.inventory-panel{animation:none}}@media(max-width:600px){#kitEditor{grid-template-columns:1fr}#arenaExpansionOptions label{align-items:start;flex-direction:column}}
 </style>
 <div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
@@ -1217,6 +1217,29 @@ const launcherCave={name:'Skywind Mountain Cavern',cx:192,cz:-192,entry:[192,-16
 const launchIsland={x:256,z:-192,y:84,w:18,d:16,vast:true,name:'Launchgate Isle'};
 const frontierSky=[],frontierSkyIndex=new Map(),frontierNatureCache=new Map();
 for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const x=i*128,z=j*128;if(Math.hypot(x,z)<85||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<105||Math.hypot(x+78,z-20)<110)continue;const special=x===1024&&z===-384,p={x,z,y:special?88:57+((i*17+j*23+1800)%34),w:13+((i*i+j*j)%9),d:13+((i*7+j*3+1000)%8),vast:true};frontierSky.push(p);frontierSkyIndex.set(i+','+j,p);}
+// Expedition destinations are deterministic on both peers; only nearby detail is built.
+const expeditionSites=[],expeditionGrid=new Map(),skyBridges=[],skyBridgeGrid=new Map(),expeditionGeometryCache=new Map(),expeditionEnemySpecs=new Map();
+let expeditionState={claimed:new Set(),quests:new Map(),petals:new Map(),runes:new Map(),defeated:new Set()},expeditionEnemyMemory=new Map(),expeditionSpawnClock=0;
+const SKY_THEMES=['blossom','village','fortress','observatory','orchard','ruins','workshop','storm','library','waterfall','lantern','aviary'];
+const SKY_NAMES={blossom:'Blossom Gardens',village:'Cloudberry Village',fortress:'Zephyr Keep',observatory:'Starwatch Observatory',orchard:'Honeydew Orchard',ruins:'Lost Cloud Sanctuary',workshop:'Windmill Workshop',storm:'Thunderbud Citadel',library:'Moonpage Library',waterfall:'Rainpetal Falls',lantern:'Lantern Festival',aviary:'Featherlight Roost'};
+const LAND_NAMES={village:'Hearthleaf Hamlet',camp:'Coppercap Camp',ruins:'Mossbell Ruins',castle:'Bramblebanner Castle',cave:'Glowcap Grotto',mystery:'Whisperstone Circle',orchard:'Sunpetal Homestead'};
+function expeditionHash(i,j){return (Math.imul(i+71,73856093)^Math.imul(j+91,19349663))>>>0;}
+function initializeExpeditionData(){
+ const types=Object.keys(LAND_NAMES),prefix=['Willow','Apricot','Moon','Silver','Clover','Amber','Saffron','Dew','Fern','Rose'];
+ const add=(x,z,type,n)=>{const p={id:'land-'+expeditionSites.length,x,z,type,seed:n,r:32,name:prefix[n%prefix.length]+' '+LAND_NAMES[type]};expeditionSites.push(p);const key=Math.round(x/192)+','+Math.round(z/192);if(!expeditionGrid.has(key))expeditionGrid.set(key,[]);expeditionGrid.get(key).push(p);};
+ for(let i=-8;i<=8;i++)for(let j=-8;j<=0;j++){const n=expeditionHash(i,j),x=i*192+(n%35-17),z=j*192+((n>>>8)%35-17);if(Math.abs(x)>1530||Math.abs(z)>1530||z>coastZ(x)-50||Math.hypot(x,z)<240||Math.hypot(x-192,z+192)<90)continue;add(x,z,types[n%types.length],n);}
+ add(-185,-90,'ruins',23);add(-185,35,'camp',51);add(15,-200,'village',72);
+ for(const p of [...frontierSky,launchIsland]){
+  const i=Math.round(p.x/128),j=Math.round(p.z/128),gx=Math.floor((i+12)/2),gz=Math.floor((j+12)/2),n=expeditionHash(gx,gz);p.theme=SKY_THEMES[n%SKY_THEMES.length];p.seed=expeditionHash(i,j);p.id='sky-'+i+'-'+j;p.name=SKY_NAMES[p.theme]+' '+(gx+1)+'–'+(gz+1);
+  if(p===launchIsland){p.theme='village';p.name='Launchgate Village';p.y=84;}else if(p.x!==1024||p.z!==-384)p.y=60+n%28;
+  if(p.theme==='fortress'||p.theme==='storm'){p.w=Math.max(p.w,20);p.d=Math.max(p.d,19);}
+ }
+ for(const p of frontierSky){const i=Math.round(p.x/128),j=Math.round(p.z/128);for(const [di,dj] of [[1,0],[0,1]]){if(di&&((i+12)%2)||dj&&((j+12)%2))continue;const q=frontierSkyIndex.get((i+di)+','+(j+dj));if(!q||Math.abs(p.y-q.y)>.01)continue;
+   const ax=p.x+(di?p.w:0),az=p.z+(dj?p.d:0),bx=q.x-(di?q.w:0),bz=q.z-(dj?q.d:0);const b={id:'bridge-'+skyBridges.length,a:p,b:q,x:(ax+bx)/2,z:(az+bz)/2,y:p.y,alongX:Boolean(di),w:di?(bx-ax)/2+.2:1.7,d:dj?(bz-az)/2+.2:1.7};skyBridges.push(b);
+   for(let x=Math.floor((b.x-b.w-3)/64);x<=Math.floor((b.x+b.w+3)/64);x++)for(let z=Math.floor((b.z-b.d-3)/64);z<=Math.floor((b.z+b.d+3)/64);z++){const key=x+','+z;if(!skyBridgeGrid.has(key))skyBridgeGrid.set(key,[]);skyBridgeGrid.get(key).push(b);}
+  }}
+}
+initializeExpeditionData();
 const village={name:'Acorn Crossing',x:109,z:-96};
 const villagePath=[[2,-9],[17,-13],[30,-15],[44,-19],[54,-30],[65,-43],[79,-57],[95,-74],[109,-96]];
 const villageBuildings=[
@@ -1301,7 +1324,8 @@ function terrainHeight(x,z){
   const cave=walkCaveAt(x,z);if(cave)return caveFloor(cave,z);
   return surfaceHeight(x,z);
 }
-function surfaceHeight(x,z){
+function surfaceHeight(x,z){return expeditionSurface(x,z,rawSurfaceHeight(x,z));}
+function rawSurfaceHeight(x,z){
   const shore=coastZ(x)-z;
   if(shore<=0)return -Math.min(8,-shore*.32)*(1+.1*Math.sin(x*.18+z*.2));
   const rolling=(.54+.24*Math.sin(x*.19+z*.07)+.19*Math.cos(z*.22-x*.1)+.08*Math.sin((x-z)*.49));
@@ -1373,14 +1397,14 @@ const enemyVariants=new Map([
 const enemyShots=[];
 let nextProjectileId=0;
 function enemyBase(enemy){
-  return rockHeight(enemy.x,enemy.z)+(enemy.variant?.lift||0);
+  return (enemy.expedition?enemy.homeY:rockHeight(enemy.x,enemy.z))+(enemy.variant?.lift||0);
 }
 function variantSafeZone(){
-  return player.area||player.caveLayer||inVillage(player.x,player.z)||houseAt(player.x,player.z);
+  const site=expeditionAt();return player.area||player.caveLayer||inVillage(player.x,player.z)||houseAt(player.x,player.z)||site&&expeditionSafe(site);
 }
 function moveVariant(enemy,dx,dz){
   const x=enemy.x+dx,z=enemy.z+dz;
-  if(biomeAt(x,z).name!==enemy.region||inVillage(x,z)||Math.hypot(x-enemy.homeX,z-enemy.homeZ)>18)return;
+  if(enemy.expedition){const p=enemy.site;if(Math.hypot(x-enemy.homeX,z-enemy.homeZ)>12||p.vast&&(Math.abs(x-p.x)>p.w-2||Math.abs(z-p.z)>p.d-2))return;enemy.y=enemyBase(enemy);}else if(biomeAt(x,z).name!==enemy.region||inVillage(x,z)||Math.hypot(x-enemy.homeX,z-enemy.homeZ)>18)return;
   if(collides(x,z,enemy))return;
   const oldX=enemy.x,oldZ=enemy.z;
   move(enemy,dx,dz);
@@ -1408,6 +1432,7 @@ function updateVariant(enemy,dt){
   if(enemy.recovery>0)return;
   const target=room?nearestCombatPlayer(enemy,p=>!inVillage(p.x,p.z)&&!houseAt(p.x,p.z)):variantSafeZone()?null:player;
   const kind=enemy.variant;
+  if(enemy.expedition&&target&&Math.abs(target.y-enemyBase(enemy))>5){enemy.windup=0;enemy.charge=0;return;}
   const dx=target?target.x-enemy.x:Infinity,dz=target?target.z-enemy.z:Infinity,distance=Math.hypot(dx,dz);
   if(distance>kind.reach+3){
     enemy.windup=0;
@@ -2979,7 +3004,7 @@ function resetExploration(){
  discover('The Cloudlift','A spiral of wind west of Veilfall, near the Sky marker. G rides up; G at its sky anchor returns to the ground.');
  discover('Moonblue Ruins','Dive at the Ruins map marker, east of the ocean crystal. Read the shell mosaic and listen in order.');
  discover('Skywind Mountain','F4 opens the full atlas. Enter the mountain from its southern arch, then press G on the glowing launcher. The open shaft leads to Launchgate Isle.');
- discover('The Vast Wildwood','The world is 3,200 units across. Five main crystals lie far apart; use the atlas and sky-current network to travel.');
+ discover('The Vast Wildwood','The world is 3,200 units across. F4 shows expedition markers: villages, ruins, camps, castles, caves and mysteries. Optional treasures and keeper errands give coins and supplies. Five main crystals remain scattered across the world.');
  discover('Egg & Dripp','Visit their apricot and blue cottages in Acorn Crossing. Their routines follow the sun. G talks or trades.');
 }
 let explorationBoxCache=null;
@@ -2987,7 +3012,7 @@ function explorationBoxes(x=player.x,z=player.z){
  const key=Math.floor(x/64)+','+Math.floor(z/64)+':'+(Number(exploration.shared.tideOpen)+2*Number(exploration.shared.secretOpen));if(explorationBoxCache?.key===key)return explorationBoxCache.boxes;
  const boxes=[];const box=(x,y,z,w,h,d,kind)=>boxes.push({x,z,w,d,bottom:y-h,top:y+h,kind});
  for(const p of frontierSkyNear(Math.floor(x/64)*64+32,Math.floor(z/64)*64+32,140)){box(p.x,p.y-.5,p.z,p.w,.5,p.d,'sky');box(p.x,p.y-3,p.z,p.w*.72,3,p.d*.72,'sky-rock');}
- boxes.push(...mountainBoxes());
+ boxes.push(...mountainBoxes(),...expeditionBoxes(x,z));
  for(const p of [...SKY_ISLANDS,...SKY_STONES])box(p.x,p.y-.42,p.z,p.w,.42,p.d,'sky');
  for(const p of SKY_ISLANDS)box(p.x,p.y-2.5,p.z,p.w*.5,1.6,p.d*.5,'sky-rock');
  box(58,-7.65,106,11,.3,12,'ruin-floor');box(72,-7.65,112,4,.3,4,'ruin-floor');
@@ -3049,9 +3074,9 @@ function residentPose(house){
  const pose=pathPose(points,t);return {...pose,y:surfaceHeight(pose.x,pose.z)+.26,activity,sleeping:phase>=330,seed:i};
 }
 function friendlyNearby(){return FRIEND_HOMES.find(h=>{const p=residentPose(h);return nearExplore(p,2.5);});}
-function explorationRegion(){if(player.area||player.caveLayer)return '';if(player.y>13&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
+function explorationRegion(){if(player.area||player.caveLayer)return '';const site=expeditionAt();if(site)return site.name;if(player.y>13&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
 function explorationPrompt(){
- const vast=vastPrompt();if(vast)return vast;
+ const expedition=expeditionPrompt();if(expedition)return expedition;const vast=vastPrompt();if(vast)return vast;
  if(player.area||player.caveLayer)return '';
  const friend=friendlyNearby();if(friend)return 'G · Talk to '+friend.merchant.name+' · '+residentPose(friend).activity;
  if(nearExplore({x:-100,z:24,y:surfaceHeight(-100,24)},3))return 'G · Ride the Cloudlift';
@@ -3102,7 +3127,7 @@ function openExploreChest(id){
  toast('Vault discovered! +18 coins · +1 heart slot'+(id==='tide'?' · Tide relic found!':''));
 }
 function explorationInteraction(){
- if(vastInteraction())return true;
+ if(expeditionInteraction()||vastInteraction())return true;
  if(player.area||player.caveLayer)return false;
  const friend=friendlyNearby();if(friend){showShop(friend);return true;}
  if(nearExplore({x:-100,z:24,y:surfaceHeight(-100,24)},3)){
@@ -3226,6 +3251,132 @@ function drawWorldExpansion(){
   if(h.id)drawVillageFriend(h,p);else drawVillager(p.x,p.y,p.z,h.merchant.color,h.merchant.trade,p);
  }
 }
+
+// Purposeful ground and sky expeditions, sharing their rendered and physical geometry.
+function expeditionSitesNear(x,z,r=100){const out=[];for(let i=Math.round(x/192)-1;i<=Math.round(x/192)+1;i++)for(let j=Math.round(z/192)-1;j<=Math.round(z/192)+1;j++)for(const p of expeditionGrid.get(i+','+j)||[])if(Math.hypot(p.x-x,p.z-z)<r+p.r)out.push(p);return out;}
+function expeditionGroundSite(x,z){return expeditionSitesNear(x,z,40).find(p=>Math.max(Math.abs(p.x-x),Math.abs(p.z-z))<p.r);}
+function expeditionSurface(x,z,base){const p=expeditionGroundSite(x,z);if(!p)return base;const distance=Math.max(Math.abs(x-p.x),Math.abs(z-p.z)),flat=1-smoothEdge(24,32,distance);return base*(1-flat)+rawSurfaceHeight(p.x,p.z)*flat;}
+function expeditionBridgesNear(x,z){return skyBridgeGrid.get(Math.floor(x/64)+','+Math.floor(z/64))||[];}
+function expeditionNearby(x,z,r=100){return [...expeditionSitesNear(x,z,r),...frontierSkyNear(x,z,r)];}
+function expeditionFloor(p){return p.vast?p.y:surfaceHeight(p.x,p.z);}
+function expeditionKind(p){return p.vast?p.theme:p.type;}
+function expeditionSafe(p){return ['village','orchard','blossom','workshop','library','lantern','aviary'].includes(expeditionKind(p));}
+function expeditionAt(actor=player){if(actor.area||actor.caveLayer)return null;const sky=frontierSkyNear(actor.x,actor.z,40).find(p=>Math.abs(actor.x-p.x)<p.w+3&&Math.abs(actor.z-p.z)<p.d+3&&Math.abs(actor.y-p.y)<12);if(sky)return sky;return expeditionSitesNear(actor.x,actor.z,38).find(p=>Math.hypot(actor.x-p.x,actor.z-p.z)<p.r&&Math.abs(actor.y-expeditionFloor(p))<12)||null;}
+function expeditionGeometry(p){
+ if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],floor=expeditionFloor(p),type=expeditionKind(p),stone=p.vast?[.58,.66,.74]:[.49,.57,.48],wood=[.56,.38,.25],pink=[.90,.66,.71],teal=[.34,.67,.64];
+ const box=(x,y,z,w,h,d,color=stone,solid=true,mat=11)=>shapes.push({x:p.x+x,y:floor+y,z:p.z+z,w,h,d,color,solid,mat,mesh:'cube'});
+ const round=(x,y,z,w,h,d,color,mat=3)=>shapes.push({x:p.x+x,y:floor+y,z:p.z+z,w,h,d,color,solid:false,mat,mesh:'sphere'});
+ const hut=(x,z,roof=pink)=>{box(x,.08,z,3,.08,2.6,wood);for(const side of [-1,1])box(x+side*3,1.5,z,.16,1.5,2.6,[.87,.79,.59]);box(x,1.5,z-2.6,3,1.5,.16,[.87,.79,.59]);for(const side of [-1,1])box(x+side*2,1.5,z+2.6,1,1.5,.16,[.87,.79,.59]);box(x,2.8,z+2.6,1,.2,.16,wood);box(x,3.3,z,3.35,.3,2.95,roof);box(x,3.7,z,2.3,.2,2.5,roof);box(x,1.35,z-2.43,.65,.7,.04,teal,false,8);box(x-2.7,4.1,z-1.6,.3,.6,.3,stone);box(x+1, .55,z-1.5,.7,.5,.5,wood,false);};
+ const tree=(x,z,color=[.58,.77,.47],fruit=false)=>{box(x,1.2,z,.23,1.2,.23,wood);round(x,3,z,1.7,1.6,1.5,color);if(fruit)for(const side of [-1,1])round(x+side,2.6,z+.65,.25,.25,.25,[.98,.72,.38]);};
+ if(p.vast){
+  const wing=p.seed%2?1:-1;box(wing*p.w, -.52,-p.d*.25,3.2,.5,p.d*.52,[.47,.68,.55]);round(wing*p.w,-2.2,-p.d*.25,3.8,2.2,p.d*.6,stone);box(-p.w*.55,-.51,p.d-1,p.w*.48,.5,3,[.47,.68,.55]);
+ }
+ if(['village','library','workshop','lantern','aviary'].includes(type)){
+  hut(-8,-6,type==='library'?[.49,.51,.78]:pink);hut(8,-6,teal);if(!p.vast)hut(-14,16,[.72,.52,.37]);
+  box(0,.025,0,p.vast?1.8:2,.025,p.vast?12:19,[.83,.75,.54],false);box(0,.025,-4,13,.025,1.3,[.83,.75,.54],false);
+  box(8,1.1,4,2.4,.16,1,wood);for(const side of [-1,1])box(8+side*2.2,1.8,4,.1,1.8,.1,wood);box(8,3.4,4,2.5,.13,1.4,[.95,.77,.43],false);
+  if(type==='workshop'){box(-10,5.5,-6,.3,1.8,.3,wood);for(const side of [-1,1])box(-10+side*1.7,5.5,-6,.2,.18,1.9,teal,false);round(-10,5.5,-6,.4,.4,.4,[.98,.86,.51]);}
+  if(type==='library')for(let i=0;i<5;i++)box(-9+i*.45,1,-8,.15,.6,.35,[.47+.08*(i%2),.51,.74],false);
+  if(type==='aviary')for(const side of [-1,1]){box(side*11,2,7,.15,2,.15,wood);box(side*11,4,7,1.1,.2,.8,pink,false);round(side*11,4.4,7,.4,.35,.4,[.94,.85,.58]);}
+  if(type==='lantern')for(let i=-2;i<=2;i++){box(i*4,3.4,4,.035,1.6,.035,wood,false);round(i*4,4.1,4,.38,.5,.38,i%2?pink:[1,.84,.46],8);}
+  tree(-11,10);tree(12,10);
+ }else if(['castle','fortress','storm'].includes(type)){
+  const w=p.vast?14:19,d=p.vast?12:18;box(0,.05,0,w,.05,d,[.58,.62,.57],false);
+  for(const side of [-1,1]){for(const end of [-1,1])box(side*w,2.8,end*(d+3)/2,.65,2.8,(d-3)/2);box(side*(w+3)/2,2.8,d,(w-3)/2,2.8,.65);box(side*(w+3)/2,5.8,d,(w-3)/2,.3,.85);box(side*w,5.7,0,.9,.18,d);}
+  for(const side of [-1,1])box(side*(w+3)/2,2.8,-d,(w-3)/2,2.8,.65);box(0,5.7,-d,w,.18,.9);
+  for(const x of [-w,w])for(const z of [-d,d]){box(x,4,z,2.5,4,2.5);for(const side of [-1,1]){box(x+side*1.8,8.6,z,.5,.6,2.5);box(x,8.6,z+side*1.8,1.3,.6,.5);}box(x,9.5,z,.08,1.3,.08,wood,false);box(x+.7,10,z,.7,.5,.05,type==='storm'?[.52,.68,.90]:pink,false);}
+  for(let i=0;i<36;i++)box(-w+3+i*.5,.08+i*.16,-d+2,.26,.08,1.35,stone); // Stairs climb to the parapet.
+  for(let i=-3;i<=3;i++){box(i*3,6.15,-d,.55,.45,.7);for(const side of [-1,1])box(side*w,6.15,i*3,.7,.45,.55);}
+  box(6,1.7,-7,3.3,1.7,2.2,[.44,.53,.61]);box(6,3.7,-7,3.6,.3,2.5,[.68,.78,.82]);box(0,.25,3,2,.25,2,[.67,.74,.66]);
+ }else if(type==='camp'){
+  for(const x of [-10,10]){box(x,1.2,-5,3,1.2,2.4,[.78,.60,.40]);box(x,2.6,-5,3.2,.3,2.6,[.76,.44,.39]);box(x,1,-2.5,.7,1,.1,[.31,.28,.22],false);}
+  for(let i=-3;i<=3;i++)if(Math.abs(i)>0)box(i*4,1.2,15,.15,1.2,.15,wood);
+  for(const side of [-1,1]){box(side*15,1.2,0,.18,1.2,15,wood);box(side*14,2,-13,1,.8,1,wood);}
+  round(0,.18,0,1.4,.18,1.4,stone);for(const side of [-1,1])box(side*.45,.4,0,.8,.14,.2,wood,false);round(0,.65,0,.35,.55,.35,[1,.74,.34],8);
+ }else if(type==='cave'){
+  // A covered grotto with an open south-facing mouth and a genuine walkable interior.
+  for(const side of [-1,1]){box(side*7,3,0,2,3,11,[.46,.52,.49]);box(side*4.4,2.2,11,2.6,2.2,1.5);round(side*9,2,-1,3.5,3,11,stone);}
+  box(0,3,-11,7,3,1.5);box(0,5.6,0,7.1,.6,11);round(0,6.5,0,7.3,1.2,10,stone);box(0,4.3,11,2,.7,1.5);box(2.5,1.8,-3,.5,1.8,2.5);box(-3,1.8,-7,2.5,1.8,.5);
+  for(let i=0;i<6;i++)round((i%2?1:-1)*5, .6,i*3-8,.4,.7,.4,i%2?[.71,.64,.92]:[.47,.84,.80],8);
+ }else if(['ruins','mystery','observatory'].includes(type)){
+  for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/12,x=Math.sin(a)*10,z=Math.cos(a)*10,h=type==='ruins'?1.5+(i%3)*.9:3;box(x,h,z,.65,h,.65);if(i%2===0)box(x,h*2+.15,z,1.1,.2,.9,[.74,.78,.63]);}
+  box(0,-.1,0,4,.1,4,[.62,.67,.55]);if(type==='observatory'){box(0,1.5,-5,.2,1.5,.2,[.51,.40,.26]);round(0,3,-5,.45,.45,1.5,[.78,.70,.51]);round(0,3, -3.6,.45,.45,.16,[.51,.87,.94],8);}
+  for(let i=0;i<3;i++){box(-5+i*5,.6,2,.55,.6,.55);round(-5+i*5,1.4,2,.28,.35,.28,[[.99,.80,.45],[.49,.89,.74],[.74,.68,.98]][i],8);}
+ }else if(['orchard','blossom','waterfall'].includes(type)){
+  for(let i=0;i<6;i++)tree(i%3===1?4:(i%3-1)*9,(i<3?-1:1)*8,type==='blossom'?[.94,.70,.78]:[.62,.78,.43],type==='orchard');
+  for(let i=0;i<10;i++)round(Math.sin(i*2.4)*9,.28,Math.cos(i*2.4)*6,.38,.24,.38,i%2?pink:[.98,.87,.44]);
+  if(type==='waterfall'){box(7,2,-7,4,2,3);box(7,4.2,-7,3,.2,2,[.49,.83,.92],false,8);box(7,1.8,-3.8,2,2.2,.06,[.53,.85,.97],false,8);round(7,.12,-1,3,.12,2.2,[.48,.82,.91],8);}
+  if(!p.vast)hut(-12,-8,[.71,.58,.41]);
+ }
+ const result={shapes,boxes:shapes.filter(s=>s.solid).map(s=>({x:s.x,z:s.z,w:s.w,d:s.d,bottom:s.y-s.h,top:s.y+s.h,kind:'expedition'}))};expeditionGeometryCache.set(p.id,result);if(expeditionGeometryCache.size>64)expeditionGeometryCache.delete(expeditionGeometryCache.keys().next().value);return result;
+}
+function expeditionBoxes(x,z){
+ const out=[];for(const p of expeditionNearby(x,z,58))out.push(...expeditionGeometry(p).boxes);
+ for(const b of expeditionBridgesNear(x,z)){out.push({x:b.x,z:b.z,w:b.w,d:b.d,bottom:b.y-.4,top:b.y,kind:'sky-bridge'});for(const side of [-1,1])out.push({x:b.x+(b.alongX?0:side*1.8),z:b.z+(b.alongX?side*1.8:0),w:b.alongX?b.w:.12,d:b.alongX?.12:b.d,bottom:b.y,top:b.y+.85,kind:'bridge-rail'});}
+ return out;
+}
+function expeditionChest(p){return {x:p.x,y:expeditionFloor(p),z:p.z+(expeditionKind(p)==='cave'?-8:expeditionSafe(p)?7:expeditionPuzzle(p)?6:['castle','fortress','storm'].includes(expeditionKind(p))?-2:-5)};}
+function expeditionNPC(p){const t=worldTime%480,walk=t<240,offset=walk?Math.sin(t*.035+p.seed)*2:0;return {x:p.x-4+offset,y:expeditionFloor(p),z:p.z+5,angle:walk?Math.PI/2:0,walkBlend:walk?.5:0,walkPhase:t*2,grounded:true,hp:1,maxHP:1,shieldPose:0,shield:false,swing:0,inv:0,vy:0,vx:0,vz:0,landing:0,dash:0,parryPose:0,shieldDisabled:0};}
+function expeditionRuneOrder(p){const n=p.seed%3;return [n,(n+2)%3,(n+1)%3];}
+function expeditionPuzzle(p){return ['ruins','mystery','observatory'].includes(expeditionKind(p));}
+function expeditionHostile(p){return ['camp','castle','fortress','storm','ruins'].includes(expeditionKind(p));}
+function expeditionEnemySpec(p,index){
+ const key=1000+expeditionOrdinal(p)*3+index;if(expeditionEnemySpecs.has(key))return expeditionEnemySpecs.get(key);
+ const kind=expeditionKind(p),captain=index===2,sky=p.vast,shape=kind==='storm'?'hornet':captain?'golem':kind==='camp'?'sprout':kind==='ruins'?'mushroom':index?'crab':'sprout';
+ const base=[...enemyVariants.values()].find(v=>v.shape===shape),variant={...base,name:sky?(captain?'Cloudstone Captain':shape==='hornet'?'Thunderbud Wisp':'Zephyr '+(index?'Shellguard':'Sprout Knight')):(captain?'Banner Captain':kind==='camp'?'Coppercap Scout':'Mossbell Sentinel'),hp:captain?7:kind==='camp'?3:4,color:sky?[.57,.70,.87]:[.62,.58,.38],accent:sky?[.99,.81,.91]:[.93,.81,.48],reach:12,pace:captain?1.4:2.1};
+ const x=p.x+[-5,5,0][index],z=p.z+[0,-2,6][index],spec={id:key,site:p,variant,x,z,homeX:x,homeZ:z,region:p.name,expedition:true,homeY:expeditionFloor(p),y:expeditionFloor(p)+(variant.lift||0),angle:0,cd:.8};expeditionEnemySpecs.set(key,spec);return spec;
+}
+function expeditionOrdinal(p){return p.vast?expeditionSites.length+(p===launchIsland?frontierSky.length:frontierSky.indexOf(p)):expeditionSites.indexOf(p);}
+function expeditionSiteByEnemyId(id){const ordinal=Math.floor((id-1000)/3);return ordinal<expeditionSites.length?expeditionSites[ordinal]:ordinal-expeditionSites.length===frontierSky.length?launchIsland:frontierSky[ordinal-expeditionSites.length];}
+function ensureExpeditionEnemy(id){
+ if(!Number.isInteger(id)||id<1000)return null;let enemy=enemies.find(e=>e.id===id);if(enemy)return enemy;const p=expeditionSiteByEnemyId(id);if(!p||!expeditionHostile(p))return null;const spec=expeditionEnemySpec(p,(id-1000)%3);enemy={...spec,hp:expeditionState.defeated.has(id)?0:expeditionEnemyMemory.get(id)??spec.variant.hp,hit:0,windup:0,charge:0};enemies.push(enemy);return enemy;
+}
+function updateExpeditionSpawns(dt){
+ if(guestWorld()||arenaMode())return;expeditionSpawnClock-=dt;if(expeditionSpawnClock>0)return;expeditionSpawnClock=.8;
+ const points=worldPlayers().filter(a=>(!a.area||a.area==='world')&&!a.caveLayer),near=points.flatMap(a=>expeditionNearby(a.x,a.z,75).filter(p=>Math.abs(a.y-expeditionFloor(p))<18&&expeditionHostile(p)));
+ for(const p of new Set(near))for(let i=0;i<(expeditionKind(p)==='ruins'?2:3);i++){const spec=expeditionEnemySpec(p,i);if(!expeditionState.defeated.has(spec.id))ensureExpeditionEnemy(spec.id);}
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e.expedition)continue;if(e.hp<=0){expeditionState.defeated.add(e.id);expeditionEnemyMemory.delete(e.id);enemies.splice(i,1);}else if(points.every(a=>Math.hypot(a.x-e.homeX,a.z-e.homeZ)>135||Math.abs(a.y-e.homeY)>35)){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}}
+}
+function expeditionCleared(p){if(!expeditionHostile(p))return true;const count=expeditionKind(p)==='ruins'?2:3;for(let i=0;i<count;i++)if(!expeditionState.defeated.has(expeditionEnemySpec(p,i).id))return false;return true;}
+function expeditionReward(p){if(expeditionState.claimed.has(p.id))return false;expeditionState.claimed.add(p.id);player.coins+=expeditionHostile(p)?18:12;giveArenaItem('meat',2);giveArenaItem('arrow',4);refreshWallet();potatoXP('expedition-'+p.id,35);discover(p.name,'Completed the expedition and found supplies.');toast(p.name+' explored! Coins, food, arrows and 35 XP.');return true;}
+function expeditionInteraction(){
+ const p=expeditionAt();if(!p)return false;const floor=expeditionFloor(p),type=expeditionKind(p),near=(x,z,r=2.2)=>Math.hypot(player.x-p.x-x,player.z-p.z-z)<r&&Math.abs(player.y-floor)<2;
+ if(expeditionSafe(p)&&near(-4,5,3)){
+  const n=expeditionState.petals.get(p.id)||0;if(!expeditionState.quests.has(p.id)){expeditionState.quests.set(p.id,true);discover(p.name+' · request','Find the three glowing sunpetals around this settlement, then return to its keeper.');toast('Keeper: Our garden lost three sunpetals! Follow the golden sparkles and bring them back.');}
+  else if(n===7&&!expeditionState.claimed.has(p.id))expeditionReward(p);else toast(expeditionState.claimed.has(p.id)?'Keeper: Welcome back, adventurer! The wind pads will carry you onward.':'Keeper: Sunpetals '+[0,1,2].filter(i=>n&(1<<i)).length+' / 3. Look by the garden edges.');return true;
+ }
+ if(expeditionPuzzle(p)){
+  if(near(0,-1,2.4)){toast('Inscription: '+expeditionRuneOrder(p).map(i=>['SUN','LEAF','MOON'][i]).join(' → ')+'. Ring the three glowing stones.');return true;}
+  for(let i=0;i<3;i++)if(near(-5+i*5,2,1.8)){let progress=expeditionState.runes.get(p.id)||0;if(progress<3){const order=expeditionRuneOrder(p);progress=i===order[progress]?progress+1:i===order[0]?1:0;expeditionState.runes.set(p.id,progress);toast(progress===3?'The three stones sing together. The treasure is awake!':'Stone chime · '+progress+' / 3');}else toast('The stones are already in harmony.');return true;}
+ }
+ const c=expeditionChest(p);if(Math.hypot(player.x-c.x,player.z-c.z)<2.2&&Math.abs(player.y-c.y)<2){
+  if(expeditionState.claimed.has(p.id))toast('This expedition treasure is already claimed.');else if(expeditionSafe(p))toast('Help the keeper recover three sunpetals to earn these supplies.');else if(!expeditionCleared(p))toast('Defeat this site’s guards to unlock the treasure.');else if(expeditionPuzzle(p)&&(expeditionState.runes.get(p.id)||0)<3)toast('Read the nearby inscription and ring its stones in order.');else expeditionReward(p);return true;
+ }return false;
+}
+function expeditionPrompt(){const p=expeditionAt();if(!p)return '';if(expeditionSafe(p)&&Math.hypot(player.x-p.x+4,player.z-p.z-5)<3)return 'G · Talk to the '+(p.vast?'sky':'village')+' keeper';if(expeditionPuzzle(p)&&Math.hypot(player.x-p.x,player.z-p.z)<8)return 'G · Read the inscription / ring a nearby stone';const c=expeditionChest(p);return Math.hypot(player.x-c.x,player.z-c.z)<2.5?'G · Open expedition treasure':'';}
+function updateExpeditions(dt){
+ updateExpeditionSpawns(dt);const p=expeditionAt();if(!p)return;discover(p.name,p.vast?'A '+p.theme+' island in the sky archipelago. Explore, find supplies and follow its bridges.':'A '+p.type+' destination in the expanded Wildwood.');
+ if(expeditionState.quests.has(p.id)&&!expeditionState.claimed.has(p.id)){let bits=expeditionState.petals.get(p.id)||0;for(let i=0;i<3;i++){const x=p.x+[-10,10,0][i],z=p.z+[9,9,-9][i];if(!(bits&(1<<i))&&Math.hypot(player.x-x,player.z-z)<1.4&&Math.abs(player.y-expeditionFloor(p))<1.8){bits|=1<<i;toast('Sunpetal '+[0,1,2].filter(j=>bits&(1<<j)).length+' / 3 · Return to the keeper when complete.');}}expeditionState.petals.set(p.id,bits);}
+}
+function drawExpeditions(eye){
+ if(player.area||player.caveLayer)return;const sites=expeditionNearby(eye[0],eye[2],software?80:125);
+ for(const p of sites){const floor=expeditionFloor(p);if(!inView(p.x,floor+4,p.z,38))continue;for(const s of expeditionGeometry(p).shapes)draw(s.mesh==='sphere'?sphere:cube,s.x,s.y,s.z,s.w,s.h,s.d,s.color,0,0,s.mat);
+  const c=expeditionChest(p),opened=expeditionState.claimed.has(p.id);draw(cube,c.x,c.y+.4,c.z,.7,.4,.5,[.55,.35,.21]);draw(cube,c.x,c.y+(opened?1.1:.85),c.z,.75,.1,.53,[.95,.79,.38]);draw(cube,c.x,c.y+.5,c.z+.52,.12,.16,.03,[1,.88,.50],0,0,8);
+  if(expeditionSafe(p)&&Math.hypot(p.x-eye[0],p.z-eye[2])<45){const npc=expeditionNPC(p);hero(npc,[],0,p.vast?[.65,.70,.91]:[.86,.68,.44]);draw(sphere,npc.x,npc.y+2.2,npc.z,.11,.2,.11,[1,.84,.44],0,0,8);}
+  const bits=expeditionState.petals.get(p.id)||0;if(expeditionState.quests.has(p.id)&&!expeditionState.claimed.has(p.id))for(let i=0;i<3;i++)if(!(bits&(1<<i))){const x=p.x+[-10,10,0][i],z=p.z+[9,9,-9][i];draw(sphere,x,floor+.65+Math.sin(time*2+i)*.1,z,.16,.25,.16,[.99,.83,.41],time,0,8);}
+  if(p.vast&&p.theme==='waterfall'&&Math.hypot(p.x-eye[0],p.z-eye[2])<70)for(let i=0;i<5;i++)draw(sphere,p.x+7,p.y-((time*4+i*2)%11),p.z-p.d,.14,.8,.14,[.65,.91,.99],0,0,8);
+ }
+ const bridges=new Set();for(const p of sites.filter(p=>p.vast))for(const b of expeditionBridgesNear(p.x,p.z))bridges.add(b);for(const b of expeditionBridgesNear(eye[0],eye[2]))bridges.add(b);
+ for(const b of bridges){if(Math.hypot(b.x-eye[0],b.z-eye[2])>(software?145:210))continue;draw(cube,b.x,b.y-.2,b.z,b.w,.2,b.d,[.64,.47,.30],0,0,11);for(const side of [-1,1]){draw(cube,b.x+(b.alongX?0:side*1.8),b.y+.7,b.z+(b.alongX?side*1.8:0),b.alongX?b.w:.1,.08,b.alongX?.1:b.d,[.83,.72,.48]);for(let i=-3;i<=3;i++)draw(cube,b.x+(b.alongX?i*b.w/3:side*1.8),b.y+.4,b.z+(b.alongX?side*1.8:i*b.d/3),.1,.4,.1,[.64,.47,.30]);}}
+}
+function expeditionMapMarks(ctx,pos,local,zoom,pending=[]){
+ const width=local?160:ctx.canvas.width,near=local?expeditionNearby(player.x,player.z,48):atlasLayer==='sky'?[...frontierSky,launchIsland]:expeditionSites;
+ for(const p of near){if(local&&Math.abs(player.y-expeditionFloor(p))>18)continue;const [x,z]=pos(p.x,p.z);if(local?Math.hypot(x-80,z-80)>62:x<6||z<6||x>width-6||z>width-6)continue;const type=expeditionKind(p),color=expeditionSafe(p)?'#eec18b':expeditionHostile(p)?'#ee978c':'#d4b8f2';mapSymbol(ctx,x,z,type==='village'?'village':type==='castle'||type==='fortress'?'launcher':'point',color,local?3:zoom>1?4:2);if(!local&&zoom>=4)pending.push({label:p.name,a:x,b:z});}
+ if((!local&&atlasLayer==='sky')||local&&player.y>20){ctx.strokeStyle='#ad854e';ctx.lineWidth=local?2:zoom>1?2:1;for(const b of local?expeditionBridgesNear(player.x,player.z):skyBridges){const [ax,az]=pos(b.a.x,b.a.z),[bx,bz]=pos(b.b.x,b.b.z);ctx.beginPath();ctx.moveTo(ax,az);ctx.lineTo(bx,bz);ctx.stroke();}}
+}
+function expeditionSnapshot(){return {defeated:[...expeditionState.defeated]};}
+function receiveExpeditionSnapshot(data){if(!data||!Array.isArray(data.defeated))return;for(const id of data.defeated.slice(0,2400))if(Number.isInteger(id)&&id>=1000&&expeditionSiteByEnemyId(id))expeditionState.defeated.add(id);for(const e of enemies)if(e.expedition&&expeditionState.defeated.has(e.id))e.hp=0;}
+function resetExpeditions(){expeditionState={claimed:new Set(),quests:new Map(),petals:new Map(),runes:new Map(),defeated:new Set()};expeditionEnemyMemory.clear();expeditionSpawnClock=0;}
 
 // Persistent, cosmetic-only progression. Match equipment never depends on XP.
 const POTATO_LEVELS=[['Beginner Potato',0],['Explorer Potato',250],['Hero Potato',1000],['Legendary Potato',2500],['God of Potatoes',5000]];
@@ -3502,7 +3653,7 @@ function frontierSkyNear(x,z,range=150){const out=[],reach=Math.ceil(range/128)+
 function frontierNatureChunk(cx,cz){
  const key=cx+','+cz;if(frontierNatureCache.has(key)){const chunk=frontierNatureCache.get(key);frontierNatureCache.delete(key);frontierNatureCache.set(key,chunk);return chunk;}
  const random=frontierRandom(Math.imul(cx,73856093)^Math.imul(cz,19349663)^61472),chunk={trees:[],rocks:[]};
- for(let i=0;i<30;i++){const x=cx*64+random()*64,z=cz*64+random()*64;if(Math.max(Math.abs(x),Math.abs(z))<165||Math.abs(x)>WORLD_EDGE-4||Math.abs(z)>WORLD_EDGE-4||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<51||gems.some(g=>Math.hypot(x-g.x,z-g.z)<5)||inOcean(x,z))continue;
+ for(let i=0;i<30;i++){const x=cx*64+random()*64,z=cz*64+random()*64;if(expeditionGroundSite(x,z)||Math.max(Math.abs(x),Math.abs(z))<165||Math.abs(x)>WORLD_EDGE-4||Math.abs(z)>WORLD_EDGE-4||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<51||gems.some(g=>Math.hypot(x-g.x,z-g.z)<5)||inOcean(x,z))continue;
   if(i<17)chunk.trees.push({x,z,s:.8+random()*1.1,c:random()});else chunk.rocks.push({x,z,s:.3+random()*1.8});
  }
  frontierNatureCache.set(key,chunk);if(frontierNatureCache.size>64)frontierNatureCache.delete(frontierNatureCache.keys().next().value);return chunk;
@@ -3537,13 +3688,13 @@ function drawLauncherInterior(){
  for(const z of [12,22,31])for(const side of [-1,1])draw(sphere,launcherCave.cx+side*2.1,6,launcherCave.cz+z,.10,.19,.10,[1,.84,.50],0,0,8);
 }
 function drawFrontierWorld(eye,target){
- if(player.area||player.caveLayer)return;
+ if(player.area||player.caveLayer)return;drawExpeditions(eye);
  const inside=inLauncherInterior(player);if(inside)drawLauncherInterior();else if(Math.hypot(eye[0]-launcherCave.cx,eye[2]-launcherCave.cz)<90){for(const side of [-1,1])draw(cube,launcherCave.cx+side*3.2,7,launcherCave.cz+32,.6,3,.6,[.45,.51,.43],0,0,11);draw(cube,launcherCave.cx,10,launcherCave.cz+32,3.7,.6,.6,[.54,.60,.49],0,0,11);}
  const nature=frontierNatureNear(eye[0],eye[2],software?38:75);for(const t of nature.trees)drawForestTree(t,eye,target);for(const r of nature.rocks)if(Math.hypot(r.x-eye[0],r.z-eye[2])<(software?33:63))draw(boulderMesh,r.x,surfaceHeight(r.x,r.z)+r.s*.35,r.z,r.s,r.s*.65,r.s*.8,[.54,.61,.50]);
  for(const p of frontierSkyNear(eye[0],eye[2],software?140:210)){
   if(!inView(p.x,p.y-3,p.z,30))continue;
   const near=Math.hypot(p.x-eye[0],p.z-eye[2])<90,leaf=biomeAt(p.x,p.z).leaf;
-  draw(cube,p.x,p.y-.5,p.z,p.w,.5,p.d,[.55,.64,.59],0,0,11);draw(cube,p.x,p.y-.04,p.z,p.w+.03,.04,p.d+.03,[.43,.67,.48]);draw(sphere,p.x,p.y-3,p.z,p.w*.72,3,p.d*.72,[.48,.57,.58],0,0,3);
+  const turf=p.theme==='blossom'?[.61,.75,.56]:p.theme==='storm'?[.47,.61,.74]:p.theme==='ruins'?[.51,.69,.61]:[.43,.67,.48];draw(cube,p.x,p.y-.5,p.z,p.w,.5,p.d,turf);if(software&&Math.hypot(p.x-eye[0],p.z-eye[2])<40&&eye[1]>p.y-2&&eye[1]<p.y+20){const nx=Math.ceil(p.w/2),nz=Math.ceil(p.d/2),w=p.w/nx,d=p.d/nz;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)draw(cube,p.x-p.w+(i*2+1)*w,p.y-.085,p.z-p.d+(j*2+1)*d,w+.005,.1,d+.005,turf);}draw(sphere,p.x,p.y-3,p.z,p.w*.72,3,p.d*.72,[.48,.57,.58],0,0,3);
   if(near){draw(cube,p.x,p.y+.03,p.z,1.3,.03,1.3,[.64,.87,.86]);for(let i=0;i<4;i++)draw(sphere,p.x+Math.sin(time*2+i)*.5,p.y+.3+(time+i)%1,p.z+Math.cos(time*2+i)*.5,.035,.06,.035,[.78,.97,1],0,0,8);for(const side of [-1,1]){draw(cube,p.x+side*(p.w-2),p.y-.8,p.z+p.d-.1,.04,.9,.04,[.33,.56,.36]);draw(sphere,p.x+side*(p.w-2),p.y-.6,p.z+p.d,.24,.09,.12,leaf);}draw(sphere,p.x-p.w*.55,p.y+.25,p.z-p.d*.6,.5,.25,.5,[.93,.78,.85]);}
  }
 }
@@ -3593,7 +3744,7 @@ function drawMapScenery(ctx,pos,scale,local=false){
 function mapMarks(ctx,pos,local=false){
  const width=local?160:ctx.canvas.width,height=local?160:ctx.canvas.height,[heroX,heroZ]=pos(player.x,player.z),labels=[{x:heroX-12,y:heroZ-12,w:24,h:24}],pending=[];
  const mark=(x,z,label,color,size=4,kind='point')=>{const [a,b]=pos(x,z);if(local?Math.hypot(a-80,b-80)>64:a<8||a>width-8||b<8||b>height-8)return;mapSymbol(ctx,a,b,kind,color,size);if(label)pending.push({label,a,b});};
- for(const [i,g] of gems.entries())mark(g.x,g.z,(g.got?'✓ ':'')+(local?'Crystal':(i+1)+' · '+g.region),g.got?'#b5d7a7':'#ffe66f',local?5:7,'crystal');
+ expeditionMapMarks(ctx,pos,local,atlasZoom,pending);for(const [i,g] of gems.entries())mark(g.x,g.z,(g.got?'✓ ':'')+(local?'Crystal':(i+1)+' · '+g.region),g.got?'#b5d7a7':'#ffe66f',local?5:7,'crystal');
  mark(0,-26,local?'Shrine':'Sunstone Shrine','#f6e1b2',local?4:6);mark(village.x,village.z,local?'Village':'Acorn Crossing','#ffc49a',local?5:7,'village');mark(launcherCave.cx,launcherCave.cz+32,local?'Launch':'Skywind launcher','#ffb46b',local?5:7,'launcher');mark(-100,24,local?'Lift':'Cloudlift','#c7eaff',local?4:6);
  for(const cave of walkCaves)mark(cave.entry[0],cave.entry[1],local?'Cave':cave.name,'#e6c5f9',local?4:5);
  if(mapWaypoint)mark(mapWaypoint.x,mapWaypoint.z,local?'Target':'Waypoint','#ff83d2',local?4:6,'crystal');if(room?.peer?.area==='world')mark(room.peer.x,room.peer.z,'Friend','#b2bfff',local?4:6);
@@ -3607,7 +3758,7 @@ function drawWorldAtlas(){
  ctx.strokeStyle='#173f3540';ctx.lineWidth=1;const grid=atlasZoom>=4?64:256;for(let x=-WORLD_EDGE;x<=WORLD_EDGE;x+=grid){const [a]=pos(x,0);ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,canvas.height);ctx.stroke();}for(let z=-WORLD_EDGE;z<=WORLD_EDGE;z+=grid){const [,b]=pos(0,z);ctx.beginPath();ctx.moveTo(0,b);ctx.lineTo(canvas.width,b);ctx.stroke();}
  drawMapScenery(ctx,pos,s);if(atlasLayer==='sky'){for(const p of [...frontierSky,launchIsland,...SKY_ISLANDS]){const [x,z]=pos(p.x,p.z),w=Math.max(4,p.w*s*2),d=Math.max(4,p.d*s*2);ctx.fillStyle='#266b85';ctx.fillRect(x-w/2-1,z-d/2-1,w+2,d+2);ctx.fillStyle='#c2f1e4';ctx.fillRect(x-w/2,z-d/2,w,d);}}
  mapMarks(ctx,pos);ctx.font='bold 16px sans-serif';ctx.textAlign='left';ctx.fillStyle='#12332c';ctx.fillText('N ↑',12,24);
- document.querySelector('#atlasInfo').textContent='3,200 × 3,200 world units · '+(frontierSky.length+SKY_ISLANDS.length+1)+' sky islands · '+gems.filter(g=>g.got).length+' / 5 main crystals · '+(atlasLayer==='sky'?'Sky':'Ground')+' layer';
+ document.querySelector('#atlasInfo').textContent='3,200 × 3,200 world units · '+(frontierSky.length+SKY_ISLANDS.length+1)+' sky islands · '+expeditionSites.length+' ground expeditions · '+gems.filter(g=>g.got).length+' / 5 main crystals · '+(atlasLayer==='sky'?'Sky':'Ground')+' layer';
 }
 let miniTerrainTime=-Infinity,miniTerrainOrigin=null;const miniTerrain=document.createElement('canvas');miniTerrain.width=320;miniTerrain.height=320;
 function drawNearbyWorldMap(){
@@ -3622,6 +3773,7 @@ function setupVastWorld(){
 }
 
 function reset(sharedWorld=false){
+ resetExpeditions();
   skyFlight=null;atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');
   potatoRunAwards.clear();arenaExpansion=null;arenaRecording=null;
   resetExploration();
@@ -3690,6 +3842,7 @@ function wouldOverlapEnemy(actor,x,z){
   if(player.area||player.caveLayer)return false;
   const blocks=(other,enemy)=>{
     const radius=enemy===boss?1.5:(enemy.variant?.width??.65)+.28;
+    if(Math.abs((actor.y??enemyBase(actor))-(other.y??enemyBase(other)))>2.5)return false;
     const distance=Math.hypot(x-other.x,z-other.z);
     return distance<radius&&distance<Math.hypot(actor.x-other.x,actor.z-other.z)+1e-6;
   };
@@ -3849,12 +4002,13 @@ function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null){
     return;
   }
   if(!(enemy.down>0)&&enemy.guardian==='shield'&&(-dx*Math.sin(enemy.angle)-dz*Math.cos(enemy.angle))>0){
-    burst(enemy.x,rockHeight(enemy.x,enemy.z)+.75,enemy.z,[.63,.82,1]);
+    burst(enemy.x,enemyBase(enemy)+.75,enemy.z,[.63,.82,1]);
     toast('The shield guardian blocks the front. Circle behind it!');
     return;
   }
   const oldHP=enemy.hp;enemy.hp=Math.max(0,enemy.hp-damage);enemy.hit=.35;if(oldHP>enemy.hp&&arrow)recordPotatoHit(arrow);if(oldHP>0&&enemy.hp===0)recordPotatoKill(enemy.id);
-  if(enemy.hp===0&&room)room.defeated|=1<<enemy.id;
+  if(enemy.hp===0&&enemy.expedition)expeditionState.defeated.add(enemy.id);
+  if(enemy.hp===0&&room&&!enemy.expedition)room.defeated|=1<<enemy.id;
   if(enemy.hp===0){
     const coins=enemy===boss?20:enemy.guardian?8:3;
     const webs=cobwebLoot(enemy);
@@ -3864,7 +4018,7 @@ function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null){
   if(enemy.variant&&enemy.hp===0)discover(enemy.variant.name,'Defeated in '+enemy.region+'.');
   const distance=Math.hypot(dx,dz)||1,push=enemy===boss?.08:knockback;
   move(enemy,dx/distance*push,dz/distance*push);
-  burst(enemy.x,rockHeight(enemy.x,enemy.z)+.8,enemy.z,[.78,.91,.46]);
+  burst(enemy.x,enemyBase(enemy)+.8,enemy.z,[.78,.91,.46]);
   if(enemy===boss&&enemy.hp===0){
     boss.active=false;document.querySelector('#bossHUD').classList.add('hidden');
     toast('The Shrine Guardian is defeated! Press G at the shrine to enter the final trial.');
@@ -5306,11 +5460,11 @@ function roomCrystals(){
 }
 function worldSnapshot(){
   return {
-    exploration:{...exploration.shared},
+    exploration:{...exploration.shared},expeditions:expeditionSnapshot(),
     arenaCreatures:arenaMode()?arenaCreatureSnapshot():[],
     arenaMeat:arenaMode()?arenaMeatSnapshot():[],
     webs:cobwebs,
-    enemies:enemies.map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0]),
+    enemies:enemies.filter(e=>!e.expedition||e.hp>0).map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0]),
     boss:boss?.active?[boss.x,boss.z,boss.hp,boss.angle,boss.windup,boss.slam,boss.hit,boss.attackType,boss.projectiles.map(p=>[p.id,p.x,p.y??terrainHeight(p.x,p.z)+1.1,p.z,p.vx,p.vy||0,p.vz,p.type]),boss.down||0,{aim:boss.aim,attackDuration:boss.attackDuration,rush:boss.rush||0,recovery:boss.recovery||0,strike:boss.strike||0,waves:(boss.waves||[]).map(w=>[w.x,w.z,w.radius,w.life])}]:null,
     shots:enemyShots.map(s=>[s.id,s.x,s.y,s.z,s.vx,s.vy,s.vz,s.enemy.id,s.reflected===true]),
     wildlife:wildlife.map(a=>[a.px??a.x,a.pz??a.z,a.running,Boolean(a.defeated),a.heading,a.lift,a.stride]),
@@ -5592,7 +5746,7 @@ function animateRoomProjectiles(projectiles,dt,gravity=0){
 function receiveWorldSnapshot(session,world){
   if(arenaMode()){receiveArenaCreatures(world.arenaCreatures);receiveArenaMeat(world.arenaMeat);}
   if(!Array.isArray(world.enemies)||!Array.isArray(world.wildlife)||!Number.isFinite(world.sky))return;
-  receiveExplorationSnapshot(world.exploration);
+  receiveExplorationSnapshot(world.exploration);receiveExpeditionSnapshot(world.expeditions);
   if(Array.isArray(world.webs)){
     const valid=world.webs.filter(web=>web&&typeof web.id==='string'&&web.id.length<=80&&
       [web.x,web.y,web.z].every(Number.isFinite)&&['world','well','trial','bramble','waterfall','arena'].includes(web.area)).slice(-128);
@@ -5604,11 +5758,12 @@ function receiveWorldSnapshot(session,world){
   if(Number.isFinite(world.platformX))session.platform=world.platformX;
   if(Number.isInteger(world.runes)&&world.runes>=0&&world.runes<=3)runeProgress=world.runes;
   for(let i=0;i<trialSeals.length;i++)trialSeals[i]||=Boolean(world.seals&(1<<i));
+  const activeExpeditions=new Set(world.enemies.filter(Array.isArray).map(row=>row[0]));for(let i=enemies.length-1;i>=0;i--)if(enemies[i].expedition&&!activeExpeditions.has(enemies[i].id))enemies.splice(i,1);
   for(const row of world.enemies){
     if(!Array.isArray(row)||(row.length!==9&&row.length!==10&&row.length!==11)||!row.every(Number.isFinite))continue;
-    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0]=row,enemy=enemies.find(e=>e.id===id);
+    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0]=row,enemy=enemies.find(e=>e.id===id)||ensureExpeditionEnemy(id);
     if(!enemy)continue;
-    enemy.hp=session.defeated&(1<<id)?0:hp;
+    enemy.hp=(enemy.expedition?expeditionState.defeated.has(id):session.defeated&(1<<id))?0:hp;
     enemy.windup=windup;enemy.charge=charge;enemy.hit=hit;enemy.stride=stride;enemy.down=down;enemy.attackMotion=attackMotion;
     enemy.roomTarget={x,z,angle};
     if(first)Object.assign(enemy,enemy.roomTarget);
@@ -5769,7 +5924,7 @@ function applyRoomCrystals(mask){
 }
 function applyRoomDefeats(mask){
   if(!started||!room||!mask)return;
-  for(const enemy of enemies)if(mask&(1<<enemy.id))enemy.hp=0;
+  for(const enemy of enemies)if(!enemy.expedition&&mask&(1<<enemy.id))enemy.hp=0;
   if(boss?.active&&(mask&(1<<SHRINE_BOSS_ID))){
     boss.hp=0;boss.active=false;boss.projectiles.length=0;
     document.querySelector('#bossHUD').classList.add('hidden');
@@ -6143,7 +6298,7 @@ function knockDown(enemy){
   enemy.charge=0;
   enemy.slam=0;enemy.rush=0;enemy.combo=0;enemy.recovery=0;
   enemy.cd=.35;
-  burst(enemy.x,rockHeight(enemy.x,enemy.z)+.65,enemy.z,[.99,.81,.32]);
+  burst(enemy.x,enemyBase(enemy)+.65,enemy.z,[.99,.81,.32]);
 }
 function tickKnockdown(enemy,dt){
   if(!(enemy.down>0))return false;
@@ -6437,7 +6592,7 @@ function startPlayerDash(){
   burst(player.x,player.y+.3,player.z,[.85,.85,.65]);
   return true;
 }
-function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;worldTime+=elapsed;time+=dt;updateExploration(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?15:player.sprint&&keys.w?9.1:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}const slippery=player.grounded&&((!player.area&&biomeAt(player.x,player.z)===froststone));let response=1-Math.exp(-(slippery?(l?6:3):player.swimming?(l?9:12):player.grounded?(l?12:9):4)*dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
+function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;worldTime+=elapsed;time+=dt;updateExploration(dt);updateExpeditions(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?15:player.sprint&&keys.w?9.1:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}const slippery=player.grounded&&((!player.area&&biomeAt(player.x,player.z)===froststone));let response=1-Math.exp(-(slippery?(l?6:3):player.swimming?(l?9:12):player.grounded?(l?12:9):4)*dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
@@ -7601,7 +7756,7 @@ function enemyBodyDraw(enemy,floor,heading){
 }
 function drawEnemyVariant(enemy){
   const kind=enemy.variant,angle=enemy.angle,co=Math.cos(angle),si=Math.sin(angle);
-  const floor=enemy.down>0?rockHeight(enemy.x,enemy.z):enemyBase(enemy);
+  const floor=enemyBase(enemy);
   const drawBody=enemyBodyDraw(enemy,floor,angle);
   const brace=enemy.windup>0?1-enemy.windup/kind.tell:0;
   const pulse=enemy.windup>0?.18+brace*.15:0;
@@ -7698,9 +7853,10 @@ function drawEnemyVariant(enemy){
       eyes(.38,.425,.12);
       break;
   }
+  if(enemy.expedition){part(sphere,0,kind.height+.08,0,.25,.09,.24,accent,8);if(kind.name.includes('Captain'))for(const side of [-1,1])part(cube,side*.18,kind.height+.23,0,.05,.13,.05,[1,.84,.45],8);}
   if(enemy.windup>0){
     const radius=kind.attack==='slam'?kind.range:.86;
-    draw(rippleRing,enemy.x,rockHeight(enemy.x,enemy.z)+.06,enemy.z,radius,1,radius,
+    draw(rippleRing,enemy.x,enemyBase(enemy)+.06,enemy.z,radius,1,radius,
       [1,.47+brace*.29,.13],0,0,8);
   }
 }

@@ -15,6 +15,15 @@ Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.cha
 
 The optional cloud seeds are separate from the five main story crystals. Multiplayer shares puzzle gates through host-validated interactions and world snapshots; rewards remain personal. Day routines use the shared world clock.
 
+## Ground and sky expeditions
+
+- **126 ground destinations** fill the frontier with seven location families: villages, guarded camps, ruined sanctuaries, castles, covered glowcap grottoes, whisperstone puzzles and orchard homesteads. The meadow hub and its original quests remain.
+- The **624-island archipelago** now uses twelve themes: blossom gardens, villages, fortresses, observatories, orchards, ruins, workshops, storm citadels, libraries, waterfalls, lantern festivals and aviaries. Islands have extra terraces, buildings, gardens and supplies. **588 level bridges**, with solid decks and side rails, connect island clusters; wind currents link the wider archipelago.
+- Press **G** near keepers to accept a three-sunpetal errand. Collect the nearby glowing petals and return for supplies. In ruins and whisperstone circles, read the inscription and ring SUN / LEAF / MOON stones in its stated order. Defeat the local guards to unlock hostile-site treasure. Covered grottoes have open entrances, side walls, roofs and treasure inside.
+- New expedition enemies include Coppercap Scouts, Mossbell Sentinels, Zephyr Sprout Knights, Shellguards, Thunderbud Wisps and Cloudstone Captains. Their existing telegraphed charge, claw, volley and slam attacks use the correct island height; guards remain within their home sites.
+- Expedition chests award coins, two food items, four arrows and 35 XP once per adventure. Keepers, petals, puzzle progress and rewards are personal; host-authoritative guard state and stable defeat IDs are shared online. Leaving a site preserves surviving guards' HP for that adventure. These expedition states reset with a new adventure, while existing profile XP and journal discoveries persist.
+- F4 and the minimap mark settlements in peach, guarded sites in rose and mysteries in lilac. Sky-layer zoom names island destinations and shows bridges. Geometry is built only nearby and the detail cache is capped at 64 destinations.
+
 ## Arena, movement, atmosphere and progression
 
 - Arena practice now offers **1v1, 2v2 (you + an AI teammate), and four-fighter free-for-all**, with first-to-five knockout scoring, respawns and no team friendly fire. Existing online rooms remain **two-human 1v1**. The new squad formats do not add four-human networking.
