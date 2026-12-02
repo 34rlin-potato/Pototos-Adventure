@@ -4,12 +4,12 @@ const core=html.slice(html.indexOf('const arena={'),html.indexOf("const canvas=d
 const movement=html.slice(html.indexOf('function move('),html.indexOf('const COMBAT='));
 const camera=html.slice(html.indexOf('function cameraCollisionBoxes('),html.indexOf('function bowPower('));
 let calls=[],prevented=0;const button={textContent:''};
-const c={Math,performance,console,keys:{},player:{},room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],cobwebs:[],stuckArrows:[],won:false,started:true,
+const c={replayPlayer:null,potatoProfileOpen:false,Math,performance,console,keys:{},player:{},room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],cobwebs:[],stuckArrows:[],won:false,started:true,
  arenaGateLift:5,cameraMode:'third',cameraNearHero:false,yaw:0,pitch:.13,cameraDistance:4.5,SEA_LEVEL:.12,well:{floor:-6.5},trees:[],villageBuildings:[],
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},guestWorld:()=>false,cobwebSpeed:()=>1,burst:()=>{},jumpDust:()=>{},wouldOverlapEnemy:()=>false,webArea:()=> 'arena',
  holdingAimTool:()=>false,houseAt:()=>null,usingWellCamera:()=>false,visibleCave:()=>null,rockHeight:()=>0,pocketFloor:()=>0,
  document:{querySelector:()=>button},toast:s=>calls.push(s),window:{addEventListener:(type,fn)=>{if(type==='keydown')c.keydown=fn;}}};
-vm.createContext(c);vm.runInContext(core+movement+camera+';globalThis.api={arena,arenaObstacles,ARENA_ACTOR_HEIGHT,ARENA_ACTOR_RADIUS,arenaTerrainHeight,arenaSolidAt,arenaFloorHeight,arenaResolveOverlap,arenaVertical,updateArenaMotion,move,cameraPose,clipCameraSegment,toggleCameraPerspective,cameraCollisionBoxes};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT,R=a.ARENA_ACTOR_RADIUS;
+vm.createContext(c);vm.runInContext(core+movement+camera+';globalThis.api={arena,arenaObstacles,ARENA_ACTOR_HEIGHT,ARENA_ACTOR_RADIUS,arenaTerrainHeight,arenaSolidAt,arenaFloorHeight,arenaResolveOverlap,arenaVertical,updateArenaMotion,move,cameraPose,clipCameraSegment,toggleCameraPerspective,cameraCollisionBoxes,recoverCameraDistance};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT,R=a.ARENA_ACTOR_RADIUS;
 c.collides=(x,z,p)=>a.arenaSolidAt(x,p.y,z);
 function actor(x,y,z){return {area:a.arena,x,y,z,vy:0,vx:0,vz:0,grounded:false,jumpBuffer:0,cameraLift:y,walkBlend:0,walkPhase:0,shieldPose:0};}
 assert.equal(a.arenaObstacles.length,51,'40 percent fewer blocks');
@@ -87,3 +87,6 @@ for(const id of ['sword','mace','bow','spawnEgg','cobweb','enderPearl','windChar
  assert(!calls.some(d=>d[4]===.55&&d[5]===.73),'body does not obstruct eye');
 }
 console.log('PASS: all 51 blocks release embedded actors; side/edge/ceiling/fast-shove and moving-platform collisions; six-face camera clearance, shoulder aim, F5 refresh prevention and first-person items.');
+
+// Retraction is immediate; release from a wall eases outward without passing the desired eye.
+a.cameraPose.recovery=null;let eye=a.recoverCameraDistance([300,2,0],[300,2,5],[]);assert.equal(eye[2],5);eye=a.recoverCameraDistance([300,2,0],[300,2,1],[]);assert.equal(eye[2],1);eye=a.recoverCameraDistance([300,2,0],[300,2,5],[]);assert(eye[2]>1&&eye[2]<5);for(let i=0;i<80;i++)eye=a.recoverCameraDistance([300,2,0],[300,2,5],[]);assert(eye[2]>4.9&&eye[2]<=5);

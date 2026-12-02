@@ -9,7 +9,7 @@ const creature=between('function hurtArenaCreature(','function arrowHitsArenaCre
 const receive=between('function receivePlayerHit(','function receivePlayerParry(');
 const kit=between('function arenaKit(','function grantArenaSupplies(');
 let clock=10000,events=[],shield=false,parry=false,clear=true;
-const c={Math,performance:{now:()=>clock},Map,player:{},inventory:[],selectedSlot:6,keys:{},boss:null,enemies:[],arenaCreatures:[],room:null,mode:'world',started:true,paused:false,won:false,worldTime:100,ARENA_ACTOR_HEIGHT:1.55,OFFHAND:40,
+const c={applyCustomArenaKit:k=>k,attackSquad:()=>{},recordPotatoHit:()=>{},recordPotatoKill:()=>{},Math,performance:{now:()=>clock},Map,player:{},inventory:[],selectedSlot:6,keys:{},boss:null,enemies:[],arenaCreatures:[],room:null,mode:'world',started:true,paused:false,won:false,worldTime:100,ARENA_ACTOR_HEIGHT:1.55,OFFHAND:40,
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),arenaMode:()=>c.mode==='arena',arenaFighting:()=>c.mode==='arena',currentRoomArea:()=>c.mode,
  combatPartner:()=>c.room?.bot?c.room.ai:c.peer,arenaSightClear:()=>clear,guestWorld:()=>Boolean(c.guest),enemyBase:()=>0,rockHeight:()=>0,
  move:(p,dx,dz)=>{p.x+=dx;p.z+=dz},burst:()=>{},toast:()=>{},syncPracticeBot:()=>{},grantArenaSupplies:()=>{},updateHUD:()=>{},endArena:()=>{},tryParry:()=>parry,shieldBlocks:()=>shield,armoredDamage:n=>n,

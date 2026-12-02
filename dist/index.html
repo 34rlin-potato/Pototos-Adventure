@@ -196,7 +196,12 @@
 #partnerCompassLabel { text-align: center; }
 #roomHud { position: fixed; z-index: 2; left: 50%; top: 13px; transform: translateX(-50%); padding: 7px 12px; border-radius: 8px; background: #163a31ed; color: #f6e8ac; font: 700 12px ui-monospace, monospace; pointer-events: none; }
 #leaveOnlineGame { display: block; margin: 10px auto 0; }
-</style></head><body><canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find six crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 6 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
+</style></head><body><style>
+#potatoProfile{z-index:40}#potatoBadge{pointer-events:auto}#potatoProfile .card{width:min(740px,94vw);max-height:90vh;overflow:auto;text-align:left;padding:24px}#potatoProfile h2{margin:20px 0 8px}#potatoProfile p,#potatoProfile label{font-size:15px;line-height:1.55}#potatoProfile button,#kitEditor input,#kitEditor select,#arenaExpansionOptions select{font-size:15px;padding:9px 12px}#potatoProfile progress{width:100%;accent-color:#a9df9e;height:14px}#profileStats,#potatoChallenges{white-space:pre-line}#potatoStyles,#potatoReplays{display:flex;flex-wrap:wrap;gap:8px}#potatoBadge{font-size:12px;padding:6px 10px;margin-top:6px}#potatoProfile select{font:inherit;margin:6px;padding:7px;background:#254437;color:#fff4ce}#arenaExpansionOptions{max-width:520px;margin:18px auto;display:grid;gap:12px;text-align:left;background:#172c24;padding:18px;border-radius:12px}#arenaExpansionOptions label{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}#arenaExpansionOptions select{max-width:260px;background:#2a4939;color:#fff7df}#kitEditor{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kitEditor label{display:grid;gap:5px;font-size:14px}#kitEditor input,#kitEditor select{width:100%;box-sizing:border-box;background:#2e493e;color:#fff4ce;border:1px solid #819781}#replayControls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;width:min(680px,95vw);padding:16px;background:#142e26ed;color:#fff4ce;border:1px solid #a7bfa1;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}#replayControls input{flex:1;min-width:150px}#replayControls select{padding:8px;background:#2e493e;color:#fff4ce}.inv-slot{transition:transform 90ms ease,box-shadow 90ms ease}.inv-slot.selected{transform:translateY(-3px)}.inventory-panel{animation:inventory-arrive 120ms ease-out}@keyframes inventory-arrive{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.inv-slot{transition:none}.inventory-panel{animation:none}}@media(max-width:600px){#kitEditor{grid-template-columns:1fr}#arenaExpansionOptions label{align-items:start;flex-direction:column}}
+</style>
+<div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
+<div id="replayControls" class="hidden" role="region" aria-label="Match replay"><button id="replayPlay">Pause</button><input id="replaySeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Replay time"><span id="replayTime"></span><select id="replayAngle" aria-label="Replay camera"><option value="orbit">Orbit camera</option><option value="player">Player follow</option><option value="opponent">Opponent follow</option><option value="overhead">Overhead</option></select><button id="replayClose">Close replay</button></div>
+<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to climb or grab ledges; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find six crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 6 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
 <div id="roomHud" class="hidden"></div><div id="partnerCompass" class="hidden" role="group" aria-label="Partner compass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="partnerArrow" d="M12 4 18 19 12 15 6 19Z" fill="#a6f4d4"/></svg><span id="partnerCompassLabel"></span></div><div id="hotbar" class="hidden" aria-label="Equipped items"><span id="heldLabel"></span><div id="hudOffhand"></div><div id="hudBar" class="inv-row"></div><div id="hudArmor" aria-label="Worn armor"></div></div><div id="wallet" class="hidden"></div><div id="bowAim" class="hidden" aria-hidden="true"><div id="bowCharge"><span></span></div></div>
 <div id="inventory" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
   <div class="inventory-panel">
@@ -236,9 +241,9 @@
     <div class="title-actions">
       <button type="button" class="title-button" id="start">Single Potato</button>
       <button type="button" class="title-button" id="openMultiplayer">Multi-Potatoes</button>
-      <button type="button" class="title-button" id="openArena">Arena PvP</button>
+      <button type="button" class="title-button" id="openArena">Arena PvP</button><button type="button" class="title-button" id="profileButton">Potato collection</button>
     </div>
-    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Double-click to sweep<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Jab cooldown: 0.2s · Sweep cooldown: 5s<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
+    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Double-click to sweep<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Jab cooldown: 0.2s · Sweep cooldown: 5s<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>B: glider in the open world · Hold W + Space: climb / grab ledges · T: emote<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
     <button type="button" data-music-toggle aria-pressed="true">Music: On</button>
   </div>
 </section>
@@ -271,7 +276,7 @@
       <p id="botHeartsHint">You and the bot start with the same health.</p>
       <label for="practiceHearts">Hearts each · 1–20</label>
       <input id="practiceHearts" type="number" min="1" max="20" step="1" value="5" required style="display:block;margin:16px auto;padding:12px;width:110px;font:700 24px ui-monospace,monospace;text-align:center;background:#293f34;color:#fff4ce;border:2px solid #8d9e74;border-radius:4px">
-      <div class="title-actions">
+      <div id="arenaExpansionOptions"><label>Practice format <select id="arenaFormat"><option value="duel">1v1 duel</option><option value="teams">2v2 · you + AI teammate</option><option value="ffa">Free-for-all · four fighters</option></select></label><label><span>Ranked bot circuit · local</span><input id="rankedCircuit" type="checkbox"></label><label>Starting kit <select id="arenaKitChoice"><option value="standard">Standard · equal kits</option><option value="custom">My custom kit · equal kits</option></select></label><button type="button" id="editArenaKit">Customize starting items</button><div id="kitEditor" class="hidden"></div><label><span>Arena shifts · rising platforms</span><input id="arenaEvents" type="checkbox" checked></label><p>Online rooms remain 1v1. Team and free-for-all practice includes AI fighters. Ranked uses five hearts and the standard kit.</p></div><div class="title-actions">
         <button type="submit" class="title-button">Enter Arena</button>
         <button type="button" class="title-button" id="backFromHearts">Back to Difficulty</button>
       </div>
@@ -339,18 +344,19 @@ function updateArenaMotion(dt){
   const t=arenaState.motionTime;
   for(const box of arenaObstacles){
     if(!box.motion)continue;
-    const m=box.motion,oldX=box.x,oldZ=box.z;
+    const m=box.motion,oldX=box.x,oldZ=box.z,oldTop=box.top;
+    m.baseTop??=box.top;m.baseBottom??=box.bottom;const lift=arenaState.eventsEnabled?Math.max(0,Math.sin(t*.22+m.phase))*.95:0;box.top=m.baseTop+lift;box.bottom=m.baseBottom+lift;const dy=box.top-oldTop;
     box.x=m.baseX+(m.axis==='x'?Math.sin(t*.65+m.phase)*m.span:0);
     box.z=m.baseZ+(m.axis==='z'?Math.sin(t*.65+m.phase)*m.span:0);
     const dx=box.x-oldX,dz=box.z-oldZ;
-    for(const actor of [player,...(room?.bot?[room.ai]:[]),...(guestWorld()?[]:arenaCreatures)])if(actor.area===arena&&actor.grounded&&!actor.climbing&&Math.abs(actor.y-box.top)<.12&&arenaBoxOverlap({...box,x:oldX,z:oldZ},actor.x,actor.z,.08)){
-      if(!arenaSolidAt(actor.x+dx,actor.y,actor.z+dz)){actor.x+=dx;actor.z+=dz;}
+    for(const actor of [player,...(room?.bot?[room.ai]:[]),...(room?.arenaSquadActors||[]),...(guestWorld()?[]:arenaCreatures)])if(actor.area===arena&&actor.grounded&&!actor.climbing&&Math.abs(actor.y-oldTop)<.12&&arenaBoxOverlap({...box,x:oldX,z:oldZ},actor.x,actor.z,.08)){
+      if(!arenaSolidAt(actor.x+dx,actor.y+dy,actor.z+dz)){actor.x+=dx;actor.z+=dz;actor.y+=dy;actor.fallPeak=(actor.fallPeak??actor.y)+dy;}
     }
-    for(const web of cobwebs)if(web.area==='arena'&&web.anchor===box.id){web.x+=dx;web.z+=dz;}
-    for(const drop of arenaMeatDrops)if(drop.anchor===box.id){drop.x+=dx;drop.z+=dz;}
-    for(const a of stuckArrows)if((a.area===arena||a.area==='arena')&&a.anchor===box.id){a.x+=dx;a.z+=dz;}
+    for(const web of cobwebs)if(web.area==='arena'&&web.anchor===box.id){web.x+=dx;web.z+=dz;web.y+=dy;}
+    for(const drop of arenaMeatDrops)if(drop.anchor===box.id){drop.x+=dx;drop.z+=dz;drop.y+=dy;}
+    for(const a of stuckArrows)if((a.area===arena||a.area==='arena')&&a.anchor===box.id){a.x+=dx;a.z+=dz;a.y+=dy;}
   }
-  for(const actor of [player,...(room?.bot?[room.ai]:[]),...(guestWorld()?[]:arenaCreatures)])arenaResolveOverlap(actor);
+  for(const actor of [player,...(room?.bot?[room.ai]:[]),...(room?.arenaSquadActors||[]),...(guestWorld()?[]:arenaCreatures)])arenaResolveOverlap(actor);
 }
 function arenaGroundRay(eye,direction,limit){
   for(let t=.15;t<=limit;t+=.18){
@@ -504,6 +510,7 @@ function cobwebStepScale(x,y,z,dx,dy,dz,area='world'){
   return 1;
 }
 function cobwebVerticalNext(actor,dt,area){
+  if(actor.gliding&&cobwebSpeed(actor.x,actor.y,actor.z,area)===1){actor.vy=Math.max(-3.2,actor.vy-4*dt);actor.fallPeak=actor.y;return actor.y+actor.vy*dt;}
   const speed=actor.vy||0,dy=(speed-20*dt)*dt;
   if(cobwebStepScale(actor.x,actor.y,actor.z,0,dy,0,area)===1){actor.vy=speed-20*dt;return actor.y+actor.vy*dt;}
   const steps=Math.max(1,Math.ceil((Math.abs(speed)+20*dt)*dt/.12)),tick=dt/steps;
@@ -783,7 +790,7 @@ uniform mat4 model;uniform mat4 vp;uniform float sway;uniform mediump float mate
 varying mediump vec3 N;varying mediump vec3 W;varying mediump vec3 T;varying mediump vec2 quadUV;
 void main(){
   T=tint;quadUV=p.xy;vec4 w=model*vec4(p,1.);
-  float breeze=sin(clock*1.7+w.x*.39+w.z*.26)+.38*sin(clock*3.1-w.z*.51);
+  float breeze=(sin(clock*1.7+w.x*.39+w.z*.26)+.38*sin(clock*3.1-w.z*.51))*(.8+.2*sin(clock*.27));
   float bend=sway*(material>14.5?smoothstep(0.,1.,length(n)-1.):smoothstep(-.2,.8,p.y));
   w.x+=breeze*bend;w.z+=cos(clock*1.3+w.x*.23)*bend*.53;
   W=w.xyz;
@@ -799,6 +806,7 @@ precision mediump float;
 uniform vec3 color;uniform vec3 eye;uniform mediump float material;uniform mediump float clock;uniform float terrainTint;
 uniform float underwater;uniform float mist;uniform float wet;uniform float rain;uniform vec3 sunDir;uniform vec3 skyColor;uniform vec3 lightTint;
 uniform vec2 lightLevel;uniform float skyDay;uniform vec4 lamps[4];
+uniform float seasonTone;uniform float reflectionPass;uniform float reflectionReady;uniform sampler2D waterReflection;uniform mat4 reflectionVP;
 varying mediump vec3 N;varying mediump vec3 W;varying mediump vec3 T;varying mediump vec2 quadUV;
 float hash(vec3 p){
   p=fract(mod(p,289.)*vec3(.1031,.1030,.0973));
@@ -815,12 +823,14 @@ vec3 film(vec3 c){
   return pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));
 }
 void main(){
+  if(reflectionPass>.5&&((material>5.5&&material<6.5)||(material<9.5&&W.y<.15)))discard;
   if(material>13.5&&material<14.5){
     float halo=pow(max(0.,1.-dot(quadUV,quadUV)),3.);
     gl_FragColor=vec4(color,halo*.18);return;
   }
   vec3 normal=normalize(N),base=mix(color,T,terrainTint),viewDir=normalize(eye-W);
   float distanceToEye=length(eye-W);
+  if(material>3.5&&material<4.5&&base.g>base.r*1.05){base=mix(base,vec3(.87,.40,.14),smoothstep(1.2,2.,seasonTone)*(1.-smoothstep(2.,2.8,seasonTone))*.62);base=mix(base,vec3(.76,.84,.86),smoothstep(2.2,3.,seasonTone)*.55);}
   float roughness=.8,emission=0.;
   if(material>9.5&&material<10.5){
     vec3 ray=normalize(W-eye);
@@ -915,6 +925,8 @@ void main(){
     float fresnel=pow(1.-max(0.,dot(normal,viewDir)),4.);
     float glint=pow(max(0.,sin(a+b*.58)),8.)*.12;
     vec3 reflected=mix(skyColor,vec3(.30,.51,.66),.23);
+    vec4 mirrorPoint=reflectionVP*vec4(W,1.);vec2 mirrorUV=mirrorPoint.xy/max(.001,mirrorPoint.w)*.5+.5+slope*.035;
+    if(reflectionReady>.5&&reflectionPass<.5&&mirrorPoint.w>0.&&mirrorUV.x>0.&&mirrorUV.x<1.&&mirrorUV.y>0.&&mirrorUV.y<1.)reflected=mix(reflected,texture2D(waterReflection,mirrorUV).rgb,.85);
     base=mix(base*vec3(.57,.87,.91),reflected,.24+fresnel*.67)+glint*vec3(.46,.81,.86);
     roughness=mix(.12,.28,rain);
   }else if(material<7.5){
@@ -965,7 +977,7 @@ void main(){
 }`;
 
 function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}
-const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);const loc={};for(let k of ['model','vp','color','eye','material','clock','terrainTint','underwater','sway','mist','wet','rain','sunDir','skyColor','lightTint','lightLevel','skyDay','lamps[0]'])loc[k]=gl.getUniformLocation(prog,k);loc.p=gl.getAttribLocation(prog,'p');loc.n=gl.getAttribLocation(prog,'n');loc.tint=gl.getAttribLocation(prog,'tint');loc.lamps=loc['lamps[0]'];
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);const loc={};for(let k of ['model','vp','color','eye','material','clock','terrainTint','underwater','sway','mist','wet','rain','sunDir','skyColor','lightTint','lightLevel','skyDay','lamps[0]','seasonTone','reflectionPass','reflectionReady','waterReflection','reflectionVP'])loc[k]=gl.getUniformLocation(prog,k);loc.p=gl.getAttribLocation(prog,'p');loc.n=gl.getAttribLocation(prog,'n');loc.tint=gl.getAttribLocation(prog,'tint');loc.lamps=loc['lamps[0]'];
 let boundMesh=null;
 function mesh(v,n,i,colors=null){boundMesh=null;let a=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,a);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(n),gl.STATIC_DRAW);let c=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(i),gl.STATIC_DRAW);let tint=null;if(colors&&!software){tint=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tint);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);}return {a,b,c,len:i.length,v,n,i,colors,tint}}
 const rippleRing=(()=>{
@@ -1018,6 +1030,7 @@ const HERO_SURFACE=16;
 const modelMatrix=new Float32Array(16);
 function draw(m,x,y,z,sx,sy,sz,col,angle=0,sway=0,surface=null,roll=0,tilt=0){
   const material=surfaceMaterial(m,col,sx,sy,sz,surface);
+  if(software&&material===4&&col[1]>col[0]*1.05)col=seasonalLeaf(col);
   if(software){cpuDraw(m,x,y,z,sx,sy,sz,col,angle,sway,material,roll,tilt);return;}
   const co=Math.cos(angle),si=Math.sin(angle),cr=Math.cos(roll),sr=Math.sin(roll);
   modelMatrix[0]=co*cr*sx;modelMatrix[1]=sr*sx;modelMatrix[2]=-si*cr*sx;
@@ -2494,8 +2507,9 @@ function stackMarkup(item){
 function refreshInventory(){
   for(const buttons of [inventoryButtons,hudButtons])for(const [index,node] of buttons){
     const item=inventory[index],ghost=index===OFFHAND?'shield':armorNames[index-STORAGE_SIZE];
-    node.innerHTML=(item?stackMarkup(item):ghost?itemIcon(ghost,true):'')+
+    const markup=(item?stackMarkup(item):ghost?itemIcon(ghost,true):'')+
       (index<HOTBAR_SIZE?'<span class="slot-number">'+(index+1)+'</span>':'');
+    if(node.potatoMarkup!==markup){node.innerHTML=markup;node.potatoMarkup=markup;}
     const label=slotName(index)+(item?' · '+ITEMS[item.id].name+(item.count>1?' ×'+item.count:''):' · Empty');
     node.title=buttons===inventoryButtons?'':label;node.setAttribute('aria-label',label);
     node.classList.toggle('selected',index===selectedSlot);
@@ -3183,7 +3197,225 @@ function drawWorldExpansion(){
  }
 }
 
+// Persistent, cosmetic-only progression. Match equipment never depends on XP.
+const POTATO_LEVELS=[['Beginner Potato',0],['Explorer Potato',250],['Hero Potato',1000],['Legendary Potato',2500],['God of Potatoes',5000]];
+const POTATO_RANKS=['Bronze','Silver','Gold','Diamond','Potato Master'];
+const POTATO_STYLES=[{id:'classic',name:'Classic spud',xp:0,cap:[.22,.45,.29],body:[.76,.56,.34]},{id:'sunny',name:'Sunny explorer',xp:250,cap:[.93,.67,.25],body:[.82,.62,.40]},{id:'moon',name:'Moonblue potato',xp:1000,cap:[.34,.62,.87],body:[.66,.71,.85]},{id:'bloom',name:'Bloom potato',xp:2500,cap:[.85,.52,.72],body:[.82,.64,.52]},{id:'royal',name:'Golden sprout',xp:5000,cap:[.96,.78,.35],body:[.85,.69,.37]}];
+function freshPotatoProfile(){return {version:1,xp:0,rating:0,style:'classic',emote:'wave',stats:{wins:0,losses:0,streak:0,best:0,shots:0,hits:0,kills:0,jumps:0},discoveries:{},daily:{date:'',counts:{},claimed:{}},replays:[],kit:{sword:'sword',bow:'bow',webs:5,potions:3,meat:10,wind:8,eggs:3,pearls:3,arrows:10},graphics:'balanced',season:'auto',adaptive:true};}
+function readPotatoProfile(){
+ const p=freshPotatoProfile();try{const s=JSON.parse(localStorage.getItem('potato-profile-v1')||'null');if(s?.version!==1)return p;
+  for(const k of ['xp','rating'])if(Number.isSafeInteger(s[k])&&s[k]>=0)p[k]=Math.min(1000000,s[k]);
+  for(const k of Object.keys(p.stats))if(Number.isSafeInteger(s.stats?.[k])&&s.stats[k]>=0)p.stats[k]=Math.min(10000000,s.stats[k]);
+  if(POTATO_STYLES.some(v=>v.id===s.style&&p.xp>=v.xp))p.style=s.style;
+  if(['wave','cheer','twirl'].includes(s.emote)&&p.xp>=({wave:0,cheer:250,twirl:1000}[s.emote]))p.emote=s.emote;
+  if(['low','balanced','high'].includes(s.graphics))p.graphics=s.graphics;
+  if(['auto','spring','summer','autumn','winter'].includes(s.season))p.season=s.season;
+  p.adaptive=s.adaptive!==false;p.kit=sanitizePotatoKit(s.kit);p.replays=Array.isArray(s.replays)?s.replays.filter(validPotatoReplay).slice(-3):[];
+  if(s.discoveries&&typeof s.discoveries==='object')for(const [k,v] of Object.entries(s.discoveries).slice(0,200))if(k.length<100&&v===true)p.discoveries[k]=true;
+  if(s.daily&&/^\d{4}-\d{2}-\d{2}$/.test(s.daily.date)){p.daily.date=s.daily.date;for(const k of ['kills','jumps','wins']){p.daily.counts[k]=Math.min(10000,Math.max(0,Number(s.daily.counts?.[k])||0));p.daily.claimed[k]=s.daily.claimed?.[k]===true;}}
+ }catch{}return p;
+}
+function sanitizePotatoKit(input={}){const k=freshPotatoProfile().kit;input=input||{};for(const [id,max] of [['webs',32],['potions',8],['meat',32],['wind',16],['eggs',3],['pearls',8],['arrows',64]])if(Number.isInteger(input[id]))k[id]=Math.max(0,Math.min(max,input[id]));if(['sword','steelSword'].includes(input.sword))k.sword=input.sword;if(['bow','longbow'].includes(input.bow))k.bow=input.bow;return k;}
+function validPotatoReplay(r){return r&&typeof r.label==='string'&&r.label.length<100&&Array.isArray(r.frames)&&r.frames.length>0&&r.frames.length<=1500&&r.frames.every(f=>Array.isArray(f)&&f.length>=2&&f.length<=5&&f.every(p=>Array.isArray(p)&&(p.length===9||p.length===12)&&p.every(Number.isFinite)&&Math.abs(p[0]-300)<80&&Math.abs(p[2])<100&&p[1]>-20&&p[1]<150));}
+let potatoProfile=readPotatoProfile(),potatoRunAwards=new Set(),potatoProfileOpen=false,profileWasPaused=false,expeditionClock=0;
+let arenaOptions={format:'duel',ranked:false,kit:'standard',events:true},arenaExpansion=null,arenaRecording=null,replayPlayer=null;
+function savePotatoProfile(){try{localStorage.setItem('potato-profile-v1',JSON.stringify(potatoProfile));}catch{try{localStorage.setItem('potato-profile-v1',JSON.stringify({...potatoProfile,replays:[]}));}catch{}}}
+function potatoLevel(xp=potatoProfile.xp){return [...POTATO_LEVELS].reverse().find(l=>xp>=l[1])||POTATO_LEVELS[0];}
+function potatoRank(points=potatoProfile.rating){return POTATO_RANKS[Math.min(4,Math.floor(Math.max(0,points)/200))];}
+function potatoXP(id,amount,persistent=false){
+ const seen=persistent?potatoProfile.discoveries:potatoRunAwards;if(persistent?seen[id]:seen.has(id))return false;
+ if(persistent)seen[id]=true;else seen.add(id);
+ const before=potatoLevel()[0];potatoProfile.xp+=Math.max(0,Math.round(amount));savePotatoProfile();updatePotatoBadge();if(before!==potatoLevel()[0])toast('New title! '+potatoLevel()[0]+' · Cosmetic unlocked');return true;
+}
+function potatoDaily(kind,amount=1){
+ const date=new Date().toISOString().slice(0,10);if(potatoProfile.daily.date!==date)potatoProfile.daily={date,counts:{},claimed:{}};
+ const d=potatoProfile.daily;d.counts[kind]=Math.min(10000,(d.counts[kind]||0)+amount);const goals={kills:5,jumps:20,wins:1};
+ if(goals[kind]&&d.counts[kind]>=goals[kind]&&!d.claimed[kind]){d.claimed[kind]=true;potatoXP('daily:'+date+':'+kind,75);toast('Daily challenge complete! +75 XP');}savePotatoProfile();
+}
+function recordPotatoJump(){potatoProfile.stats.jumps++;potatoDaily('jumps');}
+function recordPotatoShot(){potatoProfile.stats.shots++;savePotatoProfile();}
+function recordPotatoHit(arrow){if(arrow&&!arrow.profileHit){arrow.profileHit=true;potatoProfile.stats.hits++;savePotatoProfile();}}
+function recordPotatoKill(id){if(potatoXP('enemy:'+id,10)){potatoProfile.stats.kills++;potatoDaily('kills');}}
+function recordPotatoResult(win){
+ if(!arenaRecording||arenaRecording.finished)return;arenaRecording.finished=true;
+ const s=potatoProfile.stats;s[win?'wins':'losses']++;s.streak=win?s.streak+1:0;s.best=Math.max(s.best,s.streak);
+ if(arenaRecording.ranked)potatoProfile.rating=Math.max(0,potatoProfile.rating+(win?55:-20));
+ potatoXP('arena:'+arenaRecording.id,win?90:30);if(win)potatoDaily('wins');
+ const replay={label:(win?'Win':'Loss')+' · '+arenaRecording.label,frames:arenaRecording.frames};if(validPotatoReplay(replay)){potatoProfile.replays.push(replay);potatoProfile.replays=potatoProfile.replays.slice(-3);}savePotatoProfile();
+}
+function updatePotatoBadge(){const e=document.querySelector('#potatoBadge');if(e)e.textContent=potatoLevel()[0]+' · '+potatoProfile.xp+' XP';}
+function potatoStyle(p=player){const id=p===player?potatoProfile.style:p.cosmetic;return POTATO_STYLES.find(s=>s.id===id)||POTATO_STYLES[0];}
+function openPotatoProfile(){
+ if(replayPlayer)return;if(potatoProfileOpen)return;potatoProfileOpen=true;profileWasPaused=paused;if(started){paused=!liveRoom();clearInput();if(document.pointerLockElement===canvas)document.exitPointerLock();}renderPotatoProfile();document.querySelector('#potatoProfile').classList.remove('hidden');document.querySelector('#closePotatoProfile').focus();
+}
+function closePotatoProfile(){potatoProfileOpen=false;document.querySelector('#potatoProfile').classList.add('hidden');if(started&&!won){paused=profileWasPaused;if(!paused){conversationLook=true;document.querySelector('#lockPause').classList.add('hidden');canvas.focus();}}}
+function renderPotatoProfile(){
+ const p=potatoProfile,next=POTATO_LEVELS.find(l=>l[1]>p.xp),s=p.stats;document.querySelector('#profileTitle').textContent=potatoLevel()[0];document.querySelector('#profileXP').textContent=p.xp+' XP'+(next?' · Next: '+next[0]+' at '+next[1]+' XP':' · All cosmetic collections unlocked');
+ document.querySelector('#profileProgress').max=next?.[1]||5000;document.querySelector('#profileProgress').value=p.xp;
+ document.querySelector('#profileStats').textContent='Bot-circuit rank: '+potatoRank()+' · '+p.rating+' points\nWins '+s.wins+' · Losses '+s.losses+' · Best streak '+s.best+'\nArrow accuracy '+(s.shots?Math.min(100,Math.round(s.hits/s.shots*100)):0)+'% ('+s.hits+' contacts / '+s.shots+' shots) · Enemies defeated '+s.kills;
+ const styles=document.querySelector('#potatoStyles');styles.replaceChildren();for(const style of POTATO_STYLES){const b=document.createElement('button');b.textContent=style.name+(p.xp<style.xp?' · '+style.xp+' XP':p.style===style.id?' · Equipped':'');b.disabled=p.xp<style.xp;b.onclick=()=>{p.style=style.id;savePotatoProfile();renderPotatoProfile();};styles.append(b);}
+ const daily=document.querySelector('#potatoChallenges');daily.textContent=[['kills',5,'Defeat enemies'],['jumps',20,'Jump'],['wins',1,'Win an arena match']].map(([k,n,label])=>label+': '+Math.min(n,p.daily.date===new Date().toISOString().slice(0,10)?p.daily.counts[k]||0:0)+' / '+n+' · 75 XP').join('\n');
+ const replays=document.querySelector('#potatoReplays');replays.replaceChildren();if(!p.replays.length)replays.textContent='Finish an arena match to save a replay.';p.replays.forEach((r,i)=>{const b=document.createElement('button');b.textContent='Watch '+r.label;b.onclick=()=>startPotatoReplay(i);replays.append(b);});
+ for(const [id,value] of [['potatoGraphics',p.graphics],['potatoSeason',p.season],['potatoEmote',p.emote]])document.querySelector('#'+id).value=value;document.querySelector('#adaptiveBot').checked=p.adaptive;for(const option of document.querySelector('#potatoEmote').options)option.disabled=p.xp<({wave:0,cheer:250,twirl:1000}[option.value]);
+}
+function setupPotatoExpansionUI(){
+ for(const id of ['profileButton','potatoBadge'])document.querySelector('#'+id).onclick=openPotatoProfile;document.querySelector('#closePotatoProfile').onclick=closePotatoProfile;
+ for(const [id,key] of [['potatoGraphics','graphics'],['potatoSeason','season'],['potatoEmote','emote']])document.querySelector('#'+id).onchange=e=>{potatoProfile[key]=e.target.value;savePotatoProfile();};document.querySelector('#adaptiveBot').onchange=e=>{potatoProfile.adaptive=e.target.checked;savePotatoProfile();};
+ for(const id of ['arenaFormat','arenaKitChoice','rankedCircuit','arenaEvents'])document.querySelector('#'+id).onchange=readArenaExpansionOptions;
+ document.querySelector('#editArenaKit').onclick=()=>{const panel=document.querySelector('#kitEditor');panel.classList.toggle('hidden');renderPotatoKit();};
+ document.querySelector('#replayClose').onclick=stopPotatoReplay;document.querySelector('#replayPlay').onclick=()=>{if(replayPlayer){replayPlayer.paused=!replayPlayer.paused;document.querySelector('#replayPlay').textContent=replayPlayer.paused?'Play':'Pause';}};
+ document.querySelector('#replayAngle').onchange=e=>{if(replayPlayer)replayPlayer.angle=e.target.value;};document.querySelector('#replaySeek').oninput=e=>{if(replayPlayer)replayPlayer.time=Number(e.target.value);};
+ updatePotatoBadge();
+}
+function readArenaExpansionOptions(){
+ arenaOptions.ranked=document.querySelector('#rankedCircuit').checked;arenaOptions.format=arenaOptions.ranked?'duel':document.querySelector('#arenaFormat').value;arenaOptions.kit=arenaOptions.ranked?'standard':document.querySelector('#arenaKitChoice').value;arenaOptions.events=document.querySelector('#arenaEvents').checked;
+ document.querySelector('#arenaFormat').disabled=arenaOptions.ranked;document.querySelector('#arenaKitChoice').disabled=arenaOptions.ranked;document.querySelector('#practiceHearts').disabled=arenaOptions.ranked;if(arenaOptions.ranked)document.querySelector('#practiceHearts').value='5';
+}
+function renderPotatoKit(){
+ const panel=document.querySelector('#kitEditor');panel.replaceChildren();for(const [key,label,max] of [['webs','Cobwebs · slot 2',32],['potions','Potions · slot 4',8],['meat','Meat · slot 5 / Z',32],['wind','Wind charges · slot 6 / V',16],['eggs','Spawn eggs · slot 8 / C',3],['pearls','Pearls · slot 9 / X',8],['arrows','Arrows · backpack',64]]){const labelNode=document.createElement('label'),input=document.createElement('input');labelNode.textContent=label;input.type='number';input.min='0';input.max=String(max);input.value=String(potatoProfile.kit[key]);input.onchange=()=>{potatoProfile.kit=sanitizePotatoKit({...potatoProfile.kit,[key]:Math.round(Number(input.value))});input.value=String(potatoProfile.kit[key]);savePotatoProfile();};labelNode.append(input);panel.append(labelNode);}
+ for(const [key,choices] of [['sword',['sword','steelSword']],['bow',['bow','longbow']]]){const label=document.createElement('label');label.textContent=key==='sword'?'Sword · slot 1':'Bow · slot 3';const select=document.createElement('select');for(const id of choices){const option=document.createElement('option');option.value=id;option.textContent=ITEMS[id].name;select.append(option);}select.value=potatoProfile.kit[key];select.onchange=()=>{potatoProfile.kit=sanitizePotatoKit({...potatoProfile.kit,[key]:select.value});savePotatoProfile();};label.append(select);panel.append(label);}
+}
+function applyCustomArenaKit(kit){
+ if(!room?.bot||arenaOptions.ranked||arenaOptions.kit!=='custom')return kit;const k=potatoProfile.kit;
+ for(const [slot,id,count] of [[0,k.sword,1],[1,'cobweb',k.webs],[2,k.bow,1],[3,'potion',k.potions],[4,'meat',k.meat],[5,'windCharge',k.wind],[7,'spawnEgg',k.eggs],[8,'enderPearl',k.pearls],[9,'arrow',k.arrows]])kit[slot]=count?stack(id,count):null;return kit;
+}
+function adaptiveBotConfig(level){
+ const base=BOT_LEVELS[level],total=potatoProfile.stats.wins+potatoProfile.stats.losses,ratio=total>=3?potatoProfile.stats.wins/total:.5;
+ const pressure=potatoProfile.adaptive?clamp(.85+ratio*.30,.85,1.15):1;return {...base,reaction:base.reaction/pressure,attackGap:base.attackGap/pressure,aimError:base.aimError/pressure,strafe:Math.min(.9,base.strafe*pressure)};
+}
+function beginArenaExpansion(){
+ replayPlayer=null;const format=room.bot?arenaOptions.format:'duel';arenaExpansion={format,actors:[],scores:{host:0,guest:0,leaf:0,sun:0},knockouts:0,clock:0,respawns:[],eventCycle:-1,ranked:room.bot&&arenaOptions.ranked};
+ if(room.bot&&format!=='duel'){
+  for(const [id,team,x,z,color] of [['leaf',format==='teams'?'host':'leaf',arena.cx-7,-20,[.31,.69,.52]],['sun',format==='teams'?'guest':'sun',arena.cx+7,20,[.92,.70,.30]]])arenaExpansion.actors.push(makeSquadActor(id,team,x,z,color));
+ }
+ arenaRecording={id:Date.now()+'-'+arenaState.round,label:format==='teams'?'2v2 AI teams':format==='ffa'?'Free-for-all AI':'1v1 '+(room.bot?'AI':'online'),ranked:arenaExpansion.ranked,frames:[],clock:0,next:0,finished:false};
+ room.arenaSquadActors=arenaExpansion.actors;arenaState.eventsEnabled=room.bot?arenaOptions.events:true;
+ if(room.bot)roomHud.textContent=(arenaExpansion.ranked?'Ranked bot circuit · '+potatoRank()+' · ':format==='teams'?'2v2 · You + Leaf vs two AI · First to 5 KOs · ':format==='ffa'?'Free-for-all · You + three AI · First to 5 KOs · ':'Practice · ')+BOT_LEVELS[room.level].name+(potatoProfile.adaptive?' · Adaptive':'');
+}
+function makeSquadActor(id,team,x,z,color){return {id,team,x,z,y:arenaTerrainHeight(x,z),homeX:x,homeZ:z,angle:z>0?Math.PI:0,area:arena,hp:player.maxHP,maxHP:player.maxHP,alive:true,vy:0,vx:0,vz:0,netVX:0,netVZ:0,netVY:0,grounded:true,jumpBuffer:0,landing:0,walkPhase:0,walkBlend:0,swing:0,attackType:'jab',shieldPose:0,pvpStun:0,inv:1,attackCD:1,side:id==='leaf'?-1:1,cap:color,kit:arenaKit(),sensed:{x:player.x,y:player.y,z:player.z}};}
+function squadActive(){return room?.bot&&arenaExpansion&&arenaExpansion.format!=='duel';}
+function squadParticipants(){return [{id:'host',team:'host',actor:player},{id:'guest',team:arenaExpansion?.format==='teams'?'guest':'guest',actor:room.ai},...(arenaExpansion?.actors||[]).map(actor=>({id:actor.id,team:actor.team,actor}))];}
+function squadHostile(a,b){return a!==b&&(arenaExpansion.format!=='teams'||a.team!==b.team);}
+function squadKnockout(victim,source){
+ if(!squadActive()||arenaState.stage!=='fight')return false;const list=squadParticipants(),dead=list.find(a=>a.id===victim),killer=list.find(a=>a.id===source);if(!dead||dead.actor.respawnAt)return true;
+ const key=arenaExpansion.format==='teams'?(killer?.team|| (dead.team==='host'?'guest':'host')):killer?.id|| (victim==='host'?'guest':'host');arenaExpansion.scores[key]++;
+ dead.actor.hp=0;dead.actor.alive=false;dead.actor.respawnAt=arenaExpansion.clock+2.3;dead.actor.vx=dead.actor.vz=0;dead.actor.swing=0;dead.actor.shield=false;
+ if(source==='host')recordPotatoKill('squad:'+arenaRecording.id+':'+(++arenaExpansion.knockouts));
+ if(arenaExpansion.scores[key]>=5){arenaExpansion.deciding=true;endArena(key==='host'?'host':'guest');arenaExpansion.deciding=false;return true;}
+ toast((victim==='host'?'You tumbled! Respawning…':'Arena knockout!')+' · '+Object.entries(arenaExpansion.scores).map(([k,v])=>k+' '+v).join(' / '));return true;
+}
+function handleSquadEnding(winner){if(!squadActive()||arenaExpansion.deciding)return false;return squadKnockout(winner==='host'?'guest':'host',winner);}
+function hurtSquadActor(target,source,damage,kind='jab',arrow=null){
+ if(target.hp<=0||target.inv>0||target.dash>0||!arenaFighting())return false;
+ const dx=source.x-target.x,dz=source.z-target.z;if(target===player){if(tryParry(dx,dz)){source.pvpStun=.9;return false;}if(shieldBlocks(dx,dz))return false;damage=armoredDamage(damage);}
+ target.hp=Math.max(0,target.hp-damage);target.inv=.5;applyHitKnockback(target,dx,dz,kind);burst(target.x,target.y+.8,target.z,[1,.77,.53]);if(source===player)recordPotatoHit(arrow);
+ if(target===player)updateHUD();if(target===room.ai)syncPracticeBot();if(!target.hp)squadKnockout(target===player?'host':target===room.ai?'guest':target.id,source===player?'host':source===room.ai?'guest':source.id);return true;
+}
+function attackSquad(kind){
+ if(!squadActive())return;for(const b of arenaExpansion.actors){if(arenaExpansion.format==='teams'&&b.team==='host'||Math.abs(b.y-player.y)>2.4||!swordReaches(kind,player.angle,b.x-player.x,b.z-player.z)||!arenaSightClear(player,b))continue;const hit=hurtSquadActor(b,player,kind==='mace'?player.maceSwing.damage:ITEMS[inventory[selectedSlot]?.id]?.damage||1,kind);if(hit&&kind==='mace')confirmMaceStrike(player.maceSwing.id,room.epoch);}
+}
+function arrowHitsSquad(arrow){if(!squadActive())return false;for(const b of arenaExpansion.actors){if(arenaExpansion.format==='teams'&&b.team==='host'||b.hp<=0||Math.hypot(arrow.x-b.x,arrow.z-b.z)>.65||arrow.y<b.y||arrow.y>b.y+1.75)continue;hurtSquadActor(b,player,arrow.damage,'arrow',arrow);return true;}return false;}
+function updateSquads(dt){
+ if(!squadActive()||!arenaFighting()||paused||won)return;const a=arenaExpansion;a.clock+=dt;
+ const list=squadParticipants();for(const entry of list){const b=entry.actor;if(b.respawnAt&&a.clock>=b.respawnAt){const x=entry.id==='host'?arena.cx-2:entry.id==='guest'?arena.cx+2:b.homeX,z=entry.id==='host'?-19:entry.id==='guest'?19:b.homeZ;Object.assign(b,{x,z,y:arenaFloorHeight(x,z,20),hp:b.maxHP,alive:true,inv:1.3,respawnAt:0,endingHidden:false,vy:0,grounded:true,fallPeak:0,action:null});if(b===player)updateHUD();}}
+ for(const b of a.actors){
+  b.inv=Math.max(0,b.inv-dt);b.swing=Math.max(0,b.swing-dt);b.attackCD=Math.max(0,b.attackCD-dt);b.pvpStun=Math.max(0,b.pvpStun-dt);if(b.hp<=0){b.defeatPose=Math.min(1,(b.defeatPose||0)+dt*3);continue;}b.defeatPose=0;
+  const me=list.find(e=>e.actor===b),enemies=list.filter(e=>e.actor.hp>0&&squadHostile(me,e));enemies.sort((a,c)=>Math.hypot(a.actor.x-b.x,a.actor.z-b.z)-Math.hypot(c.actor.x-b.x,c.actor.z-b.z));const t=enemies[0]?.actor;if(!t)continue;b.sensed={x:t.x,y:t.y,z:t.z};b.angle=smoothTurn(b.angle,Math.atan2(t.x-b.x,t.z-b.z),dt);
+  const dx=t.x-b.x,dz=t.z-b.z,d=Math.hypot(dx,dz)||1,oldX=b.x,oldZ=b.z;
+  if(!b.pvpStun){const route=arenaBotRouteMove(b,dt);let dir=route||steerArenaBot(b,dx/d*(d>2.8?1:d<1.8?-.6:0)+dz/d*b.side*.28,-dx/d*b.side*.28+dz/d*(d>2.8?1:d<1.8?-.6:0),dt);b.vx+=(dir[0]*5.8-b.vx)*(1-Math.exp(-12*dt));b.vz+=(dir[1]*5.8-b.vz)*(1-Math.exp(-12*dt));move(b,b.vx*dt,b.vz*dt);
+   if(d<3.3&&Math.abs(b.y-t.y)<2.4&&arenaSightClear(b,t)&&b.attackCD<=0){b.attackCD=.65+Math.random()*.35;b.swing=.16;hurtSquadActor(t,b,1);}
+  }updateHitKnockback(b,dt);arenaVertical(b,dt);b.netVX=(b.x-oldX)/dt;b.netVZ=(b.z-oldZ)/dt;b.netVY=b.vy;const dist=Math.hypot(b.x-oldX,b.z-oldZ);advanceGait(b,dist,dt);b.walkBlend+=((dist>dt*.1?1:0)-b.walkBlend)*(1-Math.exp(-14*dt));
+ }
+ if(player.respawnAt){player.bowDraw=null;player.shield=false;player.swing=0;player.vx=player.vz=0;}
+ document.querySelector('#count').textContent=(a.format==='teams'?'2v2 teams':'Free-for-all')+' · First to 5 · '+Object.entries(a.scores).filter(([key])=>a.format!=='teams'||['host','guest'].includes(key)).map(([key,value])=>({host:a.format==='teams'?'Your team':'You',guest:a.format==='teams'?'Rivals':'Bot',leaf:'Leaf',sun:'Sunny'}[key])+' '+value).join(' / ');
+}
+function sampleArenaReplay(dt){
+ const r=arenaRecording;if(!r||r.finished||!arenaFighting()||paused||won)return;r.clock+=dt;if(r.clock<r.next)return;r.next=r.clock+.2;
+ const actors=[player,room.bot?room.ai:room.peer,...(arenaExpansion?.actors||[])].filter(Boolean),weapons=['sword','bow','mace','meat','potion','cobweb','enderPearl','windCharge','spawnEgg'];r.frames.push(actors.map(p=>[p.x,p.y,p.z,p.angle||0,p.hp||0,p.maxHP||5,p.walkPhase||0,p.walkBlend||0,p.swing||0,Math.max(0,weapons.indexOf(p===player?itemKind(inventory[selectedSlot]?.id):p.weapon||'sword')),Math.max(0,['jab','sweep','backstab','mace'].indexOf(p.attackType)),p.bowPower||0]));if(r.frames.length>1500)r.frames.shift();
+}
+function startPotatoReplay(index){
+ if(started&&!won){toast('Finish or leave your current game before watching a replay.');return;}const r=potatoProfile.replays[index];if(!validPotatoReplay(r))return;closePotatoProfile();
+ replayPlayer={record:r,time:0,paused:false,angle:'orbit'};titleMenu.classList.add('hidden');multiplayerMenu.classList.add('hidden');document.querySelector('#end').classList.add('hidden');document.querySelector('#endingFade').classList.add('hidden');document.querySelector('#replayControls').classList.remove('hidden');document.querySelector('#replaySeek').max=String((r.frames.length-1)*.2);document.querySelector('#replayPlay').textContent='Pause';
+}
+function stopPotatoReplay(){replayPlayer=null;document.querySelector('#replayControls').classList.add('hidden');if(won)document.querySelector('#end').classList.remove('hidden');else titleMenu.classList.remove('hidden');}
+function replayActors(){const r=replayPlayer,frames=r.record.frames,index=Math.min(frames.length-1,Math.floor(r.time/.2)),blend=(r.time/.2)%1;return frames[index].map((p,i)=>{const q=frames[Math.min(frames.length-1,index+1)][i]||p,lerp=n=>p[n]+(q[n]-p[n])*blend;return {x:lerp(0),y:lerp(1),z:lerp(2),angle:p[3]+Math.atan2(Math.sin(q[3]-p[3]),Math.cos(q[3]-p[3]))*blend,hp:p[4],maxHP:p[5],walkPhase:p[6],walkBlend:p[7],swing:p[8],grounded:true,area:arena,vy:0,attackType:['jab','sweep','backstab','mace'][p[10]||0],weapon:['sword','bow','mace','meat','potion','cobweb','enderPearl','windCharge','spawnEgg'][p[9]||0],bowPower:p[11]||0,shieldPose:0,inv:0};});}
+function replayCamera(){const actors=replayActors(),r=replayPlayer,p=actors[r.angle==='opponent'?1:0]||actors[0],target=[p.x,p.y+.9,p.z];if(r.angle==='overhead')return {eye:[arena.cx+.01,65,10],target:[arena.cx,0,0]};const angle=r.angle==='orbit'?r.time*.22:p.angle+Math.PI;return {eye:clipCameraSegment(target,[p.x+Math.sin(angle)*7,p.y+4,p.z+Math.cos(angle)*7],cameraCollisionBoxes()),target};}
+function drawArenaExtras(eye){
+ if(replayPlayer){replayActors().forEach((p,i)=>{const gear=arenaKit();gear[0]=stack(p.weapon||'sword');hero(p,gear,0,i%2?[.80,.41,.37]:[.34,.61,.81]);drawHealthBar(p.x,p.y+2,p.z,p.hp,p.maxHP,eye);});return;}
+ for(const b of arenaExpansion?.actors||[]){hero(b,b.kit,0,b.cap);drawHealthBar(b.x,b.y+2,b.z,b.hp,b.maxHP,eye);}
+}
+function seasonState(){const phase=guestWorld()&&room.worldReceived?room.sky:worldTime+daylightOffset;const i=potatoProfile.season==='auto'?Math.floor(phase/960)%4:['spring','summer','autumn','winter'].indexOf(potatoProfile.season);return {name:['Spring','Summer','Autumn','Winter'][i],i};}
+function updateExpansion(dt){
+ if(replayPlayer){if(!replayPlayer.paused)replayPlayer.time=Math.min((replayPlayer.record.frames.length-1)*.2,replayPlayer.time+dt);document.querySelector('#replaySeek').value=String(replayPlayer.time);document.querySelector('#replayTime').textContent=Math.floor(replayPlayer.time)+'s / '+Math.floor((replayPlayer.record.frames.length-1)*.2)+'s';return;}
+ if(!started||paused||won)return;expeditionClock+=dt;
+ for(const [i,g] of gems.entries())if(g.got)potatoXP('crystal:'+i,35);for(const t of treasure)if(t.opened)potatoXP('treasure:'+treasure.indexOf(t),40);for(const q of sideQuests)if(q.state==='complete'||q.state==='done'||q.state==='rewarded')potatoXP('quest:'+q.name,75);
+ for(const id of ['sky','tide'])if(exploration.local.chests[id])potatoXP('vault:'+id,75);for(const id of ['egg','dripp'])if(exploration.local.claimed[id])potatoXP('friend:'+id,75);
+ updateSquads(dt);sampleArenaReplay(dt);
+ if(arenaMode()&&arenaExpansion&&arenaFighting()){
+  if(arenaExpansion.format!=='duel')document.querySelector('#objective').textContent=arenaExpansion.format==='teams'?'You and Leaf vs two AI. First team to five knockouts wins. Friendly fire is off.':'Four fighters, every potato for themselves. First to five knockouts wins.';
+  const cycle=Math.floor((arenaState.motionTime||0)/30);if(cycle!==arenaExpansion.eventCycle){arenaExpansion.eventCycle=cycle;if(cycle>0&&arenaOptions.events)toast('Arena shift! The moving platforms are rising.');}
+ }
+}
+function togglePotatoGlider(){if(!started||paused||won||player.area||player.caveLayer||player.grounded||player.swimming){toast('B opens your glider while airborne in the open world.');return;}player.gliding=!player.gliding;player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
+function performPotatoEmote(){if(!started||paused||won)return;player.emote=potatoProfile.xp>=({wave:0,cheer:250,twirl:1000}[potatoProfile.emote])?potatoProfile.emote:'wave';player.emoteUntil=time+2.2;burst(player.x,player.y+1.8,player.z,potatoProfile.emote==='cheer'?[1,.79,.55]:[.91,.73,.87]);}
+function updatePotatoTraversal(dt){
+ if(player.grounded&&player.jumpBuffer>0&&!player.climbing)recordPotatoJump();
+ if(player.grounded){player.coyote=.11;player.climbEnergy=1.8;player.gliding=false;}else player.coyote=Math.max(0,(player.coyote||0)-dt);
+ if(player.gliding&&(player.swimming||player.area||player.caveLayer||player.shield||player.swing>0))player.gliding=false;
+ if(!player.grounded&&player.jumpBuffer>0&&player.coyote>0){player.vy=7.5;player.jumpBuffer=0;player.coyote=0;recordPotatoJump();}
+ if(player.mantle||player.grounded||player.swimming||player.gliding||player.climbing||!keys[' ']||!keys.w||player.pvpStun>0)return;
+ const dx=-Math.sin(yaw),dz=-Math.cos(yaw),boxes=cameraCollisionBoxes();
+ for(const b of boxes){
+  if(b.top<player.y+.15||Math.abs(player.x+dx*.65-b.x)>b.w+.15||Math.abs(player.z+dz*.65-b.z)>b.d+.15)continue;
+  if(b.top<player.y+1.65&&player.vy<=3){const x=clamp(player.x+dx*.85,b.x-b.w+.38,b.x+b.w-.38),z=clamp(player.z+dz*.85,b.z-b.d+.38,b.z+b.d-.38);if(!collides(x,z,{...player,y:b.top+.06})){player.mantle={x,z,y:b.top+.04,sx:player.x,sz:player.z,sy:player.y,t:0};player.gliding=false;return;}}
+  if((player.climbEnergy||0)>0){player.climbEnergy-=dt;player.vy=Math.max(player.vy,3.6);player.wallClimb=.1;player.fallPeak=player.y;return;}
+ }
+}
+function potatoMantleStep(dt){
+ const m=player.mantle;if(!m)return false;m.t=Math.min(1,m.t+dt/.32);const rise=smoothEdge(0,.7,m.t),forward=smoothEdge(.55,1,m.t);player.y=m.sy+(m.y-m.sy)*rise;player.x=m.sx+(m.x-m.sx)*forward;player.z=m.sz+(m.z-m.sz)*forward;player.vx=player.vz=player.vy=0;player.cameraLift=player.y;player.fallPeak=player.y;player.grounded=false;if(m.t>=1){player.mantle=null;player.grounded=true;player.landing=.4;}return true;
+}
+function drawPotatoEquipment(p){
+ if(p.gliding){const a=p.angle,co=Math.cos(a),si=Math.sin(a);for(const side of [-1,1]){draw(cube,p.x+side*.55*co,p.y+1.85,p.z-side*.55*si,.65,.035,.5,[.70,.86,.70],a,0,5,side*.16);draw(cube,p.x+side*.28*co,p.y+1.44,p.z-side*.28*si,.024,.4,.024,[.69,.49,.29],a);}draw(sphere,p.x,p.y+1.86,p.z,.18,.06,.52,[.96,.85,.56],a);}
+ if(p.emoteUntil>time){const wave=Math.sin(time*9)*.12;draw(sphere,p.x+.65,p.y+1.3+wave,p.z,.13,.13,.13,[.91,.69,.43]);if(p.emote==='cheer')for(const side of [-1,1])draw(sphere,p.x+side*.42,p.y+1.95+wave,p.z,.08,.09,.08,[1,.81,.45]);}
+}
+
+// Seasonal foliage and weather share the day clock. All effects stay cosmetic.
+function seasonalLeaf(color){const s=seasonState().i;if(s===2)return blendColor(color,[.88,.42,.16],.62);if(s===3)return blendColor(color,[.73,.82,.83],.52);if(s===0)return blendColor(color,[.51,.75,.47],.20);return color;}
+function drawWorldAtmosphere(eye){
+ if(player.area||visibleCave()||underwaterView||potatoProfile.graphics==='low')return;
+ const night=1-(frameLight.day??1),season=seasonState().i,limit=software?12:30;
+ if(night>.25){
+  for(let i=0;i<limit;i++){const x=Math.floor(eye[0]/16)*16+Math.sin(i*63.7)*17+Math.sin(time*.30+i)*.6,z=Math.floor(eye[2]/16)*16+Math.cos(i*17.3)*17+Math.cos(time*.24+i)*.6;if(inOcean(x,z)||houseAt(x,z))continue;const y=terrainHeight(x,z)+.55+(Math.sin(time*.7+i)*.5+.5)*1.7,glow=.5+.5*Math.sin(time*2+i*3);draw(sphere,x,y,z,.025+.023*glow,.035,.025+.023*glow,[.82,.98,.39],0,0,8);}
+ }
+ if(season===3||season===2){
+  for(let i=0;i<(software?10:35);i++){const fall=(time*(season===3?.42:.27)+i*.37)%10,x=Math.floor(eye[0]/10)*10+Math.sin(i*27)*13+Math.sin(fall+i)*.8,z=Math.floor(eye[2]/10)*10+Math.cos(i*19)*13+fall*.12;if(inOcean(x,z))continue;const y=terrainHeight(x,z)+10-fall;draw(season===3?sphere:cube,x,y,z,season===3?.035:.06,.014,season===3?.035:.10,season===3?[.92,.97,1]:[.88,.49,.21],time+i,0,season===3?8:4);}
+ }
+ // Feathered contact shadows follow the sunlight near individual trees.
+ if(!software&&(frameLight.day??1)>.18){
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  for(const t of trees){if(Math.hypot(t.x-eye[0],t.z-eye[2])>22||inOcean(t.x,t.z))continue;const length=2.5*t.s/Math.max(.3,frameLight.sun[1]),x=t.x-frameLight.sun[0]*length*.45,z=t.z-frameLight.sun[2]*length*.45,y=terrainHeight(x,z)+.035;draw(glowQuad,x,y,z,1.5*t.s,Math.min(4,length*.55),1,[.08,.15,.14],Math.atan2(frameLight.sun[0],frameLight.sun[2]),0,14,0,-Math.PI/2);}
+  gl.depthMask(true);gl.disable(gl.BLEND);
+ }
+}
+let waterMirror=null,waterMirrorNext=0;
+function ensureWaterMirror(){
+ if(waterMirror)return waterMirror;const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,384,224,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ const depth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,384,224);const framebuffer=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);const ready=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);const fallback=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,fallback);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([100,150,180,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);waterMirror={texture,framebuffer,depth,fallback,ready,vp:null};return waterMirror;
+}
+function updateWaterReflection(now,eye,target,w,h){
+ if(software)return;const enabled=potatoProfile.graphics==='high'&&!player.area&&!visibleCave()&&!underwaterView&&eye[2]>coastZ(eye[0])-23;
+ const mirror=ensureWaterMirror();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mirror.fallback);gl.uniform1i(loc.waterReflection,0);gl.uniform1f(loc.reflectionReady,0);if(!enabled||!mirror.ready)return;
+ if(now>=waterMirrorNext){
+  waterMirrorNext=now+160;const reflectedEye=[eye[0],2*SEA_LEVEL-eye[1],eye[2]],reflectedTarget=[target[0],2*SEA_LEVEL-target[1],target[2]];
+  mirror.vp=mul(perspective(w/h),view(reflectedEye,reflectedTarget));gl.bindFramebuffer(gl.FRAMEBUFFER,mirror.framebuffer);gl.viewport(0,0,384,224);gl.clearColor(...frameLight.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.reflectionPass,1);gl.uniformMatrix4fv(loc.vp,false,mirror.vp);gl.uniform3fv(loc.eye,reflectedEye);updateViewPlanes(mirror.vp);
+  drawLandscape(reflectedEye);for(const t of trees)if(Math.hypot(t.x-eye[0],t.z-eye[2])<50)drawForestTree(t,reflectedEye,reflectedTarget);for(const r of rocks)if(Math.hypot(r.x-eye[0],r.z-eye[2])<40)draw(boulderMesh,r.x,terrainHeight(r.x,r.z)+r.s*.35,r.z,r.s,r.s*.65,r.s*.8,[.56,.61,.55]);draw(sphere,reflectedEye[0],reflectedEye[1],reflectedEye[2],110,110,110,frameLight.sky,0,0,10);
+  gl.uniform1f(loc.reflectionPass,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+ }
+ if(mirror.vp){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mirror.texture);gl.uniform1i(loc.waterReflection,0);gl.uniformMatrix4fv(loc.reflectionVP,false,mirror.vp);gl.uniform1f(loc.reflectionReady,1);}
+}
+
 function reset(sharedWorld=false){
+  potatoRunAwards.clear();arenaExpansion=null;arenaRecording=null;
   resetExploration();
   pearls.length=0;
   cobwebs.length=0;cobwebDrops.length=0;
@@ -3413,7 +3645,7 @@ function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null){
     toast('The shield guardian blocks the front. Circle behind it!');
     return;
   }
-  enemy.hp=Math.max(0,enemy.hp-damage);enemy.hit=.35;
+  const oldHP=enemy.hp;enemy.hp=Math.max(0,enemy.hp-damage);enemy.hit=.35;if(oldHP>enemy.hp&&arrow)recordPotatoHit(arrow);if(oldHP>0&&enemy.hp===0)recordPotatoKill(enemy.id);
   if(enemy.hp===0&&room)room.defeated|=1<<enemy.id;
   if(enemy.hp===0){
     const coins=enemy===boss?20:enemy.guardian?8:3;
@@ -3525,12 +3757,22 @@ function clipCameraSegment(pivot,wanted,boxes,radius=.24){
   return pivot.map((v,i)=>v+direction[i]*reach);
 }
 function toggleCameraPerspective(){
-  cameraMode=cameraMode==='first'?'third':'first';
+  cameraMode=cameraMode==='first'?'third':'first';cameraPose.recovery=null;
   pitch=clamp(pitch,cameraMode==='first'?-1.52:holdingAimTool()?-.55:.13,1.52);
   if(cameraMode==='first')player.angle=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));
   const button=document.querySelector('#viewMode');
   if(button)button.textContent=cameraMode==='first'?'View: First person · F5':'View: Third person · F5';
   toast(cameraMode==='first'?'First-person view · F5 to switch back':'Third-person view · F5 to switch back');
+}
+function recoverCameraDistance(target,eye,boxes){
+  const distance=Math.hypot(...eye.map((v,i)=>v-target[i])),now=performance.now(),last=cameraPose.recovery;
+  const reset=!last||last.area!==player.area||last.cave!==player.caveLayer||Math.hypot(...target.map((v,i)=>v-last.target[i]))>3;
+  const dt=last?Math.min(.06,Math.max(1/120,(now-last.now)/1000)):0;
+  const reach=reset||distance<last.distance?distance:last.distance+(distance-last.distance)*(1-Math.exp(-12*dt));
+  const wanted=distance>.001?target.map((v,i)=>v+(eye[i]-v)*reach/distance):eye;
+  const result=clipCameraSegment(target,wanted,boxes);
+  cameraPose.recovery={distance:Math.hypot(...result.map((v,i)=>v-target[i])),now,target:target.slice(),area:player.area,cave:player.caveLayer};
+  return result;
 }
 function cameraPose(){
   if(cameraMode==='first'){
@@ -3556,7 +3798,7 @@ function cameraPose(){
     const boxes=cameraCollisionBoxes(),pivot=[player.x,target[1],player.z];
     const safeTarget=clipCameraSegment(pivot,target,boxes);
     eye=eye.map((v,i)=>v+safeTarget[i]-target[i]);target=safeTarget;
-    eye=clipCameraSegment(target,eye,boxes);
+    eye=clipCameraSegment(target,eye,boxes);eye=recoverCameraDistance(target,eye,boxes);
   }
   cameraNearHero=Math.hypot(...eye.map((v,i)=>v-target[i]))<1.2;
   return {eye,target};
@@ -3622,7 +3864,7 @@ function releaseBow(button){
   arrows.push({id:++nextProjectileId,x:origin[0],y:origin[1],z:origin[2],vx:velocity[0],vy:velocity[1],vz:velocity[2],
     dx:Math.sin(facing),dz:Math.cos(facing),damage,
     life:1.2+power*3.8,area:player.area,cave:player.caveLayer});
-  return true;
+  recordPotatoShot();return true;
 }
 const stuckArrows=[];
 function arenaArrowImpact(from,to){
@@ -3659,7 +3901,7 @@ function arrowStep(arrow,dt){
   if(arrow.life<=0||arrow.area!==player.area||arrow.y<=Math.max(floor,rockHeight(arrow.x,arrow.z))+.08||
     villageSolid(arrow.x,arrow.z,0)&&arrow.y<surfaceHeight(arrow.x,arrow.z)+3.1||
     trees.some(t=>Math.hypot(t.x-arrow.x,t.z-arrow.z)<t.s*.26&&arrow.y<floor+t.s*2.3))return false;
-  if(arrowHitsPartner(arrow)||arrowHitsArenaCreature(arrow))return false;
+  if(arrowHitsSquad(arrow)||arrowHitsPartner(arrow)||arrowHitsArenaCreature(arrow))return false;
   const enemy=arrow.area?null:[...enemies,...(boss?.active?[boss]:[])].find(e=>{
     const y=enemyBase(e);
     return e.hp>0&&Math.hypot(e.x-arrow.x,e.z-arrow.z)<(e===boss?1.4:e.variant?.width||.72)
@@ -3855,6 +4097,8 @@ function jumpDust(x,y,z){
 }
 window.addEventListener('keydown',e=>{
   let k=e.key.toLowerCase();
+  if(replayPlayer){if(k==='escape'){e.preventDefault();stopPotatoReplay();}return;}
+  if(potatoProfileOpen){if(k==='escape'){e.preventDefault();closePotatoProfile();}return;}
   if(k==='f5'){e.preventDefault();if(started&&!won&&!e.repeat)toggleCameraPerspective();return;}
   if(won)return;
   if(!started){
@@ -3874,16 +4118,12 @@ if(k==='w'){
   const now=performance.now()/1000;
   player.sprint=now-player.lastWTap<=.32;
   player.lastWTap=player.sprint?-Infinity:now;
-}if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='p'&&!liveRoom())pauseGame();});
+}if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='b')togglePotatoGlider();if(k==='t')performPotatoEmote();if(k==='p'&&!liveRoom())pauseGame();});
 canvas.addEventListener('wheel',e=>{
   if((document.pointerLockElement!==canvas&&!conversationLook)||paused||sleep||!e.deltaY)return;
   e.preventDefault();selectSlot((selectedSlot+Math.sign(e.deltaY)+HOTBAR_SIZE)%HOTBAR_SIZE);
 },{passive:false});
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='w'){
-  if(player.sprint&&player.dash<=0&&!player.swimming){
-    const speed=Math.hypot(player.vx,player.vz);
-    if(speed>5.2){player.vx*=5.2/speed;player.vz*=5.2/speed;}
-  }
   player.sprint=false;
 }if(e.code==='ShiftLeft')keys.dash=false;});window.addEventListener('blur',pauseGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
@@ -3969,7 +4209,7 @@ const BOT_LEVELS={
 function arenaKit(){
   const kit=Array(OFFHAND+1).fill(null);
   for(const [i,id,count] of [[0,'sword',1],[1,'cobweb',5],[2,'bow',1],[3,'potion',3],[4,'meat',10],[5,'windCharge',8],[6,'mace',1],[7,'spawnEgg',3],[8,'enderPearl',3],[9,'arrow',10],[OFFHAND,'shield',1]])kit[i]=stack(id,count);
-  return kit;
+  return applyCustomArenaKit(kit);
 }
 function grantArenaSupplies(){
   const reward=stack('arrow',10);storeStack(reward);arenaArrowReserve+=reward.count;giveCobweb(7);
@@ -3988,6 +4228,7 @@ function showBotHearts(level){
 }
 function startPractice(level,hearts=5){
   if(!BOT_LEVELS[level]||started||!Number.isInteger(hearts)||hearts<1||hearts>20)return;
+  readArenaExpansionOptions();if(arenaOptions.ranked){hearts=5;level='hard';}
   practiceHearts=hearts;
   leaveRoom();
   room={mode:'arena',bot:true,level,hearts,seat:'host',code:'PRACTICE',started:true,ready:true,
@@ -3995,7 +4236,7 @@ function startPractice(level,hearts=5){
     lastPoseReceived:performance.now(),pendingHits:new Map(),pvpPending:new Map(),outbox:[],eventId:0,receivedEvent:0,epoch:0,remoteArrows:[]};
   arenaState={round:1,stage:'waiting',remaining:3,winner:null,hostReady:false,guestReady:false};
   startAdventure();
-  roomHud.textContent='Practice · '+BOT_LEVELS[level].name+' AI Bot · '+hearts+' hearts each';
+  // beginArenaExpansion supplies the selected format and ranked caption.
 }
 function resetPracticeBot(){
   room.ai={x:arena.cx,z:26*arena.scale,pearlCD:3,y:0,angle:Math.PI,area:arena,epoch:room.epoch,vy:0,jumpBuffer:0,hp:player.maxHP,maxHP:player.maxHP,alive:true,
@@ -4053,7 +4294,8 @@ function receiveBotHit(hit){
     return;
   }
   if(b.inv>0||b.dash>0)return;
-  const before=b.hp;b.hp=Math.max(0,b.hp-hit.damage);b.inv=.5;
+  const before=b.hp;b.hp=Math.max(0,b.hp-hit.damage);b.inv=.5;if(ranged)recordPotatoHit(hit);
+
   applyHitKnockback(b,dx,dz,hit.kind,hit.sprintStrike===true);
   burst(b.x,b.y+.8,b.z,[1,.68,.44]);
   if(before>=b.maxHP/2&&b.hp<b.maxHP/2)grantArenaSupplies();
@@ -4073,7 +4315,7 @@ function botHitPlayer(kind,point,velocity=null,returnId=null){
   syncPracticeBot();
 }
 function fireBotArrow(power,returnId=null,returnDamage=1){
-  const b=room.ai,cfg=BOT_LEVELS[room.level],target=b.sensed;
+  const b=room.ai,cfg=adaptiveBotConfig(room.level),target=b.sensed;
   const x=b.x+Math.sin(b.angle)*.6,y=b.y+1.02,z=b.z+Math.cos(b.angle)*.6;
   const speed=8+33*power,flight=Math.hypot(target.x-x,target.z-z)/speed;
   const dx=target.x+target.vx*flight*cfg.lead-x,dz=target.z+target.vz*flight*cfg.lead-z;
@@ -4142,11 +4384,12 @@ function botDecision(b,cfg,d){
 }
 function updatePracticeBot(dt){
   if(!started||!room?.bot||paused||won)return;
-  const b=room.ai,cfg=BOT_LEVELS[room.level];
+  const b=room.ai,cfg=adaptiveBotConfig(room.level);
   for(const field of ['inv','pvpStun','swing','attackCD','sweepCD','healCD','webCD','guardCD','dash','dashCD','parryAnimation','pearlCD'])b[field]=Math.max(0,b[field]-dt);
-  if(!arenaFighting()){syncPracticeBot();return;}
+  if(!arenaFighting()||!b.alive){syncPracticeBot();return;}
   stepBotArrows(dt);if(won)return;
   if(b.shield&&worldTime>=b.guardUntil)b.shield=false;
+  b.hopCD=Math.max(0,(b.hopCD||0)-dt);if(b.grounded&&!b.climbing&&!b.action&&b.hopCD<=0&&player.bowDraw&&Math.hypot(player.x-b.x,player.z-b.z)<20&&room.level!=='easy'){b.jumpBuffer=.15;b.hopCD=2.8;b.side*=-1;}
   b.think-=dt;
   if(b.think<=0){
     b.think=cfg.reaction;
@@ -4660,6 +4903,7 @@ function resetArenaPlayer(){
   document.querySelector('#questStatus').textContent='Below half health: +10 arrows, +7 webs and +3 pearls for the attacker.';
   document.querySelector('.quest .eyebrow').textContent='ARENA PVP';
   if(room.bot)resetPracticeBot();
+  beginArenaExpansion();
   document.querySelector('#leaveArenaResult').classList.remove('hidden');
   refreshInventory();updateHUD();refreshWallet();
 }
@@ -4672,6 +4916,7 @@ function receiveArenaState(state){
   if(state.stage==='finished'&&!won)showArenaResult(state.winner);
 }
 function showArenaResult(winner){
+  recordPotatoResult(winner===room.seat);
   finish(winner===room.seat);
   document.querySelector('#endtag').textContent='ARENA PVP · ROUND '+arenaState.round;
   document.querySelector('#endtitle').textContent=winner===room.seat?'You Win!':'You Lose';
@@ -4680,6 +4925,8 @@ function showArenaResult(winner){
 }
 function endArena(winner){
   if(arenaState.stage==='finished')return;
+  if(handleSquadEnding(winner))return;
+  recordPotatoResult(winner===room.seat);
   arenaState.stage='finished';arenaState.winner=winner;
   showArenaResult(winner);
 }
@@ -4892,6 +5139,7 @@ function sendPlayerHit(kind,point,damage,velocity=null,returnId=null){
   if(room.bot){if(receiveBotHit(hit)&&mace)confirmMaceStrike(mace.id,room.epoch);}else roomEvent('playerHit',hit);
 }
 function attackPartner(type){
+  attackSquad(type);
   const peer=combatPartner();
   if(peer&&arenaMode()&&!arenaSightClear(player,peer))return;
   if(!peer||Math.abs(peer.y-player.y)>2.4||
@@ -4902,7 +5150,7 @@ function arrowHitsPartner(arrow){
   const peer=combatPartner();
   if(!peer||Math.hypot(peer.x-arrow.x,peer.z-arrow.z)>.65||
      arrow.y<peer.y-.15||arrow.y>peer.y+1.75)return false;
-  sendPlayerHit(arrow.pvpReturnId==null?'arrow':'returnedArrow',arrow,arrow.damage,arrow,arrow.pvpReturnId);
+  sendPlayerHit(arrow.pvpReturnId==null?'arrow':'returnedArrow',arrow,arrow.damage,arrow,arrow.pvpReturnId);if(!room.bot)recordPotatoHit(arrow);
   return true;
 }
 function returnPlayerArrow(hit){
@@ -5363,6 +5611,7 @@ function roomPose(){
     vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-30,Math.min(30,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing),shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
+    cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
     weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),shield:inventory[OFFHAND]?.id==='shield',
     armor:armorNames.map(id=>inventory[ITEMS[id].armor]?.id??null),bowPower:bowPower()};
 }
@@ -5446,7 +5695,7 @@ function leaveRoom(message=''){
 function drawRoomPeer(eye){
   if(endingScene?.hideOpponent||!room?.peer||room.peer.alive===false||performance.now()-room.lastPoseReceived>5000||room.peer.area!==currentRoomArea())return;
   if(Math.hypot(room.peer.x-eye[0],room.peer.z-eye[2])<100){
-    hero(room.peer,room.gear,0,room.seat==='host'?[.30,.45,.70]:[.63,.40,.24]);
+    hero(room.peer,room.gear,0,room.seat==='host'?[.30,.45,.70]:[.63,.40,.24]);drawPotatoEquipment(room.peer);
   }
 }
 function roomAngleDelta(from,to){
@@ -5496,7 +5745,7 @@ function animateRoomPeer(dt,now){
   peer.swing=Math.max(0,pose.swing-Math.max(0,playback-pose.time)/1000);
   peer.alive=pose.alive;
   peer.grounded=pose.grounded;
-  peer.swimming=pose.swimming;
+  peer.swimming=pose.swimming;peer.cosmetic=pose.cosmetic;peer.gliding=pose.gliding;peer.emote=pose.emote;peer.emoteUntil=pose.emote?time+.25:0;
   advanceGait(peer,Math.hypot(peer.x-oldX,peer.z-oldZ),dt);
   if((gear[0]?.id??null)!==pose.weapon)gear[0]=pose.weapon?{id:pose.weapon}:null;
   const offhand=pose.offhand??(pose.shield?'shield':null);
@@ -5920,6 +6169,7 @@ function returnFromEnding(){
   document.querySelector('#start').focus();
 }
 function finish(win,opponentDefeated=false){
+  if(!arenaMode()&&win)potatoXP('story-complete',150);
   if(!beginEnding(win,opponentDefeated))return;
   document.querySelector('#endtag').textContent=arenaMode()?'ARENA PVP':'POTATO’S ADVENTURES';
   document.querySelector('#endtitle').textContent=win?'You Win!':'You Lose';
@@ -5975,7 +6225,7 @@ function startPlayerDash(){
   burst(player.x,player.y+.3,player.z,[.85,.85,.65]);
   return true;
 }
-function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;worldTime+=elapsed;time+=dt;updateExploration(dt);player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.shield?2.8:player.dash>0?15:player.sprint&&keys.w?9.1:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}const slippery=player.grounded&&((!player.area&&biomeAt(player.x,player.z)===froststone));let response=1-Math.exp(-(slippery?(l?6:3):player.swimming?(l?9:12):player.grounded?(l?14:20):4)*dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updateVertical(dt);
+function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;worldTime+=elapsed;time+=dt;updateExploration(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?15:player.sprint&&keys.w?9.1:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}const slippery=player.grounded&&((!player.area&&biomeAt(player.x,player.z)===froststone));let response=1-Math.exp(-(slippery?(l?6:3):player.swimming?(l?9:12):player.grounded?(l?12:9):4)*dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
@@ -6025,6 +6275,7 @@ function damageSelf(amount,cause='fall'){
   }
 }
 function updateVertical(dt){
+  if(potatoMantleStep(dt))return;
   const previous=player.y,area=player.area,cave=player.caveLayer,wasGrounded=player.grounded,wasClimbing=Boolean(player.climbing);
   if(player.fallArea!==area||player.fallCave!==cave){player.fallPeak=previous;player.fallArea=area;player.fallCave=cave;}
   updateVerticalPhysics(dt);
@@ -6131,7 +6382,7 @@ function throwWindCharge(slot=selectedSlot){
 }
 function windTargets(){
   const targets=[],peer=combatPartner();if(peer)targets.push(peer);
-  if(player.area===arena)targets.push(...arenaCreatures.filter(c=>c.hp>0));
+  if(player.area===arena)targets.push(...arenaCreatures.filter(c=>c.hp>0),...(room?.arenaSquadActors||[]).filter(c=>c.hp>0));
   else if(!player.area)targets.push(...enemies.filter(e=>e.hp>0),...(boss?.active?[boss]:[]));
   return targets;
 }
@@ -6177,7 +6428,7 @@ function burstWind(point){
   windPush(player,point,boxes);
   if(room?.bot){windPush(room.ai,point,boxes);syncPracticeBot();}
   if(!guestWorld()){
-    if(player.area===arena)for(const c of arenaCreatures)windPush(c,point,boxes);
+    if(player.area===arena)for(const c of [...arenaCreatures,...(room?.arenaSquadActors||[])])windPush(c,point,boxes);
     else if(!player.area)for(const e of [...enemies,...(boss?.active?[boss]:[])]){
       if(windPush(e,point,boxes)){for(let i=0;i<8;i++)move(e,(e.knockX||0)*.025,(e.knockZ||0)*.025);e.knockTime=0;}
     }
@@ -6443,6 +6694,7 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
 }
 function hero(p=player,equipment=inventory,heldSlot=selectedSlot,cap=[.22,.45,.29]){
 if(p.endingHidden)return;
+if(p===player||p.cosmetic)cap=potatoStyle(p).cap;
 if(p===player&&(cameraMode==='first'||cameraNearHero)){drawFirstPersonHands(equipment,heldSlot);return;}
 const defeat=clamp(p.defeatPose||0,0,1),defeatScale=p.defeatScale??1;
 if(defeatScale<=.005)return;
@@ -6451,7 +6703,7 @@ const active=p.swing>0,sweep=active&&p.attackType==='sweep',backstab=active&&p.a
 const progress=active?Math.max(0,Math.min(1,1-p.swing/(mace?.38:sweep?.45:sprintStrike?.24:.16))):0;
 const rush=sprintStrike?Math.sin(progress*Math.PI):0;
 const sweepTurn=sweep?smoothEdge(.04,.87,progress)*Math.PI*2:0;
-const poseAngle=p.angle+sweepTurn,co=Math.cos(poseAngle),si=Math.sin(poseAngle);
+const poseAngle=p.angle+sweepTurn+(p.emote==='twirl'&&p.emoteUntil>time?(p.emoteUntil-time)*Math.PI*2:0),co=Math.cos(poseAngle),si=Math.sin(poseAngle);
 const swim=p.swimming,walking=p.grounded&&!swim,pace=p.walkBlend;
 const velocity=p===player?p.vy:p.netVY??p.vy??0;
 const running=smoothEdge(4.7,9,Math.hypot(p===player?p.vx:p.netVX??p.vx??0,p===player?p.vz:p.netVZ??p.vz??0));
@@ -6492,7 +6744,7 @@ function foot(side){
 const inland=inPond(p.x,p.z);
 if(inland&&p.y<.2)drawWaterRipples(p.x,p.z,true);
 else if(swim&&!underwaterView&&p.y>SEA_LEVEL-FLOAT_DEPTH-.18&&inOcean(p.x,p.z))drawWaterRipples(p.x,p.z,false);
-part(sphere,0,.9,0,.55,.73,.43,[.76,.56,.34]);
+part(sphere,0,.9,0,.55,.73,.43,(p===player||p.cosmetic)?potatoStyle(p).body:[.76,.56,.34]);
 for(const side of [-1,1]){
   const [y,z,ankle]=foot(side);
   part(sphere,side*(.23+visual.fall*.055),y+crouch,z,.19,.17,.29,brown,side*.07,0,ankle);
@@ -7391,21 +7643,23 @@ function inView(x,y,z,radius){
 }
 function render(now){
  const pixelLimit=Math.sqrt(1700000/Math.max(1,innerWidth*innerHeight));
- const scale=software?Math.min(1,640/innerWidth,420/innerHeight):Math.min(devicePixelRatio,1.35,pixelLimit)*renderScale;
+ const scale=software?Math.min(1,640/innerWidth,420/innerHeight):Math.min(devicePixelRatio,potatoProfile.graphics==='low'?.85:1.35,pixelLimit)*renderScale;
  const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  gl.viewport(0,0,w,h);
- gl.uniform1f(loc.clock,time);
- const {eye:e,target}=endingScene?endingCameraPose():cameraPose();
+ gl.uniform1f(loc.clock,time);if(!software)gl.uniform1f(loc.seasonTone,seasonState().i);
+ const {eye:e,target}=replayPlayer?replayCamera():endingScene?endingCameraPose():cameraPose();
  const wellCamera=usingWellCamera();
  underwaterView=!wellCamera&&inOcean(e[0],e[2])&&e[1]<SEA_LEVEL;
  visualEye=e;lightFrame(e);
  if(!software)gl.uniform1f(loc.skyDay,frameLight.day??1);
  gl.clearColor(...(underwaterView?[.12,.37,.49]:frameLight.sky),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.underwater,underwaterView?1:0);gl.uniform1f(loc.mist,wellCamera?0:mistStrength);gl.uniform1f(loc.wet,player.area||visibleCave()||houseAt(player.x,player.z)?0:wetGround);gl.uniform1f(loc.rain,wellCamera?0:rainStrength);
+ updateWaterReflection(now,e,target,w,h);
  cpuVP=mul(perspective(w/h),view(e,target));updateViewPlanes(cpuVP);gl.uniformMatrix4fv(loc.vp,false,cpuVP);gl.uniform3fv(loc.eye,e);
+ if(replayPlayer){drawArena();drawArenaExtras(e);if(software)cpuFlush();return;}
  if(wellCamera||player.area){
    if(wellCamera)drawWellInterior(e);else if(player.area===arena)drawArena();else drawPocket(player.area);
-   hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);drawGlows(e);
+   hero();drawRoomPeer(e);drawArenaExtras(e);drawPotatoEquipment(player);drawEndingActors();drawEffects();drawHealthBars(e);drawGlows(e);
    if(software)cpuFlush();
    drawRain(now,e);
    return;
@@ -7427,7 +7681,7 @@ for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45
 for(const enemy of enemies)drawEnemy(enemy,e);
 for(let i=0;i<12;i++){let a=i/12*Math.PI*2;draw(cube,Math.sin(a)*1.7,.31,-26+Math.cos(a)*1.7,.06,.025,.18,[.9,.79,.46],a);}drawCanopyChest();drawBoss();hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);
  if(!software&&!underwaterView&&!visibleCave())draw(sphere,e[0],e[1],e[2],110,110,110,frameLight.sky,0,0,10);
- drawGlows(e);if(software)cpuFlush();
+ drawPotatoEquipment(player);drawWorldAtmosphere(e);drawGlows(e);if(software)cpuFlush();
  drawRain(now,e);
 }
 const mc=document.querySelector('#map').getContext('2d');
@@ -7584,7 +7838,7 @@ function loop(now){
   updateEnding(elapsed);
   updateArena(elapsed);
   update(dt,elapsed);
-  updatePracticeBot(dt);updateArenaCreatures(dt);
+  updatePracticeBot(dt);updateArenaCreatures(dt);updateExpansion(dt);
   if(started&&room?.seat==='host'&&!room.bot){
     if(won){worldTime+=elapsed;time+=dt;updateWeather();platformX=Math.sin(time*1.45)*1.2;}
     updateWorldCombat(dt);
@@ -7594,7 +7848,7 @@ function loop(now){
   if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)document.querySelector('#toast').style.opacity=0;}
   updateBowHUD();animateRoomPeer(dt,now);animateRoomWorld(dt);sendDirectRoom(now);
   const ending=endingScene&&endingScene.phase!=='result';
-  const playing=started&&!paused&&!won;
+  const playing=replayPlayer||started&&!paused&&!won;
   if(playing&&!software){
     averageFrame+=(Math.min(100,elapsed*1000)-averageFrame)*.06;
     if(now>=nextQualityCheck){
@@ -7611,6 +7865,7 @@ function loop(now){
   if(started&&now-lastMap>=66){lastMap=now;drawMap();}
   requestAnimationFrame(loop);
 }
+setupPotatoExpansionUI();
 requestAnimationFrame(loop);
 window.gameState=()=>({player:{...player},boss:boss?{...boss}:null,yaw,pitch,cameraDistance,cameraMode,inventory:inventory.map(item=>item&&{...item}),selectedSlot,inventoryOpen,started,paused,won,ending:endingScene?{phase:endingScene.phase,win:endingScene.win,elapsed:endingScene.elapsed}:null,crystals:gems.filter(g=>g.got).length});
 </script></body></html>

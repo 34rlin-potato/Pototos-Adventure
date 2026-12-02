@@ -42,6 +42,9 @@ function validPose(pose) {
   clean.inv = Number.isFinite(pose.inv) ? Math.max(0,Math.min(1,pose.inv)) : 0;
   clean.landing = Number.isFinite(pose.landing) ? Math.max(0,Math.min(1,pose.landing)) : 0;
   clean.climbing = Boolean(pose.climbing);
+  clean.gliding = Boolean(pose.gliding);
+  clean.cosmetic = ['classic','sunny','moon','bloom','royal'].includes(pose.cosmetic) ? pose.cosmetic : 'classic';
+  clean.emote = ['wave','cheer','twirl'].includes(pose.emote) ? pose.emote : null;
   clean.pvpStun = Number.isFinite(pose.pvpStun) ? Math.max(0, Math.min(.9, pose.pvpStun)) : 0;
   clean.maxHP = Number.isFinite(pose.maxHP) ? Math.max(1, Math.min(10000, pose.maxHP)) : 5;
   clean.hp = Number.isFinite(pose.hp) ? Math.max(0, Math.min(clean.maxHP, pose.hp)) : 5;

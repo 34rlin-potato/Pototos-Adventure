@@ -5,7 +5,7 @@ const logic=slice('// Optional exploration content','function drawVillageFriend(
 const buildings=[{x:100,z:-92,w:3.3,d:2.5,h:2.5},{x:119,z:-89,w:3.9,d:2.8,h:2.9},{x:100,z:-103,w:3.9,d:2.7,h:2.5},{x:120,z:-103,w:4.1,d:2.8,h:3.2},{x:108,z:-119,w:2.2,d:2.1,h:5.2}];
 for(const b of buildings)b.merchant={color:[.4,.6,.4],trade:'Guide'};
 let clock=0,messages=[],draws=[],guest=false,events=[],offerPanel={append(...nodes){this.nodes=nodes;}},shop=null;
-const c={Math,performance:{now:()=>clock},console,player:{x:0,z:0,y:0,hp:5,maxHP:5,coins:5},won:false,room:null,worldTime:100,daylightOffset:0,time:1,SEA_LEVEL:.12,villageBuildings:buildings,well:{},trees:[],WORLD_EDGE:160,
+const c={potatoMantleStep:()=>false,recordPotatoJump:()=>{},Math,performance:{now:()=>clock},console,player:{x:0,z:0,y:0,hp:5,maxHP:5,coins:5},won:false,room:null,worldTime:100,daylightOffset:0,time:1,SEA_LEVEL:.12,villageBuildings:buildings,well:{},trees:[],WORLD_EDGE:160,
  surfaceHeight:(x,z)=>z>80?-8:2.1,terrainHeight:(x,z)=>z>80?-8:2.1,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),dayPhase:t=>t%480,guestWorld:()=>guest,
  discover:()=>{},toast:s=>messages.push(s),burst:()=>{},refreshWallet:()=>{},updateHUD:()=>{},supportHeight:()=>2.1,roomEvent:(...args)=>events.push(args),showShop:h=>{shop=h;return true;},renderShop:()=>{},
  document:{createElement:tag=>({tag}),querySelector:()=>offerPanel},sphere:'sphere',cube:'cube',gable:'gable',drawVillager:()=>{},draw:(...d)=>draws.push(d),drawChest:()=>{}};

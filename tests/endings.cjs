@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.ht
 const nodes=new Map();
 function node(id){if(!nodes.has(id)){const classes=new Set(['hidden']);nodes.set(id,{style:{},textContent:'',disabled:false,attrs:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},setAttribute(k,v){this.attrs[k]=v},focus(){this.focused=true}});}return nodes.get(id);}
 let bodies=[],glints=[],menu=false,rematches=0,events=[];
-const c={Math,performance,endingScene:null,player:{},inventory:[],selectedSlot:0,room:null,arenaState:{round:1,stage:'fight'},started:true,paused:false,won:false,cameraMode:'first',cameraNearHero:true,inventoryOpen:false,journalOpen:false,activeShop:null,sleep:null,conversationLook:true,
+const c={potatoXP:()=>{},handleSquadEnding:()=>false,recordPotatoResult:()=>{},Math,performance,endingScene:null,player:{},inventory:[],selectedSlot:0,room:null,arenaState:{round:1,stage:'fight'},started:true,paused:false,won:false,cameraMode:'first',cameraNearHero:true,inventoryOpen:false,journalOpen:false,activeShop:null,sleep:null,conversationLook:true,
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),smoothEdge:(a,b,n)=>{const t=Math.max(0,Math.min(1,(n-a)/(b-a)));return t*t*(3-2*t)},
  document:{querySelector:node,pointerLockElement:null,exitPointerLock:()=>{}},canvas:{},clearInput:()=>{c.player.vx=c.player.vz=0},arenaMode:()=>c.room?.mode==='arena',supportHeight:()=>0,cameraCollisionBoxes:()=>[],clipCameraSegment:(_,eye)=>eye,
  hero:(p,gear)=>bodies.push({pose:p.defeatPose,scale:p.defeatScale,gear}),draw:(...args)=>glints.push(args),sphere:'sphere',showTitleMenu:()=>{menu=true;c.started=false},

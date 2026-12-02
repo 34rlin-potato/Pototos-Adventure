@@ -7,7 +7,7 @@ const dash=html.slice(html.indexOf('function startPlayerDash('),html.indexOf('fu
 const start=html.indexOf('player.dashCD=Math.max(0,player.dashCD-dt);',html.indexOf('function update(dt,elapsed=dt)'));
 const end=html.indexOf('updateVertical(dt);',start)+'updateVertical(dt);'.length;
 let slow=1,bursts=[];
-const c={Math,performance,console,player:{},keys:{},yaw:0,cameraMode:'third',started:true,paused:false,won:false,room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],stuckArrows:[],cobwebs:[],WALK_SPEED:4.2,
+const c={updatePotatoTraversal:()=>{},Math,performance,console,player:{},keys:{},yaw:0,cameraMode:'third',started:true,paused:false,won:false,room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],stuckArrows:[],cobwebs:[],WALK_SPEED:4.2,
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},guestWorld:()=>false,cobwebSpeed:()=>slow,burst:(...args)=>bursts.push(args),jumpDust:()=>{},wouldOverlapEnemy:()=>false,webArea:()=> 'arena',smoothTurn:(a,b)=>b,updateHitKnockback:()=>{},swimSpeed:()=>3.2};
 vm.createContext(c);vm.runInContext(core+collision+movement+dash+';function frame(dt){'+html.slice(start,end)+'};globalThis.api={arena,arenaObstacles,ARENA_ACTOR_RADIUS,arenaSolidAt,arenaVertical,startPlayerDash,frame};',c);const a=c.api;
 c.updateVertical=dt=>a.arenaVertical(c.player,dt);

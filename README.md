@@ -12,6 +12,18 @@ Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.cha
 
 These optional sky crystals are separate from the six main story crystals. Multiplayer shares puzzle gates through host-validated interactions and world snapshots; rewards remain personal. Day routines use the shared world clock.
 
+## Arena, movement, atmosphere and progression
+
+- Arena practice now offers **1v1, 2v2 (you + an AI teammate), and four-fighter free-for-all**, with first-to-five knockout scoring, respawns and no team friendly fire. Existing online rooms remain **two-human 1v1**. The new squad formats do not add four-human networking.
+- The **ranked bot circuit** uses a fixed standard kit and five hearts, with Bronze, Silver, Gold, Diamond and Potato Master tiers. This is a browser-local bot ladder, not a global PvP leaderboard. Optional adaptive bots adjust reaction/attack tempo between matches; health and damage stay equal.
+- Custom practice kits let you change item quantities and weapon variants while keeping the established hotbar bindings. Both sides start with the same kit. Rising moving platforms carry players, webs, arrows and loot.
+- Your collection saves XP, titles, cosmetic potato varieties, emotes, daily challenges, wins/losses, best streak and arrow contacts in this browser. XP thresholds are 0 / 250 / 1000 / 2500 / 5000. Unlocks confer no health, speed or damage advantage.
+- The last three arena matches save up to five minutes of recorded fighter motion/attacks/equipment each. Use **Potato collection → Saved match replays** to play, pause, scrub, and choose orbit, player follow, opponent follow or overhead views. These are local visual recordings, not deterministic server demos or video exports.
+- **B** toggles a glider while airborne in the open world. **W + Space** climbs walls with limited stamina and grabs clear ledges. Jump buffering/coyote time and smoother ground deceleration retain momentum. Existing dash timing, slots and F/G controls stay intact. **T** plays your selected emote.
+- Collection settings offer seasonal foliage, leaves/snow, night fireflies, local sun shadows and quality levels. **High** adds a throttled planar reflection of nearby terrain, rocks, trees and sky on ocean water; Low disables added particles/shadows. Existing dynamic sunlight, wind-driven grass, fog and weather remain.
+
+Profile data, cosmetics and replay history use this browser's local storage and do not follow you to another device. Multiplayer cosmetics/glider/emote fields are sanitized by the relay. Inventory refreshes reuse unchanged slot markup.
+
 ## Project files
 
 - `dist/index.html`: complete browser game, with its JavaScript embedded in the page.
