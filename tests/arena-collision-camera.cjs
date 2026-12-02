@@ -4,7 +4,7 @@ const core=html.slice(html.indexOf('const arena={'),html.indexOf("const canvas=d
 const movement=html.slice(html.indexOf('function move('),html.indexOf('const COMBAT='));
 const camera=html.slice(html.indexOf('function cameraCollisionBoxes('),html.indexOf('function bowPower('));
 let calls=[],prevented=0;const button={textContent:''};
-const c={replayPlayer:null,potatoProfileOpen:false,Math,performance,console,keys:{},player:{},room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],cobwebs:[],stuckArrows:[],won:false,started:true,
+const c={atlasOpen:false,inLauncherInterior:()=>false,replayPlayer:null,potatoProfileOpen:false,Math,performance,console,keys:{},player:{},room:null,arenaState:{stage:'fight',motionTime:0},arenaCreatures:[],arenaMeatDrops:[],cobwebs:[],stuckArrows:[],won:false,started:true,
  arenaGateLift:5,cameraMode:'third',cameraNearHero:false,yaw:0,pitch:.13,cameraDistance:4.5,SEA_LEVEL:.12,well:{floor:-6.5},trees:[],villageBuildings:[],
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},guestWorld:()=>false,cobwebSpeed:()=>1,burst:()=>{},jumpDust:()=>{},wouldOverlapEnemy:()=>false,webArea:()=> 'arena',
  holdingAimTool:()=>false,houseAt:()=>null,usingWellCamera:()=>false,visibleCave:()=>null,rockHeight:()=>0,pocketFloor:()=>0,

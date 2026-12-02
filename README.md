@@ -6,11 +6,14 @@ Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.cha
 
 ## Open-world expeditions
 
-- **Cloudstep Isles:** find the Sky map marker west of Veilfall. Press G on the Cloudlift, jump between floating stones, collect three optional sky crystals, and solve the cloud-song bells to unlock the Cloud Vault. Island checkpoints cushion falls; G at the first island’s anchor returns to the meadow.
+- **The vast Wildwood:** the world is now 3,200 × 3,200 units, ten times wider in both directions and 100 times the previous ground area. Deterministic nearby scenery chunks keep the nature cache bounded as you travel. Five main crystals are scattered across Western Wildwood, Far Frostlands, Copper Frontier, Distant Ocean and Aurora Crown.
+- **Sky archipelago:** 624 floating islands span the expanded world. Enter Skywind Mountain from the south at approximately (192, -160), follow its tunnel to the launcher and press **G**. The launcher sends you through the open roof to Launchgate Isle. Press G on an island's central wind pad to ride a current toward the direction you look. The Aurora Crown island holds the fifth main crystal.
+- **Map:** press **F4** or the Map button for a full atlas, with ground/sky layers, zoom and click-to-place waypoints. The minimap covers only a 48-unit radius around you. The atlas pauses single-player; online play continues.
+- **Cloudstep Isles:** find the Cloudlift marker west of Veilfall. Press G on the Cloudlift, jump between floating stones, collect three optional cloud seeds, and solve the cloud-song bells to unlock the Cloud Vault. Island checkpoints cushion falls; G at the first island’s anchor returns to the meadow.
 - **Moonblue Ruins:** dive at the Ruins marker with Down Arrow. Read the tide mosaic with G, play the shell chimes in order, then inspect the shell-marked eastern wall for a hidden passage and Tide Vault.
 - **Acorn Crossing:** seven shopkeepers now walk between home, garden, shop and plaza, then return home at night. Egg’s apricot cottage and Dripp’s blue cottage have their own shops and expedition quests. Press G beside any shopkeeper to talk and trade, even outdoors. Quest rewards and vaults are once per player per adventure.
 
-These optional sky crystals are separate from the six main story crystals. Multiplayer shares puzzle gates through host-validated interactions and world snapshots; rewards remain personal. Day routines use the shared world clock.
+The optional cloud seeds are separate from the five main story crystals. Multiplayer shares puzzle gates through host-validated interactions and world snapshots; rewards remain personal. Day routines use the shared world clock.
 
 ## Arena, movement, atmosphere and progression
 

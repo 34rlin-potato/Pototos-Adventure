@@ -30,7 +30,7 @@ function roomView(row, seat, now) {
 
 function validPose(pose) {
   if (!pose || typeof pose !== 'object') return null;
-  const bounds = {x: 430, y: 100, z: 180, angle: 7, walkPhase: 7, walkBlend: 1, shieldPose: 1, swing: .45, vx: 20, vy: 30, vz: 20};
+  const bounds = {x: 1700, y: 360, z: 1700, angle: 7, walkPhase: 7, walkBlend: 1, shieldPose: 1, swing: .45, vx: 20, vy: 120, vz: 20};
   const clean = {};
   for (const [key, limit] of Object.entries(bounds)) {
     if (pose[key] == null && ['vx','vy','vz'].includes(key)) {clean[key]=0;continue;}
@@ -130,7 +130,7 @@ async function roomRequest(request, db, action) {
       typeof input.signal.sdp === 'string' && input.signal.sdp.length < 18000
       ? JSON.stringify({type: input.signal.type, sdp: input.signal.sdp,
           candidates: validCandidates(input.signal.candidates)}) : null;
-    const crystals = Number.isInteger(input.crystals) ? input.crystals & 63 : 0;
+    const crystals = Number.isInteger(input.crystals) ? input.crystals & 31 : 0;
     const defeated = Number.isInteger(input.defeated) ? input.defeated & 0x7fffffff : 0;
     const newer = `COALESCE(json_extract(${seat}_wire,'$.t'),-1)<=COALESCE(?10,-1)`;
     const row = await db.prepare(

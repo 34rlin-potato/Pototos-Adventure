@@ -6,7 +6,7 @@ const movement=html.slice(html.indexOf('function move('),html.indexOf('const COM
 const fall=html.slice(html.indexOf('function fallDamageForDrop('),html.indexOf('function pearlActor('));
 const physics=html.slice(html.indexOf('function updateVerticalPhysics('),html.indexOf('function inPond('));
 let defeats=0;
-const c={potatoMantleStep:()=>false,recordPotatoJump:()=>{},explorationVerticalContact:()=>{},explorationFloor:()=>-Infinity,exploration:{local:{}},Math,performance,console,COBWEB_RADIUS:1.05,cobwebs:[],keys:{},player:{},room:{seat:'host',epoch:1},arenaState:{motionTime:0},arenaCreatures:[],arenaMeatDrops:[],won:false,well:{radius:1},
+const c={stepSkyFlight:()=>false,potatoMantleStep:()=>false,recordPotatoJump:()=>{},explorationVerticalContact:()=>{},explorationFloor:()=>-Infinity,exploration:{local:{}},Math,performance,console,COBWEB_RADIUS:1.05,cobwebs:[],keys:{},player:{},room:{seat:'host',epoch:1},arenaState:{motionTime:0},arenaCreatures:[],arenaMeatDrops:[],won:false,well:{radius:1},
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},
  webArea:p=>p.area===c.api.arena?'arena':'world',currentRoomArea:()=>c.player.area===c.api.arena?'arena':'world',guestWorld:()=>false,
  collides:()=>false,wouldOverlapEnemy:()=>false,supportHeight:()=>0,wellDistance:()=>Infinity,inOcean:()=>false,inPond:()=>false,

@@ -196,12 +196,12 @@
 #partnerCompassLabel { text-align: center; }
 #roomHud { position: fixed; z-index: 2; left: 50%; top: 13px; transform: translateX(-50%); padding: 7px 12px; border-radius: 8px; background: #163a31ed; color: #f6e8ac; font: 700 12px ui-monospace, monospace; pointer-events: none; }
 #leaveOnlineGame { display: block; margin: 10px auto 0; }
-</style></head><body><style>
+</style></head><body><style>#worldAtlas{z-index:45;background:#102b25eF}#worldAtlas .atlas-panel{width:min(850px,96vw);height:min(94vh,1000px);overflow:auto;padding:20px;background:#193d32;border:1px solid #a7bda0;border-radius:18px}#worldAtlas h1{margin:0 0 8px}#atlasCanvas{display:block;width:min(100%,72vh);height:auto;aspect-ratio:1;margin:12px auto;border:1px solid #89a28b;border-radius:10px;cursor:crosshair}#worldAtlas p{font-size:14px;line-height:1.5}#worldAtlas select{font:inherit;padding:8px;background:#294b3d;color:#fff3d7}#worldAtlas .atlas-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}</style><section id="worldAtlas" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlas-panel"><h1 id="atlasTitle">The Great Wildwood Atlas</h1><p id="atlasInfo"></p><div class="atlas-tools"><label>Layer <select id="atlasLayer"><option value="ground">Ground & landmarks</option><option value="sky">Sky archipelago</option></select></label><label>Zoom <select id="atlasZoom"><option value="1">Whole world</option><option value="2">2× around you</option><option value="4">4× around you</option><option value="8">8× around you</option></select></label><button id="closeAtlas">Back · F4 / Esc</button></div><canvas id="atlasCanvas" width="640" height="640" aria-label="Full world map with five crystal locations, mountain launcher, village and sky islands"></canvas><p>◇ Five main crystals · Gold: mountain launcher · White: you · Click the map to place a waypoint.<br>Enter Skywind Mountain from the south, then press G at its launcher. Sky island wind pads send you toward the direction you look. The minimap shows only nearby surroundings.</p></div></section><style>
 #potatoProfile{z-index:40}#potatoBadge{pointer-events:auto}#potatoProfile .card{width:min(740px,94vw);max-height:90vh;overflow:auto;text-align:left;padding:24px}#potatoProfile h2{margin:20px 0 8px}#potatoProfile p,#potatoProfile label{font-size:15px;line-height:1.55}#potatoProfile button,#kitEditor input,#kitEditor select,#arenaExpansionOptions select{font-size:15px;padding:9px 12px}#potatoProfile progress{width:100%;accent-color:#a9df9e;height:14px}#profileStats,#potatoChallenges{white-space:pre-line}#potatoStyles,#potatoReplays{display:flex;flex-wrap:wrap;gap:8px}#potatoBadge{font-size:12px;padding:6px 10px;margin-top:6px}#potatoProfile select{font:inherit;margin:6px;padding:7px;background:#254437;color:#fff4ce}#arenaExpansionOptions{max-width:520px;margin:18px auto;display:grid;gap:12px;text-align:left;background:#172c24;padding:18px;border-radius:12px}#arenaExpansionOptions label{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}#arenaExpansionOptions select{max-width:260px;background:#2a4939;color:#fff7df}#kitEditor{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kitEditor label{display:grid;gap:5px;font-size:14px}#kitEditor input,#kitEditor select{width:100%;box-sizing:border-box;background:#2e493e;color:#fff4ce;border:1px solid #819781}#replayControls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;width:min(680px,95vw);padding:16px;background:#142e26ed;color:#fff4ce;border:1px solid #a7bfa1;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}#replayControls input{flex:1;min-width:150px}#replayControls select{padding:8px;background:#2e493e;color:#fff4ce}.inv-slot{transition:transform 90ms ease,box-shadow 90ms ease}.inv-slot.selected{transform:translateY(-3px)}.inventory-panel{animation:inventory-arrive 120ms ease-out}@keyframes inventory-arrive{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.inv-slot{transition:none}.inventory-panel{animation:none}}@media(max-width:600px){#kitEditor{grid-template-columns:1fr}#arenaExpansionOptions label{align-items:start;flex-direction:column}}
 </style>
 <div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
 <div id="replayControls" class="hidden" role="region" aria-label="Match replay"><button id="replayPlay">Pause</button><input id="replaySeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Replay time"><span id="replayTime"></span><select id="replayAngle" aria-label="Replay camera"><option value="orbit">Orbit camera</option><option value="player">Player follow</option><option value="opponent">Opponent follow</option><option value="overhead">Overhead</option></select><button id="replayClose">Close replay</button></div>
-<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to climb or grab ledges; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find six crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 6 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
+<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to jab, hold Q and left-click to jab backward, double-click to sweep, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to climb or grab ledges; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find five crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 5 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Jab: READY · Sweep: READY</div></div><div class="right"><canvas id="map" width="160" height="160"></canvas><div class="actions"><button id="openAtlas" title="World map · F4">Map · F4</button><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
 <div id="roomHud" class="hidden"></div><div id="partnerCompass" class="hidden" role="group" aria-label="Partner compass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="partnerArrow" d="M12 4 18 19 12 15 6 19Z" fill="#a6f4d4"/></svg><span id="partnerCompassLabel"></span></div><div id="hotbar" class="hidden" aria-label="Equipped items"><span id="heldLabel"></span><div id="hudOffhand"></div><div id="hudBar" class="inv-row"></div><div id="hudArmor" aria-label="Worn armor"></div></div><div id="wallet" class="hidden"></div><div id="bowAim" class="hidden" aria-hidden="true"><div id="bowCharge"><span></span></div></div>
 <div id="inventory" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
   <div class="inventory-panel">
@@ -1020,7 +1020,7 @@ function mul(a,b){let c=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4
 function norm(v){let m=Math.hypot(...v);return v.map(x=>x/m)}function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
 function view(e,t){let z=norm(e.map((v,i)=>v-t[i])),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}
 const CAMERA_FOV_DEGREES=110;
-function perspective(aspect,halfFov=CAMERA_FOV_DEGREES*Math.PI/360,near=.04){let f=1/Math.tan(halfFov),far=160;return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0])}
+function perspective(aspect,halfFov=CAMERA_FOV_DEGREES*Math.PI/360,near=.04){let f=1/Math.tan(halfFov),far=320;return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0])}
 let visualEye=[0,0,0];
 // Surface IDs match the material branches in the fragment shader.
 function surfaceMaterial(m,col,sx,sy,sz,surface){
@@ -1212,7 +1212,11 @@ function cpuFlush(){
 }
 
 let seed=1945;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-const WORLD_EDGE=160, SEA_LEVEL=.12, POND_LEVEL=.12, FLOAT_DEPTH=.61;
+const WORLD_EDGE=1600, SEA_LEVEL=.12, POND_LEVEL=.12, FLOAT_DEPTH=.61;
+const launcherCave={name:'Skywind Mountain Cavern',cx:192,cz:-192,entry:[192,-160],entryHeight:4,stone:[.40,.48,.43]};
+const launchIsland={x:256,z:-192,y:84,w:18,d:16,vast:true,name:'Launchgate Isle'};
+const frontierSky=[],frontierSkyIndex=new Map(),frontierNatureCache=new Map();
+for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const x=i*128,z=j*128;if(Math.hypot(x,z)<85||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<105||Math.hypot(x+78,z-20)<110)continue;const special=x===1024&&z===-384,p={x,z,y:special?88:57+((i*17+j*23+1800)%34),w:13+((i*i+j*j)%9),d:13+((i*7+j*3+1000)%8),vast:true};frontierSky.push(p);frontierSkyIndex.set(i+','+j,p);}
 const village={name:'Acorn Crossing',x:109,z:-96};
 const villagePath=[[2,-9],[17,-13],[30,-15],[44,-19],[54,-30],[65,-43],[79,-57],[95,-74],[109,-96]];
 const villageBuildings=[
@@ -1269,7 +1273,7 @@ function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 function smoothEdge(a,b,value){const t=clamp((value-a)/(b-a),0,1);return t*t*(3-2*t);}
 function coastZ(x){return 67+7*Math.sin(x*.072)+3*Math.cos(x*.15)+19*smoothEdge(84,144,Math.abs(x))*Math.sin(x*.032);}
 function landBiomeDistances(x,z){
-  const wx=x+5*Math.sin(z*.093),wz=z+5*Math.cos(x*.081);
+  const [bx,bz]=worldBiomePoint(x,z),wx=bx+5*Math.sin(bz*.093),wz=bz+5*Math.cos(bx*.081);
   return inlandBiomes.map(b=>Math.hypot(wx-b.x,wz-b.z));
 }
 function biomeAt(x,z){
@@ -1294,8 +1298,6 @@ function terrainColor(x,z){
   });
 }
 function terrainHeight(x,z){
-  if(x>240&&x<360&&Math.abs(z)<72)return arenaTerrainHeight(x,z);
-  if(x>100){const area=pocketAt(x,z);if(area)return pocketFloor(area,x,z);}
   const cave=walkCaveAt(x,z);if(cave)return caveFloor(cave,z);
   return surfaceHeight(x,z);
 }
@@ -1313,14 +1315,16 @@ function surfaceHeight(x,z){
   const rises=outlands*(2.1+1.8*Math.sin(x*.033+z*.041)+1.2*Math.cos(z*.064-x*.027));
   const bluff=7*(1-smoothEdge(5,26,Math.hypot(x-lookout.x,z-lookout.z)));
   const plateau=smoothEdge(22,38,Math.hypot(x-village.x,z-village.z));
-  return ((hills+rises+bluff)*plateau+2.1*(1-plateau))*smoothEdge(0,12,shore)+.24*smoothEdge(0,5,shore)*(1-smoothEdge(5,14,shore));
+  const base=((hills+rises+bluff)*plateau+2.1*(1-plateau))*smoothEdge(0,12,shore)+.24*smoothEdge(0,5,shore)*(1-smoothEdge(5,14,shore));
+  const wild=smoothEdge(190,340,Math.hypot(x,z))*Math.max(0,Math.sin(x*.004)*Math.cos(z*.005))**4*22;
+  return mountainShape(x,z,base+wild);
 }
 function inOcean(x,z){return Math.abs(x)<=WORLD_EDGE&&z>coastZ(x)+.55;}
 const trees=[],rocks=[],enemies=[],particles=[];
 const pond={x:-14,z:12,r:5.2};
-const gems=[[-12,-11],[-73,-48],[72,-48],[-27,47],[44,coastZ(44)-5],[11,coastZ(11)+15]].map(([x,z])=>({x,z,region:biomeAt(x,z).name}));
+const gems=[{x:-1152,z:-1152,region:'Western Wildwood'},{x:1152,z:-1152,region:'Far Frostlands'},{x:-1152,z:-128,region:'Copper Frontier'},{x:1152,z:1152,region:'Distant Ocean'},{x:1024,z:-384,y:88,region:'Aurora Crown'}];
 for(let i=0;i<335;i++){
-  const x=(rand()-.5)*WORLD_EDGE*2,z=(rand()-.5)*WORLD_EDGE*2,biome=biomeAt(x,z);
+  const x=(rand()-.5)*320,z=(rand()-.5)*320,biome=biomeAt(x,z);
   if(biome===ocean||biome===beach||Math.hypot(x,z)<8||Math.hypot(x,z+26)<9||Math.hypot(x-pond.x,z-pond.z)<8||gems.some(g=>Math.hypot(g.x-x,g.z-z)<2.8))continue;
   if(inVillage(x,z)||Math.hypot(x-lookout.x,z-lookout.z)<9||(x>-.5&&z<-5&&villagePathDistance(x,z)<4))continue;
   const grove=.5+.5*Math.sin(x*.143+z*.073)*Math.cos(z*.124-x*.041);
@@ -1328,7 +1332,7 @@ for(let i=0;i<335;i++){
   trees.push({x,z,s:.85+rand()*1.05,c:rand()});
 }
 for(let i=0;i<295;i++){
-  const x=(rand()-.5)*WORLD_EDGE*2,z=(rand()-.5)*WORLD_EDGE*2;
+  const x=(rand()-.5)*320,z=(rand()-.5)*320;
   if(inVillage(x,z)||Math.hypot(x-lookout.x,z-lookout.z)<7||(x>-.5&&z<-5&&villagePathDistance(x,z)<2.5))continue;
   if(Math.hypot(x,z)<6||Math.hypot(x,z+26)<7||Math.hypot(x-pond.x,z-pond.z)<6.3||gems.some(g=>Math.hypot(g.x-x,g.z-z)<3))continue;
   const biome=biomeAt(x,z);
@@ -1668,7 +1672,7 @@ function shrineInteraction(){
 }
 function finishRoomTrial(){
   if(room)room.completed=true;
-  player.deposited=true;discover('Sunstone Trial','Crossed the stones and placed all six crystals.');
+  player.deposited=true;discover('Sunstone Trial','Crossed the stones and placed all five crystals.');
   burst(shrineTrial.cx,1.1,16.4,[1,.87,.45]);finish(true);
 }
 function drawTrial(){
@@ -1733,7 +1737,7 @@ function lightFrame(eye){
       lamps.push([house.x, y+2.4,house.z,.95]);
       frameLight.ambient=Math.max(frameLight.ambient,.46);
     }
-    for(const g of gems)if(!g.got&&g.x<=WORLD_EDGE&&!g.puzzle)lamps.push([g.x,terrainHeight(g.x,g.z)+1.2,g.z,.90]);
+    for(const g of gems)if(!g.got&&g.x<=WORLD_EDGE&&!g.puzzle)lamps.push([g.x,crystalFloor(g)+1.2,g.z,.90]);
     gems.forEach((g,i)=>{if(g.got){const a=i/gems.length*Math.PI*2;lamps.push([Math.sin(a)*2.75,1.05,-26+Math.cos(a)*2.75,.92]);}});
     if(gems.some(g=>g.got))lamps.push([0,1.25,-26,1.2]);
   }
@@ -1755,6 +1759,7 @@ function caveMouth(c,x,z){
   return Math.abs(x-c.cx)<CAVE_MOUTH_HALF_WIDTH&&z>=c.entry[1]&&z<c.entry[1]+3.6;
 }
 function caveFloor(c,z){
+  if(c===launcherCave)return 4;
   return c.entryHeight-(c.entryHeight+6.4)*smoothEdge(c.entry[1],c.entry[1]+5.1,z);
 }
 function caveMouthCut(c,x,z){
@@ -1770,7 +1775,7 @@ function exteriorHeight(x,z){
   const ground=surfaceHeight(x,z),cave=surfaceCaveAt(x,z);
   return cave?ground+(caveFloor(cave,z)-ground)*caveMouthCut(cave,x,z):ground;
 }
-function visibleCave(){return player.caveLayer&&player.y<-.65?player.caveLayer:null;}
+function visibleCave(){return inLauncherInterior(player)?launcherCave:player.caveLayer&&player.y<-.65?player.caveLayer:null;}
 for(const group of [trees,rocks])for(let i=group.length-1;i>=0;i--){
   const o=group[i];if(walkCaves.some(c=>Math.abs(o.x-c.cx)<8&&Math.abs(o.z-c.cz)<16))group.splice(i,1);
 }
@@ -1939,7 +1944,7 @@ function pocketAt(x,z){return secretAreas.find(a=>Math.abs(x-a.cx)<17&&Math.abs(
 function pocketFloor(area,x,z){return hasStoneCrossing(area)&&z>0&&z<11?-4:0;}
 function travelTo(area,x,z){
   if(room)room.epoch++;
-  player.area=area;player.caveLayer=null;player.x=x;player.z=z;player.y=terrainHeight(x,z);player.cameraLift=player.y;
+  player.area=area;player.caveLayer=null;player.x=x;player.z=z;player.y=area?pocketFloor(area,x,z):terrainHeight(x,z);player.cameraLift=player.y;
   player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.grounded=true;player.swimming=false;player.dash=0;player.inv=.5;
   if(area)discover(area.name,'The final crossing beyond the Shrine Guardian.');
   toast(area?area.name:'Back in Wildwood');
@@ -1994,9 +1999,9 @@ function steppingPlatforms(){
   const x=shrineTrial.cx;
   return [{x:x-.55,z:1.1,w:1.45,h:.36},{x:x+platformX,z:4.4,w:1.55,h:.45},{x:x+.65,z:7.6,w:1.4,h:.38},{x,z:10.5,w:1.45,h:.38}];
 }
-function platformSurface(x,z){
+function platformSurface(x,z,area=null){
   let height=-Infinity;
-  if(pocketAt(x,z)===shrineTrial){for(const tile of steppingPlatforms())if(Math.abs(x-tile.x)<tile.w&&Math.abs(z-tile.z)<1)height=Math.max(height,tile.h);}
+  if(area===shrineTrial){for(const tile of steppingPlatforms())if(Math.abs(x-tile.x)<tile.w&&Math.abs(z-tile.z)<1)height=Math.max(height,tile.h);}
   if(Math.abs(z-14.9)<.7&&x>-19&&x<-9)height=Math.max(height,.42);
   if(Math.abs(z+17)<.65&&x>9&&x<15)height=Math.max(height,.85);
   return height;
@@ -2195,8 +2200,7 @@ function drawShrineLife(){
   }
 }
 
-Object.assign(gems[0],{x:brambleCave.cx,z:brambleCave.cz+12,puzzle:true});
-gems[1].guardian='chaser';gems[2].guardian='shield';gems[3].guardian='bloom';gems[4].guardian='dune';gems[5].guardian='tide';
+// The five scattered main crystals are separate from optional cave puzzles.
 const cobwebs=[],cobwebDrops=[];
 let nextCobwebId=0;
 const COBWEB_RADIUS=1.05,COBWEB_PLACE_RANGE=6;
@@ -2957,7 +2961,7 @@ function drinkPotion(index=inventory.findIndex(item=>item?.id==='potion')){
 document.querySelector('#closeShop').onclick=closeShop;
 document.querySelector('#sellMeat').onclick=sellMeat;
 
-// Optional exploration content shares the existing world, controls and six-crystal story.
+// Optional exploration content shares the existing world, controls and five-crystal story.
 const SKY_ISLANDS=[{x:-100,z:24,y:18,w:5,d:5},{x:-76,z:24,y:24,w:5,d:5},{x:-52,z:24,y:30,w:5,d:5},{x:-52,z:6,y:36,w:4,d:5}];
 const SKY_STONES=[];
 for(let link=0;link<2;link++)for(let i=0;i<5;i++)SKY_STONES.push({x:-94+link*24+i*3,z:24+Math.sin(i*.9)*1.1,y:19+link*6+i,w:.9,d:.9});
@@ -2974,12 +2978,16 @@ function resetExploration(){
  exploration={shared:{version:0,skyProgress:0,skyOpen:false,tideProgress:0,tideOpen:false,secretOpen:false},local:{skyBits:0,relic:false,accepted:{},claimed:{},chests:{},checkpoint:0,skyActive:false}};
  discover('The Cloudlift','A spiral of wind west of Veilfall, near the Sky marker. G rides up; G at its sky anchor returns to the ground.');
  discover('Moonblue Ruins','Dive at the Ruins map marker, east of the ocean crystal. Read the shell mosaic and listen in order.');
+ discover('Skywind Mountain','F4 opens the full atlas. Enter the mountain from its southern arch, then press G on the glowing launcher. The open shaft leads to Launchgate Isle.');
+ discover('The Vast Wildwood','The world is 3,200 units across. Five main crystals lie far apart; use the atlas and sky-current network to travel.');
  discover('Egg & Dripp','Visit their apricot and blue cottages in Acorn Crossing. Their routines follow the sun. G talks or trades.');
 }
 let explorationBoxCache=null;
-function explorationBoxes(){
- const key=Number(exploration.shared.tideOpen)+2*Number(exploration.shared.secretOpen);if(explorationBoxCache?.key===key)return explorationBoxCache.boxes;
+function explorationBoxes(x=player.x,z=player.z){
+ const key=Math.floor(x/64)+','+Math.floor(z/64)+':'+(Number(exploration.shared.tideOpen)+2*Number(exploration.shared.secretOpen));if(explorationBoxCache?.key===key)return explorationBoxCache.boxes;
  const boxes=[];const box=(x,y,z,w,h,d,kind)=>boxes.push({x,z,w,d,bottom:y-h,top:y+h,kind});
+ for(const p of frontierSkyNear(Math.floor(x/64)*64+32,Math.floor(z/64)*64+32,140)){box(p.x,p.y-.5,p.z,p.w,.5,p.d,'sky');box(p.x,p.y-3,p.z,p.w*.72,3,p.d*.72,'sky-rock');}
+ boxes.push(...mountainBoxes());
  for(const p of [...SKY_ISLANDS,...SKY_STONES])box(p.x,p.y-.42,p.z,p.w,.42,p.d,'sky');
  for(const p of SKY_ISLANDS)box(p.x,p.y-2.5,p.z,p.w*.5,1.6,p.d*.5,'sky-rock');
  box(58,-7.65,106,11,.3,12,'ruin-floor');box(72,-7.65,112,4,.3,4,'ruin-floor');
@@ -3003,10 +3011,10 @@ function explorationBoxes(){
  explorationBoxCache={key,boxes};return boxes;
 }
 function explorationSolid(x,y,z,height=1.55,pad=.35){
- return explorationBoxes().some(b=>Math.abs(x-b.x)<b.w+pad&&Math.abs(z-b.z)<b.d+pad&&y<b.top-.045&&y+height>b.bottom+.035);
+ return explorationBoxes(x,z).some(b=>Math.abs(x-b.x)<b.w+pad&&Math.abs(z-b.z)<b.d+pad&&y<b.top-.045&&y+height>b.bottom+.035);
 }
 function explorationFloor(x,z,feet){
- let top=-Infinity;for(const b of explorationBoxes())if(Math.abs(x-b.x)<b.w+.35&&Math.abs(z-b.z)<b.d+.35&&b.top<=feet+.08)top=Math.max(top,b.top);return top;
+ let top=-Infinity;for(const b of explorationBoxes(x,z))if(Math.abs(x-b.x)<b.w+.35&&Math.abs(z-b.z)<b.d+.35&&b.top<=feet+.08)top=Math.max(top,b.top);return top;
 }
 function explorationVerticalContact(previousY){
  if(player.area||player.caveLayer)return;
@@ -3043,6 +3051,7 @@ function residentPose(house){
 function friendlyNearby(){return FRIEND_HOMES.find(h=>{const p=residentPose(h);return nearExplore(p,2.5);});}
 function explorationRegion(){if(player.area||player.caveLayer)return '';if(player.y>13&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
 function explorationPrompt(){
+ const vast=vastPrompt();if(vast)return vast;
  if(player.area||player.caveLayer)return '';
  const friend=friendlyNearby();if(friend)return 'G · Talk to '+friend.merchant.name+' · '+residentPose(friend).activity;
  if(nearExplore({x:-100,z:24,y:surfaceHeight(-100,24)},3))return 'G · Ride the Cloudlift';
@@ -3093,6 +3102,7 @@ function openExploreChest(id){
  toast('Vault discovered! +18 coins · +1 heart slot'+(id==='tide'?' · Tide relic found!':''));
 }
 function explorationInteraction(){
+ if(vastInteraction())return true;
  if(player.area||player.caveLayer)return false;
  const friend=friendlyNearby();if(friend){showShop(friend);return true;}
  if(nearExplore({x:-100,z:24,y:surfaceHeight(-100,24)},3)){
@@ -3114,9 +3124,9 @@ function explorationInteraction(){
 function renderExplorationQuest(house){
  if(!house.id)return;const id=house.id,local=exploration.local,complete=id==='egg'?skyCrystalCount()===3:local.relic;
  const detail=document.createElement('p');detail.className='expedition-quest';
- detail.textContent=(id==='egg'?'Egg’s Cloud Atlas · Find three sky crystals: '+skyCrystalCount()+' / 3. The Cloudlift is west of Veilfall.':'Dripp’s Lost Lullaby · Find the tide relic behind the ruins’ hidden passage. Dive at the Ruins map marker.')+' '+residentPose(house).activity+'.';
+ detail.textContent=(id==='egg'?'Egg’s Cloud Atlas · Find three cloud seeds: '+skyCrystalCount()+' / 3. The Cloudlift is west of Veilfall.':'Dripp’s Lost Lullaby · Find the tide relic behind the ruins’ hidden passage. Dive at the Ruins map marker.')+' '+residentPose(house).activity+'.';
  const button=document.createElement('button');button.type='button';
- button.textContent=local.claimed[id]?'Quest complete!':!local.accepted[id]?'Accept quest':complete?'Claim reward':id==='egg'?'Sky crystals: '+skyCrystalCount()+' / 3':'Find the hidden tide relic';
+ button.textContent=local.claimed[id]?'Quest complete!':!local.accepted[id]?'Accept quest':complete?'Claim reward':id==='egg'?'Cloud seeds: '+skyCrystalCount()+' / 3':'Find the hidden tide relic';
  button.disabled=Boolean(local.claimed[id]||local.accepted[id]&&!complete);
  button.onclick=()=>{
   if(!local.accepted[id]){local.accepted[id]=true;discover(house.merchant.name+'’s expedition',detail.textContent);}
@@ -3126,7 +3136,7 @@ function renderExplorationQuest(house){
  document.querySelector('#shopOffers').append(detail,button);
 }
 function explorationQuestStatus(){
- return FRIEND_HOMES.filter(h=>exploration.local.accepted[h.id]&&!exploration.local.claimed[h.id]).map(h=>h.id==='egg'?'Egg · Sky crystals '+skyCrystalCount()+'/3':'Dripp · '+(exploration.local.relic?'Return with the relic':'Find the tide relic')).join('  |  ');
+ return FRIEND_HOMES.filter(h=>exploration.local.accepted[h.id]&&!exploration.local.claimed[h.id]).map(h=>h.id==='egg'?'Egg · Cloud seeds '+skyCrystalCount()+'/3':'Dripp · '+(exploration.local.relic?'Return with the relic':'Find the tide relic')).join('  |  ');
 }
 function updateExploration(dt){
  if(player.area||player.caveLayer||won)return;const local=exploration.local;
@@ -3137,7 +3147,7 @@ function updateExploration(dt){
  }
  SKY_CRYSTALS.forEach((p,i)=>{
   if(local.skyBits&(1<<i)||i===2&&!exploration.shared.skyOpen||!nearExplore(p,1.35))return;
-  local.skyBits|=1<<i;burst(p.x,p.y+.7,p.z,[.72,.89,1]);toast('Hidden sky crystal! '+skyCrystalCount()+' / 3');discover('Sky crystal '+(i+1),'An optional crystal high above Wildwood.');
+  local.skyBits|=1<<i;burst(p.x,p.y+.7,p.z,[.72,.89,1]);toast('Hidden cloud seed! '+skyCrystalCount()+' / 3');discover('Cloud seed '+(i+1),'An optional cloud seed high above Wildwood.');
  });
  if(explorationRegion()==='Moonblue Ruins')discover('Moonblue Ruins','Swam through an ancient courtyard below the ocean.');
 }
@@ -3176,7 +3186,7 @@ function drawWorldExpansion(){
   draw(cube,-100,base+.025,24,2.4,.025,2.4,[.70,.76,.73],0,0,11);
   for(let i=0;i<12;i++){const phase=(time*.15+i/12)%1,a=phase*Math.PI*7;draw(sphere,-100+Math.cos(a)*1.1,base+phase*(18-base),24+Math.sin(a)*1.1,.11,.11,.11,[.74,.92,1]);}
   draw(cube,-103,18.04,24,.6,.04,.6,[.88,.78,.51]);
-  SKY_CRYSTALS.forEach((p,i)=>{if(exploration.local.skyBits&(1<<i))return;draw(cube,p.x,p.y+.65+Math.sin(time*2+i)*.12,p.z,.25,.47,.25,[.69,.88,1],time*.7,0,4);});
+  SKY_CRYSTALS.forEach((p,i)=>{if(exploration.local.skyBits&(1<<i))return;draw(sphere,p.x,p.y+.65+Math.sin(time*2+i)*.12,p.z,.22,.28,.22,[.98,.86,.54],time*.7,0,4);});
   draw(cube,-52,30.22,20,.7,.22,.4,[.77,.74,.61],0,0,11);
   drawChest({x:-52,z:7,y:36,exploreId:'sky'});
   for(const side of [-1,1])draw(cube,-52+side*1.2,37.1,7,.14,1.1,.14,exploration.shared.skyOpen?[.68,.92,.77]:[.78,.69,.46]);
@@ -3428,7 +3438,7 @@ function updateWaterReflection(now,eye,target,w,h){
  if(now>=waterMirrorNext){
   waterMirrorNext=now+160;const reflectedEye=[eye[0],2*SEA_LEVEL-eye[1],eye[2]],reflectedTarget=[target[0],2*SEA_LEVEL-target[1],target[2]];
   mirror.vp=mul(perspective(w/h),view(reflectedEye,reflectedTarget));gl.bindFramebuffer(gl.FRAMEBUFFER,mirror.framebuffer);gl.viewport(0,0,384,224);gl.clearColor(...frameLight.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.reflectionPass,1);gl.uniformMatrix4fv(loc.vp,false,mirror.vp);gl.uniform3fv(loc.eye,reflectedEye);updateViewPlanes(mirror.vp);
-  drawLandscape(reflectedEye);for(const t of trees)if(Math.hypot(t.x-eye[0],t.z-eye[2])<50)drawForestTree(t,reflectedEye,reflectedTarget);for(const r of rocks)if(Math.hypot(r.x-eye[0],r.z-eye[2])<40)draw(boulderMesh,r.x,terrainHeight(r.x,r.z)+r.s*.35,r.z,r.s,r.s*.65,r.s*.8,[.56,.61,.55]);draw(sphere,reflectedEye[0],reflectedEye[1],reflectedEye[2],110,110,110,frameLight.sky,0,0,10);
+  drawLandscape(reflectedEye);for(const t of trees)if(Math.hypot(t.x-eye[0],t.z-eye[2])<50)drawForestTree(t,reflectedEye,reflectedTarget);for(const r of rocks)if(Math.hypot(r.x-eye[0],r.z-eye[2])<40)draw(boulderMesh,r.x,terrainHeight(r.x,r.z)+r.s*.35,r.z,r.s,r.s*.65,r.s*.8,[.56,.61,.55]);draw(sphere,reflectedEye[0],reflectedEye[1],reflectedEye[2],300,300,300,frameLight.sky,0,0,10);
   gl.uniform1f(loc.reflectionPass,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
  }
  if(mirror.vp){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mirror.texture);gl.uniform1i(loc.waterReflection,0);gl.uniformMatrix4fv(loc.reflectionVP,false,mirror.vp);gl.uniform1f(loc.reflectionReady,1);}
@@ -3469,7 +3479,103 @@ function drawGroundingShadows(eye){
  }
 }
 
+// Deterministic streamed scenery: the world is 3,200 units across, with bounded local caches.
+function frontierRandom(seed){let n=seed>>>0;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);}
+function worldBiomePoint(x,z){const t=smoothEdge(180,320,Math.hypot(x,z));return [x*(1-t)+82*Math.sin(x*.006+Math.sin(z*.004))*t,z*(1-t)+72*Math.cos(z*.006-x*.002)*t];}
+function mountainShape(x,z,ground){
+ const dx=x-launcherCave.cx,dz=z-launcherCave.cz,r=Math.hypot(dx,dz);if(r>=46)return ground;
+ if(Math.max(Math.abs(dx),Math.abs(dz))<4.5)return 4;
+ if(Math.abs(dx)<3.1&&dz>31)return 4+(ground-4)*smoothEdge(39,46,dz);
+ return ground+38*Math.max(0,1-(r/46)**2)**2;
+}
+function inLauncherInterior(p){if(p.area||p.caveLayer)return false;const dx=Math.abs(p.x-launcherCave.cx),dz=p.z-launcherCave.cz;return (dx<8.7&&Math.abs(dz)<8.7&&p.y<9.5)||(dx<2.2&&dz>=8&&dz<43&&p.y<9.5)||(dx<4.15&&Math.abs(dz)<4.15&&p.y<42);}
+function launcherFloor(x,z){const dz=z-launcherCave.cz;return dz>38?4+(surfaceHeight(x,launcherCave.cz+47)-4)*smoothEdge(38,46,dz):4;}
+function mountainBoxes(){
+ const c=launcherCave,b=[],box=(x,y,z,w,h,d)=>b.push({x:c.cx+x,z:c.cz+z,w,d,bottom:y-h,top:y+h,kind:'launcher-cave'});
+ box(0,3.8,0,9,.2,9);box(0,3.8,20,2.6,.2,12);
+ for(const side of [-1,1]){box(side*9,7,0,.3,3,9);box(side*5.6,7,9,3.4,3,.3);box(side*2.55,7,21,.3,3,12);}
+ box(0,7,-9,9,3,.3);for(const side of [-1,1]){box(side*6.8,10,0,2.3,.35,9);box(0,10,side*6.8,4.5,.35,2.3);box(side*4.6,25,0,.18,14.65,4.5);box(0,25,side*4.6,4.5,14.65,.18);}box(0,10,21,2.6,.35,12);
+ return b;
+}
+function skyCellKey(x,z){return Math.round(x/128)+','+Math.round(z/128);}
+function frontierSkyNear(x,z,range=150){const out=[],reach=Math.ceil(range/128)+1;for(let i=Math.round(x/128)-reach;i<=Math.round(x/128)+reach;i++)for(let j=Math.round(z/128)-reach;j<=Math.round(z/128)+reach;j++){const p=frontierSkyIndex.get(i+','+j);if(p&&Math.abs(x-p.x)<range+p.w&&Math.abs(z-p.z)<range+p.d)out.push(p);}if(Math.hypot(x-launchIsland.x,z-launchIsland.z)<range+25)out.push(launchIsland);return out;}
+function frontierNatureChunk(cx,cz){
+ const key=cx+','+cz;if(frontierNatureCache.has(key)){const chunk=frontierNatureCache.get(key);frontierNatureCache.delete(key);frontierNatureCache.set(key,chunk);return chunk;}
+ const random=frontierRandom(Math.imul(cx,73856093)^Math.imul(cz,19349663)^61472),chunk={trees:[],rocks:[]};
+ for(let i=0;i<30;i++){const x=cx*64+random()*64,z=cz*64+random()*64;if(Math.max(Math.abs(x),Math.abs(z))<165||Math.abs(x)>WORLD_EDGE-4||Math.abs(z)>WORLD_EDGE-4||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<51||gems.some(g=>Math.hypot(x-g.x,z-g.z)<5)||inOcean(x,z))continue;
+  if(i<17)chunk.trees.push({x,z,s:.8+random()*1.1,c:random()});else chunk.rocks.push({x,z,s:.3+random()*1.8});
+ }
+ frontierNatureCache.set(key,chunk);if(frontierNatureCache.size>64)frontierNatureCache.delete(frontierNatureCache.keys().next().value);return chunk;
+}
+function frontierNatureNear(x,z,r=4){const out={trees:[],rocks:[]};if(Math.max(Math.abs(x),Math.abs(z))<155&&r<10)return out;for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++){const c=frontierNatureChunk(i,j);out.trees.push(...c.trees);out.rocks.push(...c.rocks);}return out;}
+function frontierSolid(x,y,z){return frontierNatureNear(x,z).trees.some(t=>y<surfaceHeight(t.x,t.z)+t.s*2.8&&Math.hypot(x-t.x,z-t.z)<t.s*.7+.4);}
+function frontierRockHeight(x,z){let y=terrainHeight(x,z);for(const r of frontierNatureNear(x,z).rocks){const d=((x-r.x)/r.s)**2+((z-r.z)/(r.s*.8))**2;if(d<1)y=Math.max(y,terrainHeight(r.x,r.z)+r.s*(.35+.65*Math.sqrt(1-d)));}return y;}
+function crystalFloor(g){return g.y??terrainHeight(g.x,g.z);}
+let skyFlight=null,atlasOpen=false,atlasWasPaused=false,atlasLayer='ground',atlasZoom=1,mapWaypoint=null;
+function beginSkyFlight(target){
+ const start={x:player.x,y:player.y+.06,z:player.z},vy=82,diff=target.y-start.y,disc=vy*vy-40*diff;if(disc<0)return false;const duration=(vy+Math.sqrt(disc))/20;
+ skyFlight={start,target,vy,duration,t:0};player.grounded=false;player.swimming=false;player.gliding=false;player.mantle=null;player.fallPeak=start.y;player.padSafeFall=true;player.vx=(target.x-start.x)/duration;player.vz=(target.z-start.z)/duration;player.vy=vy;player.bowDraw=null;
+ discover('Skywind launch','Launched through the mountain skylight into the sky archipelago.');toast('Skywind launch! The current will set you down safely.');return true;
+}
+function stepSkyFlight(dt){
+ const f=skyFlight;if(!f)return false;if(player.area||player.caveLayer||won){skyFlight=null;return false;}f.t=Math.min(f.duration,f.t+dt);const t=f.t;player.x=f.start.x+(f.target.x-f.start.x)*t/f.duration;player.z=f.start.z+(f.target.z-f.start.z)*t/f.duration;player.y=f.start.y+f.vy*t-10*t*t;player.vy=f.vy-20*t;player.grounded=false;player.fallPeak=player.y;player.cameraLift=player.y;
+ if(t>=f.duration){Object.assign(player,{x:f.target.x,z:f.target.z,y:f.target.y,vy:0,vx:0,vz:0,grounded:true,landing:.7,fallPeak:f.target.y,padSafeFall:true});skyFlight=null;toast('Island reached! G at the wind pad rides the next current.');}return true;
+}
+function nearestFrontierIsland(){return frontierSkyNear(player.x,player.z,35).find(p=>Math.hypot(p.x-player.x,p.z-player.z)<3&&Math.abs(p.y-player.y)<.35);}
+function skyCurrentTarget(p){const dx=-Math.sin(yaw),dz=-Math.cos(yaw);return frontierSkyNear(p.x,p.z,190).filter(q=>q!==p&&Math.hypot(q.x-p.x,q.z-p.z)>30).sort((a,b)=>{const score=q=>((q.x-p.x)*dx+(q.z-p.z)*dz)/Math.hypot(q.x-p.x,q.z-p.z)-Math.hypot(q.x-p.x,q.z-p.z)*.001;return score(b)-score(a);})[0];}
+function vastInteraction(){
+ if(player.area||player.caveLayer||skyFlight)return false;
+ if(inLauncherInterior(player)&&Math.hypot(player.x-launcherCave.cx,player.z-launcherCave.cz)<2.5&&player.y<6)return beginSkyFlight(launchIsland);
+ const island=nearestFrontierIsland();if(island){const target=skyCurrentTarget(island);if(target)return beginSkyFlight(target);}return false;
+}
+function vastPrompt(){if(player.area||player.caveLayer)return '';if(skyFlight)return 'Riding a sky current';if(inLauncherInterior(player)&&Math.hypot(player.x-launcherCave.cx,player.z-launcherCave.cz)<3&&player.y<6)return 'G · Fire the mountain launcher';if(nearestFrontierIsland())return 'G · Ride a sky current in the direction you look';return '';}
+function drawLauncherInterior(){
+ for(const b of mountainBoxes()){const dx=b.x-launcherCave.cx,dz=b.z-launcherCave.cz;draw(cube,b.x,(b.top+b.bottom)/2,b.z,b.w,(b.top-b.bottom)/2,b.d,[.40,.48,.43],0,0,11);}
+ draw(cube,launcherCave.cx,4.25,launcherCave.cz,1.6,.25,1.6,[.48,.67,.66],0,0,11);draw(sphere,launcherCave.cx,4.7,launcherCave.cz,.75,.25,.75,[.54,.89,.93],time,0,8);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;draw(cube,launcherCave.cx+Math.sin(a)*1.1,4.7,launcherCave.cz+Math.cos(a)*1.1,.09,.35,.09,[.82,.72,.46]);}
+ for(let i=0;i<5;i++)draw(sphere,launcherCave.cx+Math.sin(time*2+i)*.32,5+((time*1.7+i)%4),launcherCave.cz+Math.cos(time*2+i)*.32,.055,.15,.055,[.72,.94,1],0,0,8);
+ for(const z of [12,22,31])for(const side of [-1,1])draw(sphere,launcherCave.cx+side*2.1,6,launcherCave.cz+z,.10,.19,.10,[1,.84,.50],0,0,8);
+}
+function drawFrontierWorld(eye,target){
+ if(player.area||player.caveLayer)return;
+ const inside=inLauncherInterior(player);if(inside)drawLauncherInterior();else if(Math.hypot(eye[0]-launcherCave.cx,eye[2]-launcherCave.cz)<90){for(const side of [-1,1])draw(cube,launcherCave.cx+side*3.2,7,launcherCave.cz+32,.6,3,.6,[.45,.51,.43],0,0,11);draw(cube,launcherCave.cx,10,launcherCave.cz+32,3.7,.6,.6,[.54,.60,.49],0,0,11);}
+ const nature=frontierNatureNear(eye[0],eye[2],software?38:75);for(const t of nature.trees)drawForestTree(t,eye,target);for(const r of nature.rocks)if(Math.hypot(r.x-eye[0],r.z-eye[2])<(software?33:63))draw(boulderMesh,r.x,surfaceHeight(r.x,r.z)+r.s*.35,r.z,r.s,r.s*.65,r.s*.8,[.54,.61,.50]);
+ for(const p of frontierSkyNear(eye[0],eye[2],software?140:210)){
+  if(!inView(p.x,p.y-3,p.z,30))continue;
+  const near=Math.hypot(p.x-eye[0],p.z-eye[2])<90,leaf=biomeAt(p.x,p.z).leaf;
+  draw(cube,p.x,p.y-.5,p.z,p.w,.5,p.d,[.55,.64,.59],0,0,11);draw(cube,p.x,p.y-.04,p.z,p.w+.03,.04,p.d+.03,[.43,.67,.48]);draw(sphere,p.x,p.y-3,p.z,p.w*.72,3,p.d*.72,[.48,.57,.58],0,0,3);
+  if(near){draw(cube,p.x,p.y+.03,p.z,1.3,.03,1.3,[.64,.87,.86]);for(let i=0;i<4;i++)draw(sphere,p.x+Math.sin(time*2+i)*.5,p.y+.3+(time+i)%1,p.z+Math.cos(time*2+i)*.5,.035,.06,.035,[.78,.97,1],0,0,8);for(const side of [-1,1]){draw(cube,p.x+side*(p.w-2),p.y-.8,p.z+p.d-.1,.04,.9,.04,[.33,.56,.36]);draw(sphere,p.x+side*(p.w-2),p.y-.6,p.z+p.d,.24,.09,.12,leaf);}draw(sphere,p.x-p.w*.55,p.y+.25,p.z-p.d*.6,.5,.25,.5,[.93,.78,.85]);}
+ }
+}
+function openWorldAtlas(){
+ if(atlasOpen)return;if(inventoryOpen)closeInventory();if(journalOpen)closeJournal();if(activeShop)closeShop();atlasWasPaused=paused;atlasOpen=true;if(started){paused=!liveRoom();clearInput();if(document.pointerLockElement===canvas)document.exitPointerLock();}document.querySelector('#worldAtlas').classList.remove('hidden');drawWorldAtlas();document.querySelector('#closeAtlas').focus();
+}
+function closeWorldAtlas(){atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');if(started&&!won){paused=atlasWasPaused;if(!paused){conversationLook=true;document.querySelector('#lockPause').classList.add('hidden');canvas.focus();}}}
+function atlasView(){const span=WORLD_EDGE*2/atlasZoom;return {span,x:atlasZoom===1?0:clamp(player.x,-WORLD_EDGE+span/2,WORLD_EDGE-span/2),z:atlasZoom===1?0:clamp(player.z,-WORLD_EDGE+span/2,WORLD_EDGE-span/2)};}
+function mapMarks(ctx,pos,local=false){
+ const mark=(x,z,label,color,size=4)=>{const [a,b]=pos(x,z);if(a<3||a>ctx.canvas.width-3||b<3||b>ctx.canvas.height-3)return;ctx.fillStyle=color;ctx.beginPath();ctx.arc(a,b,size,0,Math.PI*2);ctx.fill();if(label){ctx.font=local?'9px sans-serif':'bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label,a,b-8);}};
+ for(const [i,g] of gems.entries())mark(g.x,g.z,local?'◇':(g.got?'✓ ':'◇ ')+(i+1),g.got?'#b5c8a2':'#fff0a3',local?3:6);
+ mark(0,-26,local?'Shrine':'Sunstone Shrine','#e8d8ab');mark(village.x,village.z,local?'Village':'Acorn Crossing','#f5c99b');mark(launcherCave.cx,launcherCave.cz+32,local?'Launch':'Skywind Mountain · launcher','#ffbf7d');mark(-100,24,local?'Lift':'Cloudlift','#d4efff');if(mapWaypoint)mark(mapWaypoint.x,mapWaypoint.z,local?'Target':'Waypoint','#ff91c9',local?3:5);
+ mark(player.x,player.z,local?'':'You','#ffffff',local?4:6);if(room?.peer?.area==='world')mark(room.peer.x,room.peer.z,local?'Friend':'Friend','#a9e9ff',4);
+}
+function drawWorldAtlas(){
+ const canvas=document.querySelector('#atlasCanvas'),ctx=canvas.getContext('2d'),v=atlasView(),s=canvas.width/v.span,pos=(x,z)=>[canvas.width/2+(x-v.x)*s,canvas.height/2+(z-v.z)*s];ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(mapBackground,(v.x-v.span/2+WORLD_EDGE)*ATLAS_TERRAIN_SCALE,(v.z-v.span/2+WORLD_EDGE)*ATLAS_TERRAIN_SCALE,v.span*ATLAS_TERRAIN_SCALE,v.span*ATLAS_TERRAIN_SCALE,0,0,canvas.width,canvas.height);
+ ctx.strokeStyle='#d9eed526';ctx.lineWidth=1;for(let x=-WORLD_EDGE;x<=WORLD_EDGE;x+=256){const [a]=pos(x,0);ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,canvas.height);ctx.stroke();}for(let z=-WORLD_EDGE;z<=WORLD_EDGE;z+=256){const [,b]=pos(0,z);ctx.beginPath();ctx.moveTo(0,b);ctx.lineTo(canvas.width,b);ctx.stroke();}
+ if(atlasLayer==='sky'){for(const p of [...frontierSky,launchIsland,...SKY_ISLANDS]){const [x,z]=pos(p.x,p.z);ctx.fillStyle='#d9f2f5b0';ctx.fillRect(x-Math.max(2,p.w*s),z-Math.max(2,p.d*s),Math.max(4,p.w*s*2),Math.max(4,p.d*s*2));}}mapMarks(ctx,pos);
+ document.querySelector('#atlasInfo').textContent='3,200 × 3,200 world units · '+(frontierSky.length+SKY_ISLANDS.length+1)+' sky islands · '+gems.filter(g=>g.got).length+' / 5 main crystals · '+(atlasLayer==='sky'?'Sky':'Ground')+' layer';
+}
+let miniTerrainTime=-Infinity,miniTerrainOrigin=null;const miniTerrain=document.createElement('canvas');miniTerrain.width=160;miniTerrain.height=160;
+function drawNearbyWorldMap(){
+ const radius=48,pos=(x,z)=>[80+(x-player.x)*80/radius,80+(z-player.z)*80/radius],now=performance.now();if(!miniTerrainOrigin||now-miniTerrainTime>250||Math.hypot(player.x-miniTerrainOrigin.x,player.z-miniTerrainOrigin.z)>2){const ctx=miniTerrain.getContext('2d');for(let x=0;x<160;x+=8)for(let z=0;z<160;z+=8){const wx=player.x+(x-80)*radius/80,wz=player.z+(z-80)*radius/80,color=inOcean(wx,wz)?[.17,.40,.53]:terrainColor(wx,wz).map(c=>c*.85);ctx.fillStyle='rgb('+color.map(c=>Math.round(c*255)).join(',')+')';ctx.fillRect(x,z,8,8);}miniTerrainOrigin={x:player.x,z:player.z};miniTerrainTime=now;}
+ mc.drawImage(miniTerrain,0,0);if(player.y>15){mc.fillStyle='#d4edf579';for(const p of frontierSkyNear(player.x,player.z,65)){const [x,z]=pos(p.x,p.z);mc.fillRect(x-p.w*80/radius,z-p.d*80/radius,p.w*160/radius,p.d*160/radius);}}
+ mapMarks(mc,pos,true);mc.fillStyle='#e9f3dc';mc.font='10px sans-serif';mc.textAlign='center';mc.fillText('N',80,13);mc.fillText('F4 · Full map',80,149);
+}
+function setupVastWorld(){
+ document.querySelector('#openAtlas').onclick=openWorldAtlas;document.querySelector('#closeAtlas').onclick=closeWorldAtlas;document.querySelector('#atlasLayer').onchange=e=>{atlasLayer=e.target.value;drawWorldAtlas();};document.querySelector('#atlasZoom').onchange=e=>{atlasZoom=Number(e.target.value);drawWorldAtlas();};document.querySelector('#atlasCanvas').onclick=e=>{const v=atlasView(),r=e.currentTarget.getBoundingClientRect();mapWaypoint={x:v.x+(e.clientX-r.left)/r.width*v.span-v.span/2,z:v.z+(e.clientY-r.top)/r.height*v.span-v.span/2};drawWorldAtlas();};
+}
+
 function reset(sharedWorld=false){
+  skyFlight=null;atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');
   potatoRunAwards.clear();arenaExpansion=null;arenaRecording=null;
   resetExploration();
   pearls.length=0;
@@ -3531,7 +3637,7 @@ function collides(x,z,actor=player){
     if(next===cave&&z<cave.entry[1]+2.55&&Math.abs(x-cave.cx)>CAVE_MOUTH_HALF_WIDTH)return true;
     if(cave===brambleCave&&runeProgress<3&&z>cave.cz+8.45&&z<cave.cz+9.45)return true;
   }else if(actor!==player&&next){return true;}
-  return Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE||(!cave&&explorationSolid(x,actor.y??0,z))||((actor.y??0)<surfaceHeight(x,z)+6&&villageSolid(x,z))||trees.some(t=>(actor.y??0)<surfaceHeight(t.x,t.z)+t.s*2.8&&!(t.special&&actor.y>5)&&Math.hypot(x-t.x,z-t.z)<.7*t.s+.4)||(z<-24.4&&z>-28&&Math.abs(x)>2&&Math.abs(x)<6);
+  return Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE||(!cave&&(explorationSolid(x,actor.y??0,z)||frontierSolid(x,actor.y??0,z)))||((actor.y??0)<surfaceHeight(x,z)+6&&villageSolid(x,z))||trees.some(t=>(actor.y??0)<surfaceHeight(t.x,t.z)+t.s*2.8&&!(t.special&&actor.y>5)&&Math.hypot(x-t.x,z-t.z)<.7*t.s+.4)||(z<-24.4&&z>-28&&Math.abs(x)>2&&Math.abs(x)<6);
 }
 function wouldOverlapEnemy(actor,x,z){
   if(player.area||player.caveLayer)return false;
@@ -3782,7 +3888,7 @@ function cameraCollisionBoxes(){
       if(i!==1)add(side*4,1.5,-24-i*1.5,.45,1.2,.45);
     }
     const cave=visibleCave();
-    if(cave){
+    if(cave&&cave!==launcherCave){
       const floor=caveFloor(cave,player.z);
       for(const side of [-1,1])add(cave.cx+side*6.08,floor+2.5,cave.cz,.57,3,13.45);
       add(cave.cx,floor+2.5,cave.cz+14.2,6.6,3,.55);
@@ -3791,6 +3897,7 @@ function cameraCollisionBoxes(){
   return boxes;
 }
 function cameraTerrainHeight(x,z){
+  if(inLauncherInterior(player))return launcherFloor(x,z);
   if(player.area===arena)return arenaTerrainHeight(x,z);
   if(player.area===well)return wellFloor(z);
   if(player.area)return pocketFloor(player.area,x,z);
@@ -3952,8 +4059,8 @@ function arrowStep(arrow,dt){
   arrow.x+=arrow.vx*dt;arrow.z+=arrow.vz*dt;
   arrow.y+=arrow.vy*dt-ARROW_GRAVITY*dt*dt*.5;arrow.vy-=ARROW_GRAVITY*dt;
   if(arrow.area===arena){const impact=arenaArrowImpact(previous,[arrow.x,arrow.y,arrow.z]);if(impact){stickArrow(arrow,impact);return false;}}
-  const floor=arrow.area||arrow.cave?terrainHeight(arrow.x,arrow.z):exteriorHeight(arrow.x,arrow.z);
-  if(arrow.life<=0||arrow.area!==player.area||arrow.y<=Math.max(floor,rockHeight(arrow.x,arrow.z))+.08||
+  const floor=arrow.area===arena?arenaTerrainHeight(arrow.x,arrow.z):arrow.area?pocketFloor(arrow.area,arrow.x,arrow.z):arrow.cave?terrainHeight(arrow.x,arrow.z):exteriorHeight(arrow.x,arrow.z);
+  if(arrow.life<=0||arrow.area!==player.area||arrow.y<=Math.max(floor,arrow.area?floor:rockHeight(arrow.x,arrow.z))+.08||
     villageSolid(arrow.x,arrow.z,0)&&arrow.y<surfaceHeight(arrow.x,arrow.z)+3.1||
     trees.some(t=>Math.hypot(t.x-arrow.x,t.z-arrow.z)<t.s*.26&&arrow.y<floor+t.s*2.3))return false;
   if(arrowHitsSquad(arrow)||arrowHitsPartner(arrow)||arrowHitsArenaCreature(arrow))return false;
@@ -4152,6 +4259,8 @@ function jumpDust(x,y,z){
 }
 window.addEventListener('keydown',e=>{
   let k=e.key.toLowerCase();
+  if(k==='f4'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat&&!won){if(atlasOpen)closeWorldAtlas();else openWorldAtlas();}return;}
+  if(atlasOpen){if(k==='escape'){e.preventDefault();closeWorldAtlas();}return;}
   if(replayPlayer){if(k==='escape'){e.preventDefault();stopPotatoReplay();}return;}
   if(potatoProfileOpen){if(k==='escape'){e.preventDefault();closePotatoProfile();}return;}
   if(k==='f5'){e.preventDefault();if(started&&!won&&!e.repeat)toggleCameraPerspective();return;}
@@ -5389,7 +5498,7 @@ function receiveRoomWire(session,wire){
   if(Number.isInteger(wire.ack)&&wire.ack>=0&&wire.ack<=session.eventId){
     session.outbox=session.outbox.filter(e=>e[0]>wire.ack);
   }
-  session.crystals|=wire.crystals&63;
+  session.crystals|=wire.crystals&31;
   session.chests|=wire.chests&63;
   if(guestWorld())session.defeated|=wire.defeated&0x7fffffff;
   applyRoomCrystals(session.crystals);
@@ -5663,7 +5772,7 @@ function currentRoomArea(){
 function roomPose(){
   return {x:player.x,y:player.y,z:player.z,angle:player.angle%(Math.PI*2),
     walkPhase:player.walkPhase%(Math.PI*2),walkBlend:player.walkBlend,
-    vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-30,Math.min(30,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
+    vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-120,Math.min(120,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing),shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
     cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
@@ -6130,7 +6239,7 @@ function drawBoss(){
   }
   drawBossTelegraph(b);
 }
-function depositGems(){if(!started||paused||won)return;if(Math.hypot(player.x,player.z+26)>=2.8)return;if(!gems.every(g=>g.got)){toast('Find all six gems first.');return;}ensureBoss();if(room?!(room.defeated&(1<<SHRINE_BOSS_ID)):boss&&boss.hp>0){toast('You must be worthy');player.hp=Math.max(0,player.hp-1);updateHUD();if(player.hp===0)finish(false);return;}travelTo(shrineTrial,shrineTrial.cx,-10);toast('Cross the stones, then light three seals to finish.');}
+function depositGems(){if(!started||paused||won)return;if(Math.hypot(player.x,player.z+26)>=2.8)return;if(!gems.every(g=>g.got)){toast('Find all five crystals first.');return;}ensureBoss();if(room?!(room.defeated&(1<<SHRINE_BOSS_ID)):boss&&boss.hp>0){toast('You must be worthy');player.hp=Math.max(0,player.hp-1);updateHUD();if(player.hp===0)finish(false);return;}travelTo(shrineTrial,shrineTrial.cx,-10);toast('Cross the stones, then light three seals to finish.');}
 const ENDING_TIMING={fall:.75,hold:.35,vanish:.35,fade:.8};
 function clearEnding(){
   if(endingScene){
@@ -6146,6 +6255,7 @@ function clearEnding(){
   document.querySelector('#end').setAttribute('aria-hidden','true');
 }
 function beginEnding(win,opponentDefeated=false){
+  atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');
   if(endingScene)return false;
   const opponent=arenaMode()||opponentDefeated?(room?.bot?room.ai:room?.peer||room?.latestPose):null;
   const source=win?opponent:player;
@@ -6284,11 +6394,11 @@ function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;w
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
- updateMaceBursts(dt);updateWebCut(dt);updateArrows(dt);updatePearls(dt);updateWindCharges(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-terrainHeight(g.x,g.z))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,terrainHeight(g.x,g.z)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All six! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press G to enter the final Sunstone Trial.':'Return to the shrine and press G to place the gems.';}document.querySelector('#region').textContent=explorationRegion()||player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
+ updateMaceBursts(dt);updateWebCut(dt);updateArrows(dt);updatePearls(dt);updateWindCharges(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-crystalFloor(g))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,crystalFloor(g)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All five! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press G to enter the final Sunstone Trial.':'Return to the shrine and press G to place the gems.';}document.querySelector('#region').textContent=explorationRegion()||player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
 function smoothTurn(current,target,dt){let delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+delta*(1-Math.exp(-12*dt));}
 const brown=[.66,.43,.23],green=[.19,.4,.22],stone=[.55,.61,.49];
 function rockHeight(x,z){
-  let h=terrainHeight(x,z);
+  let h=Math.max(terrainHeight(x,z),frontierRockHeight(x,z));
   const key=Math.floor(x/ROCK_CELL_SIZE)*128+Math.floor(z/ROCK_CELL_SIZE);
   for(const rock of rockCells.get(key)??noRocks){
     const dx=(x-rock.x)/rock.s,dz=(z-rock.z)/(rock.s*.8);
@@ -6300,6 +6410,8 @@ function rockHeight(x,z){
 function supportHeight(x,z,actor=player){
   if(actor.area===arena)return arenaFloorHeight(x,z,actor.y||0);
   if(actor.area===well)return wellFloor(z);
+  if(actor.area)return Math.max(pocketFloor(actor.area,x,z),platformSurface(x,z,actor.area));
+  if(inLauncherInterior({...actor,x,z}))return Math.max(launcherFloor(x,z),explorationFloor(x,z,actor.y??0));
   if(wellDistance(x,z)<well.radius&&!actor.area)return well.floor;
   // Cave entrances choose the ground surface, but must not hide platforms above them.
   const ground=!actor.caveLayer&&walkCaveAt(x,z)?exteriorHeight(x,z):Math.max(rockHeight(x,z),platformSurface(x,z));
@@ -6494,7 +6606,7 @@ function receiveWindBurst(session,point){
   const peer=combatPartner();
   if(!point||!peer||!started||won||arenaMode()&&!arenaFighting()||point.area!==currentRoomArea()||point.epoch!==peer.epoch||
     (arenaMode()&&point.round!==arenaState.round)||!Number.isSafeInteger(point.id)||
-    ![point.x,point.y,point.z].every(Number.isFinite)||Math.abs(point.x)>430||Math.abs(point.y)>100||Math.abs(point.z)>180||
+    ![point.x,point.y,point.z].every(Number.isFinite)||Math.abs(point.x)>1700||Math.abs(point.y)>360||Math.abs(point.z)>1700||
     Math.hypot(point.x-peer.x,point.y-peer.y,point.z-peer.z)>105)return false;
   session.windBurstIds??=new Set();const key=point.epoch+':'+point.id;
   if(session.windBurstIds.has(key))return false;
@@ -6536,6 +6648,7 @@ function drawWindCharges(){
 }
 
 function updateVerticalPhysics(dt){let p=player;
+ if(stepSkyFlight(dt))return;
  if(p.area===arena){arenaVertical(p,dt);return;}
  const shaft=wellDistance(p.x,p.z)<well.radius&&!p.caveLayer&&(!p.area||p.area===well);
  const waterway=p.area===well;
@@ -7411,6 +7524,7 @@ function drawLandscape(eye){
   for(let x=tileMin(eye[0]);x<tileMax(eye[0]);x+=8)for(let z=tileMin(eye[2]);z<tileMax(eye[2]);z+=8){
     const distance=Math.hypot(x+4-eye[0],z+4-eye[2]);
     if(distance>range||!inView(x+4,1,z+4,14))continue;
+    if(inLauncherInterior(player)&&Math.hypot(x+4-launcherCave.cx,z+4-launcherCave.cz)<51)continue;
     const tile=getLandscapeTile(x,z),below=inside&&tile.cave===inside;
     if(below&&!tile.interior)tile.interior=makeTerrainTile(x,z,tile.step,inside);
     draw(below?tile.interior:tile.terrain,0,-.006,0,1,1,1,tile.biome.ground);
@@ -7716,7 +7830,7 @@ function render(now){
    drawRain(now,e);
    return;
  }
- drawLandscape(e);drawSecrets(e);drawLandmarks();drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
+ drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
 for(const r of rocks){
   if(Math.hypot(r.x-e[0],r.z-e[2])>(software?33:63))continue;
   const floor=r.floor??=terrainHeight(r.x,r.z);
@@ -7725,28 +7839,24 @@ for(const r of rocks){
   draw(boulderMesh,r.x,floor+.35*r.s,r.z,r.s,r.s*.65,r.s*.8,color,0,0,3);
 }
 for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45,.65,stone);if(i!==1)draw(cube,side*4,1.5,-24-i*1.5,.45,1.2,.45,[.63,.68,.55])}draw(cube,0,.12,-26,2,.16,2,[.65,.67,.52]);draw(cube,0,.45,-26,1,.2,1,stone);draw(sphere,0,1.2,-26,.65,.7,.65,player.deposited?[.95,.88,.46]:[.43,.59,.48]);for(let i=0;i<3;i++){let a=i/3*Math.PI*2;draw(sphere,Math.sin(a)*1.4,.85,-26+Math.cos(a)*1.4,.17,.3,.17,player.deposited?[.58,.97,.76]:[.37,.48,.4])}for(const g of gems)if(!g.got&&g.x<=WORLD_EDGE&&(!g.puzzle||visibleCave()===brambleCave)){
-  const floor=terrainHeight(g.x,g.z),height=floor+1.25+Math.sin(time*2)*.16;
+  const floor=crystalFloor(g),height=floor+1.25+Math.sin(time*2)*.16;
   draw(cube,g.x,floor+.2,g.z,.8,.2,.8,stone);
   draw(sphere,g.x,height,g.z,.35,.65,.35,[.53,.98,.8],0,0,8);
   draw(cube,g.x,height,g.z,.27,.42,.27,[.73,1,.87],time,0,8);
 }
 for(const enemy of enemies)drawEnemy(enemy,e);
 for(let i=0;i<12;i++){let a=i/12*Math.PI*2;draw(cube,Math.sin(a)*1.7,.31,-26+Math.cos(a)*1.7,.06,.025,.18,[.9,.79,.46],a);}drawCanopyChest();drawBoss();hero();drawRoomPeer(e);drawEndingActors();drawEffects();drawHealthBars(e);
- if(!software&&!underwaterView&&!visibleCave())draw(sphere,e[0],e[1],e[2],110,110,110,frameLight.sky,0,0,10);
+ if(!software&&!underwaterView&&!visibleCave())draw(sphere,e[0],e[1],e[2],300,300,300,frameLight.sky,0,0,10);
  drawPotatoEquipment(player);drawWorldAtmosphere(e);drawGlows(e);drawGroundingShadows(e);if(software)cpuFlush();
  drawRain(now,e);
 }
 const mc=document.querySelector('#map').getContext('2d');
-const MAP_SCALE=74/(WORLD_EDGE*Math.SQRT2);
-const mapBackground=document.createElement('canvas');mapBackground.width=160;mapBackground.height=160;
+const ATLAS_TERRAIN_SCALE=512/(WORLD_EDGE*2);
+const mapBackground=document.createElement('canvas');mapBackground.width=512;mapBackground.height=512;
 const mapPaint=mapBackground.getContext('2d');
-for(let px=0;px<160;px+=2)for(let pz=0;pz<160;pz+=2){
-  const x=(px-80)/MAP_SCALE,z=(pz-80)/MAP_SCALE;
-  const color=inOcean(x,z)?[.17,.39,.51]:terrainColor(x,z).map(v=>v*.78);
-  mapPaint.fillStyle='rgb('+color.map(v=>Math.round(v*255)).join(',')+')';mapPaint.fillRect(px,pz,2,2);
-}
+for(let px=0;px<512;px+=4)for(let pz=0;pz<512;pz+=4){const x=px/ATLAS_TERRAIN_SCALE-WORLD_EDGE,z=pz/ATLAS_TERRAIN_SCALE-WORLD_EDGE,color=inOcean(x,z)?[.17,.39,.51]:terrainColor(x,z).map(v=>v*.78);mapPaint.fillStyle='rgb('+color.map(v=>Math.round(v*255)).join(',')+')';mapPaint.fillRect(px,pz,4,4);}
 function drawMap(){
-  mc.clearRect(0,0,160,160);mc.save();mc.beginPath();mc.arc(80,80,76,0,Math.PI*2);mc.clip();mc.drawImage(mapBackground,0,0);
+  mc.clearRect(0,0,160,160);mc.save();mc.beginPath();mc.arc(80,80,76,0,Math.PI*2);mc.clip();
   if(player.area===arena){
     mc.fillStyle='#26383d';mc.fillRect(0,0,160,160);mc.fillStyle='#bdad86';mc.fillRect(26,11,108,138);
     mc.strokeStyle=arenaFighting()?'#83cfa1':'#a8564a';for(const z of [-22,22]){mc.beginPath();mc.moveTo(26,80+z*2.25);mc.lineTo(134,80+z*2.25);mc.stroke();}
@@ -7756,15 +7866,7 @@ function drawMap(){
     mc.restore();return;
   }
   if(player.area){mc.fillStyle='#253747';mc.fillRect(0,0,160,160);mc.fillStyle='#a0bfbc';mc.fillRect(43,25,74,106);mc.fillStyle='#345b55';mc.fillRect(74,116,12,8);mc.fillStyle='#fff4c5';mc.beginPath();mc.arc(80+(player.x-player.area.cx)*3,80-player.z*3,4,0,Math.PI*2);mc.fill();mc.restore();return;}
-  const pos=(x,z)=>[80+x*MAP_SCALE,80+z*MAP_SCALE];
-  const [px,pz]=pos(pond.x,pond.z);mc.fillStyle='#609f9e';mc.beginPath();mc.arc(px,pz,6,0,Math.PI*2);mc.fill();
-  const [sx,sz]=pos(0,-26);mc.fillStyle='#e3d8a5';mc.fillRect(sx-4,sz-4,8,8);
-  const [vx,vz]=pos(village.x,village.z);mc.fillStyle='#f0c487';
-  mc.beginPath();mc.moveTo(vx-4,vz);mc.lineTo(vx,vz-4);mc.lineTo(vx+4,vz);mc.lineTo(vx+3,vz+4);mc.lineTo(vx-3,vz+4);mc.closePath();mc.fill();
-  for(const [wx,wz,label,color] of [[-100,24,'Sky','#d4eaff'],[58,105,'Ruins','#8ee4de']]){const [mx,mz]=pos(wx,wz);mc.fillStyle=color;mc.beginPath();mc.arc(mx,mz,2.5,0,Math.PI*2);mc.fill();mc.font='8px sans-serif';mc.textAlign='center';mc.fillText(label,mx,mz-5);}
-  const [x,z]=pos(player.x,player.z);mc.save();mc.translate(x,z);mc.rotate(-player.angle);
-  mc.fillStyle='#fff4c5';mc.beginPath();mc.moveTo(0,7);mc.lineTo(-4,-4);mc.lineTo(4,-4);mc.closePath();mc.fill();mc.restore();
-  mc.fillStyle='#f2efd9';mc.font='9px sans-serif';mc.textAlign='center';mc.fillText('N',80,14);mc.restore();
+  drawNearbyWorldMap();mc.restore();
 }
 
 // Original procedural score. Audio is created only after a user gesture.
@@ -7917,7 +8019,7 @@ function loop(now){
   if(started&&now-lastMap>=66){lastMap=now;drawMap();}
   requestAnimationFrame(loop);
 }
-setupPotatoExpansionUI();
+setupPotatoExpansionUI();setupVastWorld();
 requestAnimationFrame(loop);
 window.gameState=()=>({player:{...player},boss:boss?{...boss}:null,yaw,pitch,cameraDistance,cameraMode,inventory:inventory.map(item=>item&&{...item}),selectedSlot,inventoryOpen,started,paused,won,ending:endingScene?{phase:endingScene.phase,win:endingScene.win,elapsed:endingScene.elapsed}:null,crystals:gems.filter(g=>g.got).length});
 </script></body></html>

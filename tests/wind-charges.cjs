@@ -30,7 +30,7 @@ assert(!a.windPush({x:302,y:0,z:0,hp:5},{x:300,y:.2,z:0},[{x:301,z:0,w:.1,d:1,bo
 reset();c.room={seat:'host',epoch:1,remoteWindCharges:[]};peer={x:300,y:0,z:1,epoch:2,alive:true};
 const packet={id:4,x:300,y:.2,z:0,area:'arena',epoch:2,round:1};c.room.remoteWindCharges=[{id:4}];
 assert(a.receiveWindBurst(c.room,packet));const impulse=c.player.vy;assert(!a.receiveWindBurst(c.room,packet));assert.equal(c.player.vy,impulse);assert.equal(c.room.remoteWindCharges.length,0);
-for(const bad of [{epoch:9},{round:2},{area:'world'},{x:Infinity},{y:101},{id:NaN}])assert(!a.receiveWindBurst(c.room,{...packet,id:5,...bad}));
+for(const bad of [{epoch:9},{round:2},{area:'world'},{x:Infinity},{y:361},{id:NaN}])assert(!a.receiveWindBurst(c.room,{...packet,id:5,...bad}));
 // Local impact sends its effect, with the current round and epoch.
 reset();c.room={seat:'host',epoch:1};a.throwWindCharge();a.updateWindCharges(.1);assert.equal(events[0][0],'windBurst');assert.equal(events[0][1].epoch,1);
 reset();a.throwWindCharge();c.player.area=null;a.updateWindCharges(.02);assert.equal(c.windCharges.length,0,'discard when changing areas');
