@@ -30,7 +30,7 @@ function roomView(row, seat, now) {
 
 function validPose(pose) {
   if (!pose || typeof pose !== 'object') return null;
-  const bounds = {x: 1700, y: 360, z: 1700, angle: 7, walkPhase: 7, walkBlend: 1, shieldPose: 1, swing: .45, vx: 20, vy: 120, vz: 20};
+  const bounds = {x: 1700, y: 1600, z: 1700, angle: 7, walkPhase: 7, walkBlend: 1, shieldPose: 1, swing: .45, vx: 20, vy: 260, vz: 20};
   const clean = {};
   for (const [key, limit] of Object.entries(bounds)) {
     if (pose[key] == null && ['vx','vy','vz'].includes(key)) {clean[key]=0;continue;}
