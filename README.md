@@ -4,6 +4,12 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Natural adventure scenery
+
+Sky islands have continuous rolling grass surfaces and layered, tapered rock bodies. Cottages use timber frames, pitched roofs, chimneys and windows; castles have round towers and spires, and ruins have curved arches and columns. Stone edges are chipped and softened. Distant terrain and water extend the visible horizon beyond the detailed nearby landscape.
+
+Island relief, round towers, roofs and arch openings share collision dimensions with their visible geometry. Bridge approaches remain level, and collision caches include the full region they serve. The existing world, quests, multiplayer and controls are preserved.
+
 ## Open-world expeditions
 
 - **The vast Wildwood:** the world is now 3,200 × 3,200 units, ten times wider in both directions and 100 times the previous ground area. Deterministic nearby scenery chunks keep the nature cache bounded as you travel. Five main crystals are scattered across Western Wildwood, Far Frostlands, Copper Frontier, Distant Ocean and Aurora Crown.
