@@ -4,6 +4,12 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Texture and physics update
+
+Grass, weathered stone, timber, planks, brushed metal, sand, masonry and woven fabric use distinct procedural surfaces. Vertical walls receive vertical texture coordinates; the fallback renderer has nine deterministic seamless material atlases. First-person equipment uses wood, metal and glass materials while Potato and the cute spawn eggs keep their character colors.
+
+Physics runs at 120 steps per second with bounded catch-up after a stall. Walking, jumping and dashing behave consistently across display frame rates. Grounded feet stay on the floor, small steps can be walked onto, ledges begin a real fall, accidental world overlaps can release locally, and upward movement meets sky-island cliff undersides. Ice, wet ground and sand have distinct traction; normal falling speed is bounded. Existing fall-damage thresholds, hotbar keys, air-dash cooldown and projectile inheritance remain in place.
+
 ## Natural adventure scenery
 
 All floating islands and the Cloudstep trail now sit above 600 world units. Ground observers see faint sky-hazed silhouettes. The archipelago includes twelve enormous upper islands, hundreds of smaller destinations and tiny stepping fragments up to about three potato heights wide. Clipped curved coastlines, continuous rolling grass surfaces and layered, tapered rock bodies replace tile-shaped island edges. Giant islands spread woods, ruins and settlements across their surface. Cottages use timber frames, pitched roofs, chimneys and windows; castles have round towers and spires, and ruins have curved arches and columns. Stone edges are chipped and softened. Distant terrain and water extend the visible horizon beyond the detailed nearby landscape.

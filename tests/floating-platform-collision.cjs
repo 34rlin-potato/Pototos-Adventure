@@ -31,3 +31,4 @@ player({x:third.x,y:-6.4,z:third.z},{caveLayer:a.waterfallCave});const oldRock=c
 // A head approaching from below is stopped, including a body-width edge overlap.
 for(const offset of [third.w*.8,third.w+.32]){player({x:third.x+offset,y:third.y-2.45,z:third.z},{grounded:false,vy:7.5});a.updateVertical(.035);assert(c.player.y+1.55<=third.y-.84+.001,'solid underside at offset '+offset);assert.equal(c.player.vy,0);}
 console.log('PASS: real Veilfall footprint reproduces third-island regression; all 19 sky surfaces hold standing players, fast falls and body-width edge landings at 144/60/29 FPS; undersides, nearby misses, cave interiors and ground beneath remain correct.');
+if(require.main!==module)module.exports={context:c,api:a,html};
