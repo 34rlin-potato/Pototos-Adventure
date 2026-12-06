@@ -13,7 +13,7 @@ assert(a.potatoPoseTargets({...p,swimming:true},{underwater:true}).open>.35);
 assert(a.potatoPoseTargets(p,{cozy:true}).happy>0);
 assert(a.potatoPoseTargets(p,{curious:true}).curious>0);
 a.potatoVisualPose(p,{},now);p.hp=4;now+=.02;assert(a.potatoVisualPose(p,{},now).hurt>0);p.hp=5;now+=.05;assert(a.potatoVisualPose(p,{},now).happy>0);
-for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25},{inv:.5,hp:4},{landing:1},{swimming:true,y:-2},{pvpStun:.8}]){
+for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25},{inv:.5,hp:4},{landing:1},{swimming:true,y:-2},{pvpStun:.8},...[0,1,2].map(climbSlipStyle=>({climbing:true,climbSlip:.17,climbSlipStyle,climbPhase:1.7}))]){
  const actor={...p,...pose};draws=[];now+=.05;a.hero(actor,[],0);
  assert(draws.length>15,'hero stays visible, including while hurt');
  const body=draws.find(d=>d[0]==='sphere'&&d[4]===.55&&d[5]===.73&&d[6]===.43);

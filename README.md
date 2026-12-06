@@ -24,13 +24,17 @@ Enemy levels 1–2 carry wood, 3 stone, 4 iron, 5 gold and 6+ tempered steel. He
 
 `tests/gear-bush-ai.cjs` covers item condition conservation, breakage, enemy damage wear, condition-aware loot and duplicate grants, progressive biome foliage, level gear, secondary windups / cooldowns / collision recovery and relay tier validation. The hand-model tests include sticks and every sword tier at extreme camera angles.
 
-## Branch and rock climbing
+## Climb-anywhere movement and rain slips
 
-In the open world, approach a marked branch or rock hold, face it and hold **W + Space** to grab. **W / S** (or Up / Down) climbs or descends; release movement to hold still. Press **Space** again to jump away, or **A / D** to let go. A 0.28-second detach delay prevents immediately sticking again. Natural climbing moves at 1.65 world units per second, with collision sweeps throughout the move and alternating hands / feet tied to distance climbed. Equipment remains in inventory while both hands grab.
+Face any solid tree, rock, wall, building or other collidable surface and hold **W + Space** to grab. No climb tags, marked branches, hooks or predefined routes are required. **W / S** (or Up / Down) climbs / descends; releasing movement holds position. **Space** jumps off, and **A / D** lets go. Re-grabbing has a 0.28-second delay. Equipment remains stored while the hands grip.
 
-Ordinary forest trees have taller trunks and climbable branch forks at 2.3-unit intervals, with visible pale grip wraps. Large natural boulders have protruding ledges and hand marks. The visible branch / shelf anchors also provide foot support. Boulder sides are solid; a high rock's top cannot become the player's ground height until actually reached. Blocked climbs and mantles stop before the obstruction, and climbing releases on stun. Multiplayer carries the same climbing pose and gait.
+Forward body probes refine the nearest collision surface and neighboring rays estimate its normal. Movement follows that surface gradually at 1.65 units per second, with bounded sideways adjustment and body sweeps throughout. Downward support probes find an actual top before a paced mantle. Overhangs and low ceilings block the body; moving or missing surfaces release the grip. These queries share walking collision, so visible branch forks and rock shelves can remain scenery / foot support without defining climb routes. First-person views retain nearby tree geometry while third-person camera cutaways still work.
 
-Foot-height obstacles up to 0.5 units step automatically with head clearance. Forward movement over 0.5–1.0-unit obstacles uses a paced low clamber when clear. Taller obstacles require a jump and reachable ledge. Generic mantles are collision checked rather than interpolating through ceilings. Existing arena ladders, sky launches and the canopy-chest platform remain available.
+During exposed **Rain** weather, climbing triggers a brief downward slip every **2 seconds**. Each slip moves about 0.95 units over 0.34 seconds, cycles through three hand / body recovery poses and sheds water droplets. Upward progress resumes between slips. Dry weather cancels the slide and resets its timer; roofs and eaves provide shelter, and indoor / pocket areas do not receive rain slips. The existing rain streaks and wet-surface shading remain in use. Multiplayer transmits bounded slip timing and style alongside climbing pose and position.
+
+Foot-height obstacles up to 0.5 units still step automatically with head clearance. Forward movement over 0.5–1.0-unit obstacles uses a paced low clamber; taller obstacles require a jump or surface grab. Existing arena ladders, sky launches and the canopy platform remain available.
+
+`tests/natural-climbing.cjs` verifies unmarked surfaces at arbitrary tree angles / heights, curved rocks, plain walls, swept ascent / mantles at 30/60/144 FPS, release, headroom and missing surfaces. `tests/surface-rain.cjs` checks two-second timing, bounded slide distance, dry cancellation, shelter, uphill recovery, indoor exclusion and network value bounds. Hand and character render tests include all three slip styles.
 
 ## Survival adventure update
 

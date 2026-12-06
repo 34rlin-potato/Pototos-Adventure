@@ -44,6 +44,8 @@ function validPose(pose) {
   clean.climbing = Boolean(pose.climbing);
   clean.climbPhase = Number.isFinite(pose.climbPhase) ? Math.max(0, Math.min(100000, pose.climbPhase)) : 0;
   clean.climbMoving = Boolean(pose.climbMoving);
+  clean.climbSlip = Number.isFinite(pose.climbSlip) ? Math.max(0,Math.min(.34,pose.climbSlip)) : 0;
+  clean.climbSlipStyle = Number.isInteger(pose.climbSlipStyle) ? Math.max(0,Math.min(2,pose.climbSlipStyle)) : 0;
   clean.gliding = Boolean(pose.gliding);
   clean.cosmetic = ['classic','sunny','moon','bloom','royal'].includes(pose.cosmetic) ? pose.cosmetic : 'classic';
   clean.emote = ['wave','cheer','twirl'].includes(pose.emote) ? pose.emote : null;

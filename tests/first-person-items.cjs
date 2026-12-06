@@ -50,6 +50,8 @@ for(const pose of poses){
  const solo=frameDraws('sword').length;
  for(const id of ['bow','meat','potion','shield'])assert(frameDraws('sword',id).length>solo+1,'offhand '+id+' includes its model');
 }
+for(const style of [0,1,2]){Object.assign(c.player,{climbing:true,climbSlip:.17,climbSlipStyle:style,climbPhase:1.8});const slipping=frameDraws(null);assert(slipping.every(d=>d.matrix.every(Number.isFinite)));assert(slipping.length>=4);}
+c.player.climbing=null;c.player.climbSlip=0;
 c.player.bowDraw=null;c.player.swing=0;
 c.yaw=c.pitch=0;const restingFist=frameDraws(null);
 c.player.attackType='punch';c.player.swing=.14;const punchingFist=frameDraws(null);
