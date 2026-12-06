@@ -11,7 +11,7 @@ assert(c.models.bay.v.some((v,i)=>i%3===2&&v===1),'window projects beyond its wa
 const h={x:0,z:0,w:3.3,d:2.5,h:2.8,wall:[.74,.68,.56],roof:[.32,.41,.38]},parts=c.cottageParts(h.w,h.d,h.h,h.wall,h.roof,3),roof=parts.find(s=>s.part==='roof'),gable=parts.find(s=>s.part==='gable');
 assert.equal(roof.profile,'swept');assert(roof.w>h.w+.6);assert(parts.some(s=>s.mesh==='bay'));assert(parts.some(s=>s.part==='porch-roof'));assert.equal(parts.filter(s=>s.part==='porch-post').length,2);
 // The curved end wall meets the actual underside instead of leaving a triangular gap.
-const m=c.scenerySweptGable(gable.sweepRatio);for(let i=0;i<m.v.length;i+=3){const x=m.v[i]*gable.w,y=gable.y-gable.h+m.v[i+1]*gable.h*2,roofUnder=roof.y-roof.h+(Math.pow(1-Math.abs(x/roof.w),.78)-.075)*roof.h*2;assert(y<=roofUnder+.015,'gable stays below curved shell');}
+const m=c.scenerySweptGable(gable.sweepRatio,gable.gableLift||0);for(let i=0;i<m.v.length;i+=3){const x=m.v[i]*gable.w,y=gable.y-gable.h+m.v[i+1]*gable.h*2,roofUnder=roof.y-roof.h+(Math.pow(1-Math.abs(x/roof.w),.78)-.075)*roof.h*2;assert(y<=roofUnder+.015,'gable stays below curved shell');}
 for(const b of a.naturalShapeBoxes(roof)){const x=b.x-roof.x,u=x/roof.w,y=roof.y-roof.h+Math.pow(1-Math.abs(u),.78)*roof.h*2;assert(Math.abs(b.top-y)<1e-8,'roof contact follows curved profile');}
 // Projecting windows keep facing out after all quarter turns and anisotropic site scaling.
 for(const turn of [0,1,2,3]){

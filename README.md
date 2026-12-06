@@ -4,6 +4,12 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Joined houses, doors and village walking
+
+House walls now render as one welded shell with proper door and window openings, replacing separate beveled wall blocks. Wall corners and curved roof joints are sealed while interiors remain usable. Aim at a door and press **G** to open or close it. Doors swing on hinges, block the doorway when closed, leave it clear when open, and synchronize in multiplayer. Residents open their own door when approaching; closing a door cannot trap the player inside its panel.
+
+Villagers walk by distance at a normal pace and wait when they arrive, instead of spreading short trips across long schedule slots. Generated village keepers also move faster, with smooth transitions to rest. Walking animations follow the new pace.
+
 ## Adventure architecture models
 
 Actual scenery meshes now give cottages broad curved roofs, fitted curved gables, projecting bay windows and supported covered porches. Generated house heights stay within believable proportions. Camps use draped canvas with curved frames. Ancient columns have narrowed shafts and chipped capitals, tower spires have curved profiles, and grotto walls and ceilings are sculpted rock masses. Roof and rock collision profiles follow the new forms; approach routes clear the new porch posts. This changes geometry and construction while preserving the existing materials and inventory artwork.

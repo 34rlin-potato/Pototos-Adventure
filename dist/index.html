@@ -1078,14 +1078,14 @@ function scenerySculptedRoof(style='swept'){
  for(const side of [-1,1])b.face([[side,0,-1],[side,0,1],[side,-thick,1],[side,-thick,-1]],[side,0,0]);return b.build();
 }
 const sweptGableModels=new Map();
-function scenerySweptGable(ratio){
- const key=Math.round(ratio*10000);if(sweptGableModels.has(key))return sweptGableModels.get(key);const b=sceneryMeshBuilder(),n=24;
+function scenerySweptGable(ratio,lift=0){
+ const key=Math.round(ratio*10000)+','+Math.round(lift*10000);if(sweptGableModels.has(key))return sweptGableModels.get(key);const b=sceneryMeshBuilder(),n=24;
  for(let i=0;i<n;i++){
-  const x=-1+2*i/n,q=x+2/n,y=sceneryRoofProfile(x*ratio)-.075,top=sceneryRoofProfile(q*ratio)-.075,dx=q-x,dy=top-y,len=Math.hypot(dx,dy);
+  const x=-1+2*i/n,q=x+2/n,y=sceneryRoofProfile(x*ratio)-.075+lift,top=sceneryRoofProfile(q*ratio)-.075+lift,dx=q-x,dy=top-y,len=Math.hypot(dx,dy);
   for(const side of [-1,1])b.face([[x,0,side],[q,0,side],[q,top,side],[x,y,side]],[0,0,side]);
   b.face([[x,y,-1],[q,top,-1],[q,top,1],[x,y,1]],[-dy/len,dx/len,0]);
  }
- for(const side of [-1,1])b.face([[side,0,-1],[side,sceneryRoofProfile(ratio)-.075,-1],[side,sceneryRoofProfile(ratio)-.075,1],[side,0,1]],[side,0,0]);
+ for(const side of [-1,1])b.face([[side,0,-1],[side,sceneryRoofProfile(ratio)-.075+lift,-1],[side,sceneryRoofProfile(ratio)-.075+lift,1],[side,0,1]],[side,0,0]);
  b.face([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],[0,-1,0]);const m=b.build();sweptGableModels.set(key,m);return m;
 }
 function sceneryLathedMesh(kind){
@@ -1113,6 +1113,42 @@ function sceneryCavernMesh(){
   b.face([[0,0,-1],point(i,0,false),point(i+1,0,false)],[0,0,-1]);b.face([[0,0,-.999],point(i,0,false).map((v,j)=>j===2?-.999:v),point(i+1,0,false).map((v,j)=>j===2?-.999:v)],[0,0,1]);
  }
  for(const side of [-1,1])b.face([[side,0,-1],[side,0,1],[side*.68,0,1],[side*.68,0,-1]],[0,-1,0]);return b.build();
+}
+
+const cottageShellCache=new Map();
+function cottageWallMesh(w,d,h,mask=15){
+ const key=[w,d,h,mask].join(',');if(cottageShellCache.has(key))return cottageShellCache.get(key);
+ const b=sceneryMeshBuilder(),door=.94,height=Math.min(2.1,h-.15),cy=Math.min(h*.58,1.8),wy=Math.min(.48,h*.19),depth=.28;
+ const panel=(axis,sign,half,outer,inner,holes,innerHalf)=>{
+  const point=(u,y,v)=>axis===2?[u,y,v]:[v,y,u],normal=axis===2?[0,0,sign]:[sign,0,0];
+  const us=[...new Set([-half,half,...holes.flatMap(q=>[q[0],q[1]])])].sort((a,b)=>a-b),ys=[...new Set([0,h,...holes.flatMap(q=>[q[2],q[3]])])].sort((a,b)=>a-b);
+  for(let i=1;i<us.length;i++)for(let j=1;j<ys.length;j++){
+   const a=us[i-1],c=us[i],lo=ys[j-1],hi=ys[j],u=(a+c)/2,y=(lo+hi)/2;
+   if(holes.some(q=>u>q[0]&&u<q[1]&&y>q[2]&&y<q[3]))continue;
+   b.face([point(a,lo,outer),point(c,lo,outer),point(c,hi,outer),point(a,hi,outer)],normal);
+   const x=Math.max(a,-innerHalf),z=Math.min(c,innerHalf);if(z>x)b.face([point(x,lo,inner),point(z,lo,inner),point(z,hi,inner),point(x,hi,inner)],normal.map(v=>-v));
+  }
+  for(const [a,c,lo,hi] of holes){
+   for(const [u,side] of [[a,1],[c,-1]])b.face([point(u,lo,outer),point(u,hi,outer),point(u,hi,inner),point(u,lo,inner)],axis===2?[side,0,0]:[0,0,side]);
+   for(const [y,side] of [[lo,1],[hi,-1]])b.face([point(a,y,outer),point(c,y,outer),point(c,y,inner),point(a,y,inner)],[0,side,0]);
+  }
+ };
+ const frontHoles=[[-door,door,0,height],...[-1,1].map(side=>{const x=side*(w+door)/2;return [x-.56,x+.56,cy-wy,cy+wy];})],sideHole=[[-.56,.56,cy-wy,cy+wy]];
+ if(mask&1)panel(2,1,w,d+.14,d-.14,frontHoles,w-depth);
+ if(mask&2)panel(2,-1,w,-d-.14,-d+.14,[],w-depth);
+ if(mask&4)panel(0,-1,d+.14,-w,-w+depth,sideHole,d-.14);
+ if(mask&8)panel(0,1,d+.14,w,w-depth,sideHole,d-.14);
+ const outer=[[-w,-d-.14],[w,-d-.14],[w,d+.14],[-w,d+.14]],inner=[[-w+depth,-d+.14],[w-depth,-d+.14],[w-depth,d-.14],[-w+depth,d-.14]];
+ for(const [y,side] of [[0,-1],[h,1]])for(let i=0;i<4;i++)b.face([[...outer[i]],[...outer[(i+1)%4]],[...inner[(i+1)%4]],[...inner[i]]].map(q=>[q[0],y,q[1]]),[0,side,0]);
+ // Weld all adjoining faces within each normal group; no per-block bevels or gaps.
+ const raw=b.build(),vertices=[],normals=[],indices=[],pool=new Map();
+ for(const old of raw.i){const p=raw.v.slice(old*3,old*3+3),n=raw.n.slice(old*3,old*3+3),key=p.map(v=>v.toFixed(7)).concat(n).join(',');let i=pool.get(key);if(i==null){i=vertices.length/3;pool.set(key,i);vertices.push(...p);normals.push(...n);}indices.push(i);}
+ if(typeof gl!=='undefined'&&!software)for(const k of ['a','b','c'])if(raw[k])gl.deleteBuffer(raw[k]);
+ const model=mesh(vertices,normals,indices);cottageShellCache.set(key,model);
+ if(cottageShellCache.size>96){const old=cottageShellCache.keys().next().value,m=cottageShellCache.get(old);if(typeof gl!=='undefined'&&!software)for(const k of ['a','b','c'])if(m[k])gl.deleteBuffer(m[k]);cottageShellCache.delete(old);}return model;
+}
+function cottageViewMask(inside,angle=0){
+ if(!inside)return 15;let mask=14;if(Math.sin(angle)>.2)mask&=~8;if(Math.sin(angle)<-.2)mask&=~4;if(Math.cos(angle)<-.2)mask&=~2;return mask;
 }
 
 const sceneryModels={stone:softenedStoneMesh(true),timber:softenedStoneMesh(false),cylinder:sceneryRoundMesh(),cone:sceneryRoundMesh(true),arch:sceneryArchMesh(),roof:sceneryRoofMesh(),gable:sceneryGableMesh(),lid:sceneryLidMesh(),swept:scenerySculptedRoof(),canvas:scenerySculptedRoof('canvas'),pillar:sceneryLathedMesh('pillar'),rock:sceneryLathedMesh('rock'),spire:sceneryLathedMesh('spire'),bay:sceneryBayMesh(),cavern:sceneryCavernMesh()};
@@ -1755,8 +1791,8 @@ function drawVillager(x,y,z,clothes,profession='Guide',motion=null){
     draw(m,x+px*co+pz*si,y+py,z-px*si+pz*co,sx,sy,sz,color,facing,0,material,roll);
   }
   for(const side of [-1,1]){
-    part(cube,side*.145,.34,motion?.walk?Math.sin(time*7)*side*.12:0,.103,.26,.12,dark);
-    part(cube,side*.145,.085,.055+(motion?.walk?Math.sin(time*7)*side*.12:0),.125,.085,.19,leather,2);
+    part(cube,side*.145,.34,motion?.walk?Math.sin(motion?.stridePhase??time*7)*side*.17:0,.103,.26,.12,dark);
+    part(cube,side*.145,.085,.055+(motion?.walk?Math.sin(motion?.stridePhase??time*7)*side*.17:0),.125,.085,.19,leather,2);
     part(cube,side*.39,.94+breathe,.005,.108,.22,.13,clothes,5,side*.09);
     part(cube,side*.40,.66+breathe,.025,.075,.13,.08,skin);
     part(sphere,side*.40,.53+breathe,.04,.09,.105,.088,skin);
@@ -3130,6 +3166,7 @@ const FRIEND_HOMES=[
 ];
 let exploration={shared:{version:0,skyProgress:0,skyOpen:false,tideProgress:0,tideOpen:false,secretOpen:false},local:{}};
 function resetExploration(){
+ if(typeof houseDoorStates!=='undefined'){houseDoorStates.clear();houseDoorMotion.clear();}
  exploration={shared:{version:0,skyProgress:0,skyOpen:false,tideProgress:0,tideOpen:false,secretOpen:false},local:{skyBits:0,relic:false,accepted:{},claimed:{},chests:{},checkpoint:0,skyActive:false}};
  discover('The Cloudlift','A spiral of wind west of Veilfall, near the Sky marker. G rides up; G at its sky anchor returns to the ground.');
  discover('Moonblue Ruins','Dive at the Ruins map marker, east of the ocean crystal. Read the shell mosaic and listen in order.');
@@ -3139,7 +3176,7 @@ function resetExploration(){
 }
 let explorationBoxCache=null;
 function explorationBoxes(x=player.x,z=player.z,level=player.y??0){
- const key=Math.floor(x/64)+','+Math.floor(z/64)+','+Math.floor(level/16)+':'+(Number(exploration.shared.tideOpen)+2*Number(exploration.shared.secretOpen));if(explorationBoxCache?.key===key)return explorationBoxCache.boxes;
+ const key=Math.floor(x/64)+','+Math.floor(z/64)+','+Math.floor(level/16)+':'+(Number(exploration.shared.tideOpen)+2*Number(exploration.shared.secretOpen));if(explorationBoxCache?.key===key)return [...explorationBoxCache.boxes,...(typeof houseDoorBoxes==='function'?houseDoorBoxes(x,z,level):[])];
  const boxes=[],cx=Math.floor(x/64)*64+32,cz=Math.floor(z/64)*64+32,cy=Math.floor(level/16)*16+8;const box=(x,y,z,w,h,d,kind)=>boxes.push({x,z,w,d,bottom:y-h,top:y+h,kind});
  for(const p of frontierSkyNear(cx,cz,120))if(Math.abs(p.y-cy)<30)boxes.push(...expeditionDeck(p).filter(b=>Math.abs(b.x-cx)<68&&Math.abs(b.z-cz)<68));
  boxes.push(...mountainBoxes(),...expeditionBoxes(cx,cz,cy));
@@ -3164,7 +3201,7 @@ function explorationBoxes(x=player.x,z=player.z,level=player.y??0){
   for(const side of [-1,1])box(h.x+side*(h.w+1.1)/2,floor+1.65,h.z+h.d,(h.w-1.1)/2,1.5,.15,'cottage-wall');
   box(h.x,floor+3.25,h.z,h.w+.25,.2,h.d+.25,'cottage-roof');
  }
- explorationBoxCache={key,boxes};return boxes;
+ explorationBoxCache={key,boxes};return [...boxes,...(typeof houseDoorBoxes==='function'?houseDoorBoxes(x,z,level):[])];
 }
 function explorationSolid(x,y,z,height=1.55,pad=.35){
  return frontierSkyNear(x,z,90).some(p=>skyRockSolid(p,x,y,z,height,pad))||explorationBoxes(x,z,y).some(b=>Math.abs(x-b.x)<b.w+pad&&Math.abs(z-b.z)<b.d+pad&&(!b.site||skyContains(b.site,x,z,pad))&&(!b.round||((x-b.x)/(b.w+pad))**2+((z-b.z)/(b.d+pad))**2<1)&&y<(b.site?skyTopHeight(b.site,x,z):b.top)-((b.kind==='sky-bridge'||b.kind==='sky')?.25:.045)&&y+height>b.bottom+.035);
@@ -3206,11 +3243,13 @@ function residentPose(house){
  else if(phase<285){points=[plaza];t=0;activity='chatting in the plaza';}
  else if(phase<330){points=[...road].reverse().concat([home]);t=(phase-285)/45;activity='heading home';}
  else{points=[home];t=0;activity='sleeping at home';}
- const pose=pathPose(points,t);return {...pose,y:surfaceHeight(pose.x,pose.z)+.26,activity,sleeping:phase>=330,seed:i};
+ const length=points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0),duration=phase<35?35:phase<85?20:phase<255?35:45,speed=Math.max(1.8,length/duration);
+ if(length>0)t=Math.min(1,t*duration*speed/length);const pose=pathPose(points,t);return {...pose,y:surfaceHeight(pose.x,pose.z)+.26,walkSpeed:pose.walk?speed:0,stridePhase:phase*speed*4.2,activity:!pose.walk&&activity.startsWith('walking')?'resting at the destination':activity,sleeping:phase>=330,seed:i};
 }
 function friendlyNearby(){return FRIEND_HOMES.find(h=>{const p=residentPose(h);return nearExplore(p,2.5);});}
 function explorationRegion(){if(player.area||player.caveLayer)return '';const site=expeditionAt();if(site)return site.name;if(player.y>633&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
 function explorationPrompt(){
+ const door=typeof nearestHouseDoor==='function'?nearestHouseDoor():null;if(door)return 'G · '+(houseDoorTarget(door)?'Close':'Open')+' door';
  const expedition=expeditionPrompt();if(expedition)return expedition;const vast=vastPrompt();if(vast)return vast;
  if(player.area||player.caveLayer)return '';
  const friend=friendlyNearby();if(friend)return 'G · Talk to '+friend.merchant.name+' · '+residentPose(friend).activity;
@@ -3314,13 +3353,13 @@ function updateExploration(dt){
 
 function drawVillageFriend(h,p){
  const angle=p.walk?p.angle:Math.atan2(player.x-p.x,player.z-p.z),co=Math.cos(angle),si=Math.sin(angle),egg=h.id==='egg';
- const bob=p.sleeping?0:p.walk?Math.abs(Math.sin(time*7+p.seed))*.10:Math.sin(time*2+p.seed)*.025;
+ const bob=p.sleeping?0:p.walk?Math.abs(Math.sin(p.stridePhase??time*7+p.seed))*.10:Math.sin(time*2+p.seed)*.025;
  const y=p.y+bob,body=egg?[.99,.96,.86]:[.38,.76,.94],ink=[.12,.25,.31];
  function part(m,x,dy,z,sx,sy,sz,color){draw(m,p.x+x*co+z*si,y+dy,p.z-x*si+z*co,sx,sy,sz,color,angle);}
  part(sphere,0,.64,0,egg?.48:.51,egg?.63:.49,.40,body);
  if(!egg){part(sphere,-.05,1.02,-.015,.28,.30,.25,body);part(sphere,-.10,1.24,-.025,.12,.18,.13,body);}
  for(const side of [-1,1]){
-  part(sphere,side*.24,.075,Math.sin(time*7)*side*(p.walk?.08:0),.13,.075,.18,egg?[.89,.67,.38]:[.29,.61,.83]);
+  part(sphere,side*.24,.075,Math.sin(p.stridePhase??time*7)*side*(p.walk?.13:0),.13,.075,.18,egg?[.89,.67,.38]:[.29,.61,.83]);
   if(egg)part(sphere,side*.48,.58,.04,.10,.16,.10,body);
   part(sphere,side*.16,.74,.371,.047,p.sleeping?.013:.066,.025,ink);
   if(!p.sleeping)part(sphere,side*.15,.76,.391,.014,.019,.011,[1,1,1]);
@@ -3386,8 +3425,8 @@ function naturalShapeBoxes(s){const base={x:s.x,z:s.z,w:s.w,d:s.d,bottom:s.y-s.h
 }if(s.mesh==='rock'){
  const levels=[[-1,.70],[-.74,.94],[-.18,1],[.34,.89],[.74,.61],[1,.23]],radius=y=>{for(let i=1;i<levels.length;i++)if(y<=levels[i][0]){const a=levels[i-1],b=levels[i],t=(y-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}return .23;},out=[];
  for(let i=0;i<24;i++){const low=-1+i/12,high=low+1/12,r=Math.max(radius(low),radius(high))*1.055;out.push({...base,w:base.w*r,d:base.d*r,bottom:s.y+low*s.h,top:s.y+high*s.h,round:true});}return out;
-}if(s.mesh==='cone'){const out=[];for(let i=0;i<12;i++){const t=i/12,scale=s.profile==='bell'?Math.pow(1-t,1.15)*(1+.12*Math.sin(Math.PI*t)):1-t;out.push({...base,w:base.w*scale,d:base.d*scale,bottom:base.bottom+(base.top-base.bottom)*t,top:base.bottom+(base.top-base.bottom)*(i+1)/12,round:true});}return out;}if(!['roof','arch','gable'].includes(s.mesh))return [base];const alongZ=Math.abs(Math.sin(s.angle||0))>.5,out=[],half=alongZ?s.d:s.w;for(let i=0;i<16;i++){const u=-1+(i+.5)/8,edge=Math.min(1,Math.abs(u)+1/16),inner=Math.sqrt(Math.max(0,.74*.74-edge*edge)),outer=Math.sqrt(Math.max(0,1-u*u)),top=s.mesh==='roof'||s.mesh==='gable'?(s.profile==='swept'?Math.pow(1-Math.min(1,Math.abs(u)*(s.sweepRatio||1)),.78)-(s.mesh==='gable'?.075:0):s.profile==='canvas'?Math.max(0,1-Math.abs(u)-.18*Math.sin(Math.PI*Math.abs(u))):1-Math.abs(u)):outer,bottom=s.mesh==='roof'?Math.max(0,top-(s.profile==='canvas'?.025:s.profile==='swept'?.075:.065)):s.mesh==='gable'?0:inner;out.push({...base,x:s.x+(alongZ?0:u*half),z:s.z+(alongZ?u*half:0),w:alongZ?s.w:half/16+.01,d:alongZ?half/16+.01:s.d,bottom:s.y-s.h+bottom*s.h*2,top:s.y-s.h+top*s.h*2});}return out;}
-function drawNaturalShape(s){const swap=Math.abs(Math.sin(s.angle||0))>.5;if(s.mesh==='cavern'){draw(sceneryModels.cavern,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(s.mesh==='bay'){draw(sceneryModels.bay,s.x,s.y,s.z,swap?s.d:s.w,s.h,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(['roof','arch','gable'].includes(s.mesh)){draw(s.mesh==='roof'?(s.profile==='swept'?sceneryModels.swept:s.profile==='canvas'?sceneryModels.canvas:sceneryModels.roof):s.mesh==='gable'?(s.profile==='swept'?scenerySweptGable(s.sweepRatio):sceneryModels.gable):sceneryModels.arch,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}const model=s.mesh==='sphere'?sphere:s.mesh==='canopy'?canopyMesh:software&&s.mesh==='timber'&&s.part&&Math.min(s.w,s.h,s.d)<.09?cube:s.mesh==='cone'&&s.profile==='bell'?sceneryModels.spire:sceneryModels[s.mesh]||sceneryModels.stone;draw(model,s.x,s.y,s.z,s.w,s.h,s.d,s.color,s.angle||0,s.mesh==='canopy'?.035:0,s.mat,s.roll||0,s.tilt||0);}
+}if(s.mesh==='cone'){const out=[];for(let i=0;i<12;i++){const t=i/12,scale=s.profile==='bell'?Math.pow(1-t,1.15)*(1+.12*Math.sin(Math.PI*t)):1-t;out.push({...base,w:base.w*scale,d:base.d*scale,bottom:base.bottom+(base.top-base.bottom)*t,top:base.bottom+(base.top-base.bottom)*(i+1)/12,round:true});}return out;}if(!['roof','arch','gable'].includes(s.mesh))return [base];const alongZ=Math.abs(Math.sin(s.angle||0))>.5,out=[],half=alongZ?s.d:s.w;for(let i=0;i<16;i++){const u=-1+(i+.5)/8,edge=Math.min(1,Math.abs(u)+1/16),inner=Math.sqrt(Math.max(0,.74*.74-edge*edge)),outer=Math.sqrt(Math.max(0,1-u*u)),top=s.mesh==='roof'||s.mesh==='gable'?(s.profile==='swept'?Math.pow(1-Math.min(1,Math.abs(u)*(s.sweepRatio||1)),.78)-(s.mesh==='gable'?.075:0)+(s.gableLift||0):s.profile==='canvas'?Math.max(0,1-Math.abs(u)-.18*Math.sin(Math.PI*Math.abs(u))):1-Math.abs(u)):outer,bottom=s.mesh==='roof'?Math.max(0,top-(s.profile==='canvas'?.025:s.profile==='swept'?.075:.065)):s.mesh==='gable'?0:inner;out.push({...base,x:s.x+(alongZ?0:u*half),z:s.z+(alongZ?u*half:0),w:alongZ?s.w:half/16+.01,d:alongZ?half/16+.01:s.d,bottom:s.y-s.h+bottom*s.h*2,top:s.y-s.h+top*s.h*2});}return out;}
+function drawNaturalShape(s){if(s.hidden)return;if(s.mesh==='houseShell'){draw(cottageWallMesh(s.shapeW,s.shapeD,s.shapeH),s.x,s.y-s.h,s.z,s.scaleX,s.scaleY,s.scaleZ,s.color,s.angle,0,5);return;}const swap=Math.abs(Math.sin(s.angle||0))>.5;if(s.mesh==='cavern'){draw(sceneryModels.cavern,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(s.mesh==='bay'){draw(sceneryModels.bay,s.x,s.y,s.z,swap?s.d:s.w,s.h,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(['roof','arch','gable'].includes(s.mesh)){draw(s.mesh==='roof'?(s.profile==='swept'?sceneryModels.swept:s.profile==='canvas'?sceneryModels.canvas:sceneryModels.roof):s.mesh==='gable'?(s.profile==='swept'?scenerySweptGable(s.sweepRatio,s.gableLift||0):sceneryModels.gable):sceneryModels.arch,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}const model=s.mesh==='sphere'?sphere:s.mesh==='canopy'?canopyMesh:software&&s.mesh==='timber'&&s.part&&Math.min(s.w,s.h,s.d)<.09?cube:s.mesh==='cone'&&s.profile==='bell'?sceneryModels.spire:sceneryModels[s.mesh]||sceneryModels.stone;draw(model,s.x,s.y,s.z,s.w,s.h,s.d,s.color,s.angle||0,s.mesh==='canopy'?.035:0,s.mat,s.roll||0,s.tilt||0);}
 // A clipped coastline mesh is shared by grass rendering and physical foot support.
 function skyCoast(p){
  const g=expeditionGeometry(p);if(g.coast)return g.coast;const n=p.fragment?24:80,phase=(p.seed||47)*.001;
@@ -3468,6 +3507,75 @@ function expeditionKind(p){return p.vast?p.theme:p.type;}
 function expeditionSafe(p){return ['village','orchard','blossom','workshop','library','lantern','aviary'].includes(expeditionKind(p));}
 function expeditionAt(actor=player){if(actor.area||actor.caveLayer)return null;const sky=frontierSkyNear(actor.x,actor.z,40).find(p=>!p.fragment&&Math.abs(actor.x-p.x)<p.w+3&&Math.abs(actor.z-p.z)<p.d+3&&Math.abs(actor.y-p.y)<12);if(sky)return sky;return expeditionSitesNear(actor.x,actor.z,38).find(p=>Math.hypot(actor.x-p.x,actor.z-p.z)<p.r&&Math.abs(actor.y-expeditionFloor(p))<12)||null;}
 // Shared architectural parts give old landmarks and generated settlements the same craft.
+const houseDoorStates=new Map(),houseDoorMotion=new Map();
+let lastHouseDoorUse=-Infinity;
+function nativeHouseDoor(h,floor=surfaceHeight(h.x,h.z)){
+ return {key:'native:'+(h.id||h.x+','+h.z),x:h.x,z:h.z+h.d+.14,y:floor+.24,width:1.76,height:Math.min(2.1,(h.h||3)-.15)-.27,turn:0,native:h};
+}
+function houseDoorsNear(x,z,level,range=18){
+ const out=[];for(const h of [...(typeof villageBuildings==='undefined'?[]:villageBuildings),...(typeof FRIEND_HOMES==='undefined'?[]:FRIEND_HOMES)]){
+  if(Math.hypot(h.x-x,h.z-z)>range+5)continue;const d=nativeHouseDoor(h);if(Math.abs(d.y-level)<5)out.push(d);
+ }
+ if(typeof expeditionNearby==='function')for(const p of expeditionNearby(x,z,range)){
+  if(Math.abs(expeditionFloor(p)-level)>8)continue;for(const d of expeditionGeometry(p).doors||[])if(Math.hypot(d.x-x,d.z-z)<range+5)out.push(d);
+ }return out;
+}
+function houseDoorTarget(d){
+ if(d.native){const p=residentPose(d.native);if(Math.hypot(p.x-d.x,p.z-d.z)<1.8&&Math.abs(p.y-d.y)<1)return true;}
+ return houseDoorStates.get(d.key)===true;
+}
+function houseDoorProgress(d){
+ const target=houseDoorTarget(d)?1:0,now=performance.now();let motion=houseDoorMotion.get(d.key);
+ if(!motion){motion={from:target,to:target,at:now};houseDoorMotion.set(d.key,motion);}
+ const value=m=>m.from+(m.to-m.from)*Math.min(1,Math.max(0,(now-m.at)/260));
+ if(motion.to!==target){motion={from:value(motion),to:target,at:now};houseDoorMotion.set(d.key,motion);}
+ return value(motion);
+}
+function houseDoorPose(d,collision=false){
+ const progress=collision?Number(houseDoorTarget(d)):houseDoorProgress(d),angle=d.turn+progress*Math.PI/2,rx=Math.cos(d.turn),rz=Math.sin(d.turn),ux=Math.cos(angle),uz=Math.sin(angle);
+ return {x:d.x-rx*d.width/2+ux*d.width/2,z:d.z-rz*d.width/2+uz*d.width/2,y:d.y+d.height/2,angle:-angle,w:Math.abs(ux)*d.width/2+Math.abs(uz)*.06,d:Math.abs(uz)*d.width/2+Math.abs(ux)*.06,bottom:d.y,top:d.y+d.height};
+}
+function houseDoorBoxes(x,z,level){return houseDoorsNear(x,z,level,6).map(d=>({...houseDoorPose(d,true),kind:'house-door',doorKey:d.key}));}
+function drawHouseDoor(d){
+ const p=houseDoorPose(d),ux=Math.cos(-p.angle),uz=Math.sin(-p.angle),nx=-uz,nz=ux,wood=[.43,.29,.18],trim=[.57,.41,.24];
+ draw(sceneryModels.timber,p.x,p.y,p.z,d.width/2,d.height/2,.055,wood,p.angle,0,2);
+ for(const side of [-1,1])draw(sceneryModels.timber,p.x+nx*.058,p.y+side*d.height*.24,p.z+nz*.058,d.width*.36,d.height*.18,.024,trim,p.angle,0,2);
+ draw(sphere,p.x+ux*d.width*.34+nx*.10,p.y-d.height*.04,p.z+uz*d.width*.34+nz*.10,.045,.045,.045,[.76,.62,.32],0,0,7);
+}
+function nearestHouseDoor(){
+ if(player.area||player.caveLayer)return null;let best=null,distance=2.5;
+ for(const d of houseDoorsNear(player.x,player.z,player.y,3)){
+  const range=Math.hypot(d.x-player.x,d.z-player.z);if(range>=distance||Math.abs(d.y-player.y)>1.3)continue;
+  const view=[-Math.sin(yaw),-Math.cos(yaw)],toward=(d.x-player.x)*view[0]+(d.z-player.z)*view[1];if(range>.8&&toward<range*.3)continue;best=d;distance=range;
+ }return best;
+}
+function setHouseDoor(key,open){
+ if(typeof key!=='string'||key.length>110||typeof open!=='boolean')return false;
+ if(houseDoorStates.size>=4096&&!houseDoorStates.has(key))return false;if(houseDoorStates.get(key)===open)return true;
+ const now=performance.now(),motion=houseDoorMotion.get(key),from=motion?motion.from+(motion.to-motion.from)*Math.min(1,Math.max(0,(now-motion.at)/260)):Number(houseDoorStates.get(key)===true);
+ houseDoorMotion.set(key,{from,to:Number(open),at:now});houseDoorStates.set(key,open);return true;
+}
+function interactHouseDoor(){
+ if(!started||paused||won)return false;const d=nearestHouseDoor();if(!d)return false;
+ const now=performance.now();if(now-lastHouseDoorUse<240)return true;lastHouseDoorUse=now;
+ const open=!houseDoorTarget(d),rx=Math.cos(d.turn),rz=Math.sin(d.turn),dx=player.x-d.x,dz=player.z-d.z;
+ if(!open&&Math.abs(dx*rx+dz*rz)<d.width/2+.3&&Math.abs(-dx*rz+dz*rx)<.48){toast('Step clear of the doorway to close it.');return true;}
+ houseDoorProgress(d);setHouseDoor(d.key,open);if(guestWorld())roomEvent('houseDoor',d.key,open,room.epoch);toast(open?'Door opened':'Door closed');return true;
+}
+function houseDoorSnapshot(){
+ const wanted=new Set(houseDoorsNear(player.x,player.z,player.y,55).map(d=>d.key)),peer=room?.latestPose;
+ if(peer?.area==='world')for(const d of houseDoorsNear(peer.x,peer.z,peer.y,55))wanted.add(d.key);
+ return [...houseDoorStates].filter(([key])=>wanted.has(key)).slice(0,128);
+}
+function receiveHouseDoorSnapshot(rows){if(!Array.isArray(rows))return;for(const row of rows.slice(0,128))if(Array.isArray(row)&&row.length===2)setHouseDoor(...row);}
+function receiveHouseDoorEvent(session,type,args){
+ if(type==='houseDoorState'){if(session.seat==='guest'&&args[2]===session.epoch)setHouseDoor(args[0],args[1]);return true;}
+ if(type!=='houseDoor')return false;if(session.seat!=='host')return true;
+ const [key,open,epoch]=args,p=session.latestPose;if(!p?.alive||p.area!=='world'||epoch!==p.epoch||typeof open!=='boolean'||typeof key!=='string')return true;
+ const door=houseDoorsNear(p.x,p.z,p.y,3).find(d=>d.key===key);if(!door||Math.hypot(door.x-p.x,door.z-p.z)>2.8||Math.abs(door.y-p.y)>1.5)return true;
+ setHouseDoor(key,open);roomEvent('houseDoorState',key,open,epoch);return true;
+}
+
 const cottagePartCache=new Map();
 function cottageParts(w,d,h,wall,roof,seed=0,inside=false){
  const key=[w,d,h,...wall,...roof,seed,inside].join(',');if(cottagePartCache.has(key))return cottagePartCache.get(key);
@@ -3501,14 +3609,14 @@ function cottageParts(w,d,h,wall,roof,seed=0,inside=false){
   box(sideX,cy,0,.045,wy,.49,glass,true,9,'window');for(const end of [-1,1]){box(sideFrame,cy,end*.54,.075,wy+.12,.055,timber,false,2,'window-frame');box(sideFrame,cy+end*(wy+.085),0,.09,.055,.60,timber,false,2,'window-frame');}
   box(side*(w+.09),cy,0,.08,wy+.02,.028,[.72,.65,.48],false,2,'mullion');box(side*(w+.09),cy,0,.08,.025,.50,[.72,.65,.48],false,2,'mullion');box(side*(w+.1),cy-wy-.15,0,.20,.075,.66,stone,false,18,'sill');
   box(side*(w-.12),.45,0,.075,.09,d,timber,false,2,'sill-beam');
-  for(const z of [-d,d])box(side*(w-.14),h/2+.12,z,.105,h/2+.12,.13,timber,false,2,'corner-post');
+  for(const z of [-d-.06,d+.06])box(side*(w+.015),h/2+.12,z,.105,h/2+.12,.13,timber,false,2,'corner-post');
   box(side*.98,height/2,d+.03,.075,height/2,.20,timber,false,2,'door-jamb');
   // Braces touch both frame endpoints instead of floating across the facade.
-  beam([side*(w-.15),h-.08,d+.17],[side*(w-.95),h-.65,d+.17]);
+  beam([side*(w+.01),h-.08,d+.20],[side*(w-.85),h-.65,d+.20]);
  }
  box(0,h/2,back,w,h/2,.14);box(0,(h+height)/2,front,door,(h-height)/2,.14);
  box(0,height+.05,d+.04,1.05,.085,.20,timber,false,2,'door-lintel');box(0,.11,d+.32,.83,.11,.32,stone,true,18,'threshold');
- for(const end of [-1,1]){box(0,h+.12,end*d,w,.105,.16,timber,false,2,'eaves');if(!inside){add('gable',0,h+pitch/2+.11,end*(d-.02),w-.16,pitch/2,.10,wall,5,true,'gable');Object.assign(out[out.length-1],{profile:'swept',sweepRatio:(w-.16)/span});}}
+ for(const end of [-1,1]){box(0,h+.12,end*d,w,.105,.16,timber,false,2,'eaves');if(!inside){add('gable',0,h+pitch/2-.02,end*(d+.04),w-.16,pitch/2,.10,wall,5,true,'gable');Object.assign(out[out.length-1],{profile:'swept',sweepRatio:(w-.16)/span,gableLift:.14/pitch});}}
  if(!inside){
   add('roof',0,h+pitch/2+.12,0,span,pitch/2,d+.68,roof,20,true,'roof');out[out.length-1].profile='swept';
   for(const end of [-1,1]){add('sphere',0,h+pitch*.40+.14,end*(d+.11),.32,.32,.045,timber,2,false,'attic-frame');add('sphere',0,h+pitch*.40+.14,end*(d+.16),.22,.22,.025,glass,9,false,'attic-window');box(0,h+pitch*.40+.14,end*(d+.19),.024,.22,.025,[.72,.65,.48],false,2,'attic-mullion');}
@@ -3530,7 +3638,8 @@ function cottageCollisionParts(h,floor,inside=false){
  for(const s of parts){if(!s.solid)continue;if(inside&&s.part==='wall'&&(s.z>h.d-.2||Math.abs(s.x)>h.w-.3&&Math.sign(s.x)*Math.sin(yaw)>.2||s.z< -h.d+.2&&Math.cos(yaw)<-.2))continue;for(const b of naturalShapeBoxes({...s,x:h.x+s.x,y:floor+s.y,z:h.z+s.z}))out.push({...b,kind:'cottage-'+s.part,house:h});}return out;
 }
 function drawCottageShell(h,floor,inside=false){
- const wall=h.wall||h.color||[.77,.70,.56],roof=h.roof||[.34,.40,.38];for(const s of cottageParts(h.w,h.d,h.h||3,wall,roof,h.seed||Math.round(h.x*31+h.z*17),inside)){
+ const wall=h.wall||h.color||[.77,.70,.56],roof=h.roof||[.34,.40,.38];drawHouseDoor(nativeHouseDoor(h,floor));draw(cottageWallMesh(h.w,h.d,h.h||3,cottageViewMask(inside,yaw)),h.x,floor,h.z,1,1,1,wall,0,0,5);for(const s of cottageParts(h.w,h.d,h.h||3,wall,roof,h.seed||Math.round(h.x*31+h.z*17),inside)){
+  if(s.part==='wall')continue;
   // Keep distant fine trim inexpensive while retaining the building silhouette.
   if(!s.solid&&Math.hypot(h.x-player.x,h.z-player.z)>(software?26:50)&&s.part!=='eaves')continue;
   // The existing interior camera keeps the nearest side low for a clear cutaway.
@@ -3644,7 +3753,7 @@ function drawVillageConnections(){
 
 function expeditionGeometry(p){
  if(p.fragment||p.legacy){if(!expeditionGeometryCache.has(p.id)){expeditionGeometryCache.set(p.id,{shapes:[],boxes:[]});if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}}return expeditionGeometryCache.get(p.id);}
- if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],floor=expeditionFloor(p),type=expeditionKind(p),plan=expeditionPlan(p),stone=p.vast?[.51,.57,.52]:[.49,.53,.44],wood=[.46,.33,.23],pink=[.73,.62,.49],teal=[.38,.49,.43];
+ if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],doors=[],floor=expeditionFloor(p),type=expeditionKind(p),plan=expeditionPlan(p),stone=p.vast?[.51,.57,.52]:[.49,.53,.44],wood=[.46,.33,.23],pink=[.73,.62,.49],teal=[.38,.49,.43];
  const box=(x,y,z,w,h,d,color=stone,solid=true,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color:color.map((v,i)=>Math.min(1,v*(p.tint?.[i]||1))),solid,mat,mesh:mat===2?'timber':'stone'});};
  const round=(x,y,z,w,h,d,color,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color,solid:false,mat,mesh:'sphere'});};
  const column=(x,y,z,w,h,d,color=stone,solid=true)=>{box(x,y,z,w,h,d,color,solid,color[0]>color[1]*1.2?2:3);Object.assign(shapes[shapes.length-1],{mesh:['ruins','mystery','observatory'].includes(type)?'pillar':'cylinder',round:true});};
@@ -3653,8 +3762,10 @@ function expeditionGeometry(p){
  const hut=(x,z,paint=pink,w=3,d=2.6,h=3,turn=0)=>{
   const local=(a,b)=>{for(let i=0;i<turn;i++)[a,b]=[-b,a];return expeditionLocal(p,x+a,z+b);};const rise=Math.max(.92,Math.min(1.24,(p.rise||1)*(.88+.24*Math.abs(Math.sin(x*9+z+p.seed))))),roofColor=p.seed%2?[.43,.35,.27]:[.32,.40,.39];
   for(const sh of cottageParts(w,d,h,paint.map((v,i)=>v*.45+[.77,.72,.61][i]*.55),roofColor,p.seed)){
-   const q=local(sh.x,sh.z),swap=((p.turn||0)+turn)%2,vertical=['foundation','floor','threshold'].includes(sh.part)?1:rise;const record={...sh,x:q.x,y:floor+sh.y*vertical,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*vertical,angle:(sh.angle||0)+(['roof','gable','arch'].includes(sh.mesh)?((p.turn||0)+turn)*Math.PI/2:sh.mesh==='bay'?-((p.turn||0)+turn)*Math.PI/2:0)};if(sh.from){const a=local(sh.from[0],sh.from[2]),b=local(sh.to[0],sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
+   const q=local(sh.x,sh.z),swap=((p.turn||0)+turn)%2,vertical=['foundation','floor','threshold'].includes(sh.part)?1:rise;const record={...sh,hidden:sh.part==='wall',x:q.x,y:floor+sh.y*vertical,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*vertical,angle:(sh.angle||0)+(['roof','gable','arch'].includes(sh.mesh)?((p.turn||0)+turn)*Math.PI/2:sh.mesh==='bay'?-((p.turn||0)+turn)*Math.PI/2:0)};if(sh.from){const a=local(sh.from[0],sh.from[2]),b=local(sh.to[0],sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
   }
+  const front=local(0,d+.14);doors.push({key:p.id+':hut:'+x+','+z,x:front.x,z:front.z,y:floor+.24,width:1.76*(p.sx||1),height:Math.min(2.1,h-.15)*rise-.27,turn:((p.turn||0)+turn)*Math.PI/2});
+  const center=local(0,0);shapes.push({mesh:'houseShell',x:center.x,y:floor+h*rise/2,z:center.z,w:w*(p.sx||1),h:h*rise/2,d:d*(p.sz||1),shapeW:w,shapeD:d,shapeH:h,scaleX:p.sx||1,scaleY:rise,scaleZ:p.sz||1,angle:-((p.turn||0)+turn)*Math.PI/2,color:paint.map((v,i)=>v*.45+[.77,.72,.61][i]*.55),solid:false,part:'joined-wall-shell'});
   // A low masonry skirt disappears into the ground instead of hovering above it.
   const q=local(0,0),swap=((p.turn||0)+turn)%2;shapes.push({x:q.x,z:q.z,y:floor-.19,w:swap?(d+.16)*(p.sz||1):(w+.16)*(p.sx||1),d:swap?(w+.16)*(p.sx||1):(d+.16)*(p.sz||1),h:.21,color:stone,mesh:'stone',mat:18,solid:true,part:'footing'});
  };
@@ -3723,7 +3834,7 @@ function expeditionGeometry(p){
   if(!p.vast)hut(-12,-8,[.71,.58,.41]);
  }
  if(p.giant){const random=frontierRandom(p.seed^0x651ac);for(let i=0;i<48;i++){const a=random()*Math.PI*2,reach=.28+random()*.43,wx=Math.cos(a)*p.w*reach,wz=Math.sin(a)*p.d*reach,local=expeditionLocal(p,1,0),angle=(p.turn||0)*Math.PI/2,co=Math.cos(angle),si=Math.sin(angle),x=(wx*co-wz*si)/(p.sx||1),z=(wx*si+wz*co)/(p.sz||1);if(i<5&&expeditionSafe(p))hut(x,z,[.73,.66,.50]);else if(i%9===0){column(x,2,z,.8,2,.8);column(x+3,1.3,z,.7,1.3,.7);arch(x+1.5,3,z,2.1,1,.55,[.58,.65,.52]);}else tree(x,z,i%5===0?[.79,.67,.53]:[.47,.66,.38]);}}
- const result={shapes,plan,boxes:shapes.filter(s=>s.solid).flatMap(s=>naturalShapeBoxes(s))};expeditionGeometryCache.set(p.id,result);if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}return result;
+ const result={shapes,doors,plan,boxes:shapes.filter(s=>s.solid).flatMap(s=>naturalShapeBoxes(s))};expeditionGeometryCache.set(p.id,result);if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}return result;
 }
 function expeditionBoxes(x,z,level=player.y??0){
  const out=[];for(const p of expeditionNearby(x,z,58))if(Math.abs(expeditionFloor(p)-level)<38)out.push(...expeditionGeometry(p).boxes);
@@ -3731,7 +3842,7 @@ function expeditionBoxes(x,z,level=player.y??0){
  return out;
 }
 function expeditionChest(p){return {...expeditionLocal(p,0,expeditionKind(p)==='cave'?-8:expeditionSafe(p)?7:expeditionPuzzle(p)?6:['castle','fortress','storm'].includes(expeditionKind(p))?-2:-5),y:expeditionFloor(p)};}
-function expeditionNPC(p){const t=worldTime%480,walk=t<240,offset=walk?Math.sin(t*.035+p.seed)*2:0;return {...expeditionLocal(p,-4+offset,5),y:expeditionFloor(p),angle:(walk?Math.PI/2:0)+(p.turn||0)*Math.PI/2,walkBlend:walk?.5:0,walkPhase:t*2,grounded:true,hp:1,maxHP:1,shieldPose:0,shield:false,swing:0,inv:0,vy:0,vx:0,vz:0,landing:0,dash:0,parryPose:0,shieldDisabled:0};}
+function expeditionNPC(p){const t=worldTime%480,walk=t<240,blend=walk?Math.min(1,t/2,(240-t)/3):0,a=t*1.6/Math.max(p.sx||1,p.sz||1)+p.seed,dx=Math.cos(a)*1.1*(p.sx||1),dz=-Math.sin(a)*.9*(p.sz||1);return {...expeditionLocal(p,-4+Math.sin(a)*1.1*blend,5+Math.cos(a)*.9*blend),y:expeditionFloor(p),angle:Math.atan2(dx,dz)-(p.turn||0)*Math.PI/2,walkBlend:walk?.7:0,walkPhase:t*7.5,grounded:true,hp:1,maxHP:1,shieldPose:0,shield:false,swing:0,inv:0,vy:0,vx:0,vz:0,landing:0,dash:0,parryPose:0,shieldDisabled:0};}
 function expeditionRuneOrder(p){const n=p.seed%3;return [n,(n+2)%3,(n+1)%3];}
 function expeditionPuzzle(p){return ['ruins','mystery','observatory'].includes(expeditionKind(p));}
 function expeditionHostile(p){return ['camp','castle','fortress','storm','ruins'].includes(expeditionKind(p));}
@@ -3779,7 +3890,7 @@ function updateExpeditions(dt){
 }
 function drawExpeditions(eye){
  if(player.area||player.caveLayer)return;const sites=expeditionNearby(eye[0],eye[2],software?80:125);
- for(const p of sites){const floor=expeditionFloor(p);if(p.vast&&skyVisibility(p,eye)!=='detail')continue;if(!inView(p.x,floor+4,p.z,38))continue;drawComposition(p,eye);for(const s of expeditionGeometry(p).shapes){if(s.part&&!s.solid&&Math.hypot(s.x-eye[0],s.z-eye[2])>(software?26:50))continue;drawNaturalShape(s);}
+ for(const p of sites){const floor=expeditionFloor(p);if(p.vast&&skyVisibility(p,eye)!=='detail')continue;if(!inView(p.x,floor+4,p.z,38))continue;drawComposition(p,eye);for(const d of expeditionGeometry(p).doors||[])drawHouseDoor(d);for(const s of expeditionGeometry(p).shapes){if(s.part&&!s.solid&&s.mesh!=='houseShell'&&Math.hypot(s.x-eye[0],s.z-eye[2])>(software?26:50))continue;drawNaturalShape(s);}
   const c=expeditionChest(p),opened=expeditionState.claimed.has(p.id);drawTreasureChest(c.x,c.y,c.z,opened);
   if(expeditionSafe(p)&&Math.hypot(p.x-eye[0],p.z-eye[2])<45){const npc=expeditionNPC(p);hero(npc,[],0,p.vast?[.65,.70,.91]:[.86,.68,.44]);draw(sphere,npc.x,npc.y+2.2,npc.z,.11,.2,.11,[1,.84,.44],0,0,8);}
   const bits=expeditionState.petals.get(p.id)||0,goal=expeditionGoal(p);if(expeditionState.quests.has(p.id)&&!expeditionState.claimed.has(p.id))for(let i=0;i<goal.count;i++)if(!(bits&(1<<i))){const q=expeditionGoalPoint(p,i);draw(sphere,q.x,floor+.65+Math.sin(time*2+i)*.1,q.z,.16,.25,.16,goal.mode==='collect'?[.99,.83,.41]:[.48,.90,.85],time,0,8);}
@@ -4793,6 +4904,7 @@ function parryMotion(p){
   return Math.sin(Math.PI*smoothEdge(0,1,progress));
 }
 function useFoodOrInteract(){
+  if(typeof interactHouseDoor==='function'&&interactHouseDoor())return;
   const held=itemKind(inventory[selectedSlot]?.id);
   if(held==='meat')return eatMeat(selectedSlot);
   if(held==='potion')return drinkPotion(selectedSlot);
@@ -5915,7 +6027,7 @@ function roomCrystals(){
 }
 function worldSnapshot(){
   return {
-    exploration:{...exploration.shared},expeditions:expeditionSnapshot(),
+    exploration:{...exploration.shared},expeditions:expeditionSnapshot(),doors:houseDoorSnapshot(),
     arenaCreatures:arenaMode()?arenaCreatureSnapshot():[],
     arenaMeat:arenaMode()?arenaMeatSnapshot():[],
     webs:cobwebs,
@@ -6052,6 +6164,7 @@ function receivePlayerParry(session,id,defenderEpoch){
   toast('Your strike was parried! Staggered.');
 }
 function receiveRoomEvent(session,type,args){
+  if(typeof receiveHouseDoorEvent==='function'&&receiveHouseDoorEvent(session,type,args))return;
   if(receiveExplorationEvent(session,type,args))return;
   if(type==='windBurst'){receiveWindBurst(session,args[0]);return;}
   if(type==='maceConfirm'){confirmMaceStrike(args[0],args[1]);return;}
@@ -6204,6 +6317,7 @@ function animateRoomProjectiles(projectiles,dt,gravity=0){
   }
 }
 function receiveWorldSnapshot(session,world){
+  receiveHouseDoorSnapshot(world.doors);
   if(arenaMode()){receiveArenaCreatures(world.arenaCreatures);receiveArenaMeat(world.arenaMeat);}
   if(!Array.isArray(world.enemies)||!Array.isArray(world.wildlife)||!Number.isFinite(world.sky))return;
   receiveExplorationSnapshot(world.exploration);receiveExpeditionSnapshot(world.expeditions);
