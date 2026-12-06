@@ -1063,7 +1063,59 @@ function sceneryRoofMesh(){
 }
 function sceneryGableMesh(){const b=sceneryMeshBuilder();for(const z of [-1,1])b.face([[-1,0,z],[1,0,z],[0,1,z]],[0,0,z]);b.face([[-1,0,-1],[-1,0,1],[0,1,1],[0,1,-1]],[-1/Math.SQRT2,1/Math.SQRT2,0]);b.face([[1,0,-1],[1,0,1],[0,1,1],[0,1,-1]],[1/Math.SQRT2,1/Math.SQRT2,0]);b.face([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],[0,-1,0]);return b.build();}
 function sceneryLidMesh(){const b=sceneryMeshBuilder(),n=16;for(let i=0;i<n;i++){const a=i*Math.PI/n,c=(i+1)*Math.PI/n,p=[Math.cos(a),Math.sin(a)],q=[Math.cos(c),Math.sin(c)],normal=[0,Math.sin((a+c)/2),Math.cos((a+c)/2)];b.face([[-1,p[1],p[0]],[1,p[1],p[0]],[1,q[1],q[0]],[-1,q[1],q[0]]],normal);for(const side of [-1,1])b.face([[side,0,0],[side,p[1],p[0]],[side,q[1],q[0]]],[side,0,0]);}b.face([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],[0,-1,0]);return b.build();}
-const sceneryModels={stone:softenedStoneMesh(true),timber:softenedStoneMesh(false),cylinder:sceneryRoundMesh(),cone:sceneryRoundMesh(true),arch:sceneryArchMesh(),roof:sceneryRoofMesh(),gable:sceneryGableMesh(),lid:sceneryLidMesh()};
+// Original adventure architecture: the outline comes from geometry, not a texture.
+function sceneryRoofProfile(x,style='swept'){
+ const a=Math.min(1,Math.abs(x));return style==='canvas'?Math.max(0,1-a-.18*Math.sin(Math.PI*a)):Math.pow(1-a,.78);
+}
+function scenerySculptedRoof(style='swept'){
+ const b=sceneryMeshBuilder(),steps=24,thick=style==='canvas'?.025:.075;
+ for(let i=0;i<steps;i++){
+  const x=-1+2*i/steps,next=-1+2*(i+1)/steps,y=sceneryRoofProfile(x,style),ny=sceneryRoofProfile(next,style),slope=(ny-y)/(next-x),len=Math.hypot(slope,1),normal=[-slope/len,1/len,0];
+  const top=[[x,y,-1],[next,ny,-1],[next,ny,1],[x,y,1]],under=top.map(p=>[p[0],p[1]-thick,p[2]]);
+  b.face(top,normal);b.face(under,normal.map(v=>-v));
+  for(const side of [-1,1])b.face([[x,y,side],[next,ny,side],[next,ny-thick,side],[x,y-thick,side]],[0,0,side]);
+ }
+ for(const side of [-1,1])b.face([[side,0,-1],[side,0,1],[side,-thick,1],[side,-thick,-1]],[side,0,0]);return b.build();
+}
+const sweptGableModels=new Map();
+function scenerySweptGable(ratio){
+ const key=Math.round(ratio*10000);if(sweptGableModels.has(key))return sweptGableModels.get(key);const b=sceneryMeshBuilder(),n=24;
+ for(let i=0;i<n;i++){
+  const x=-1+2*i/n,q=x+2/n,y=sceneryRoofProfile(x*ratio)-.075,top=sceneryRoofProfile(q*ratio)-.075,dx=q-x,dy=top-y,len=Math.hypot(dx,dy);
+  for(const side of [-1,1])b.face([[x,0,side],[q,0,side],[q,top,side],[x,y,side]],[0,0,side]);
+  b.face([[x,y,-1],[q,top,-1],[q,top,1],[x,y,1]],[-dy/len,dx/len,0]);
+ }
+ for(const side of [-1,1])b.face([[side,0,-1],[side,sceneryRoofProfile(ratio)-.075,-1],[side,sceneryRoofProfile(ratio)-.075,1],[side,0,1]],[side,0,0]);
+ b.face([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],[0,-1,0]);const m=b.build();sweptGableModels.set(key,m);return m;
+}
+function sceneryLathedMesh(kind){
+ const b=sceneryMeshBuilder(),n=18;
+ const levels=kind==='pillar'?[[-1,1],[-.85,1],[-.78,.79],[.66,.72],[.74,.96],[.91,.96],[1,.87]]:kind==='rock'?[[-1,.70],[-.74,.94],[-.18,1],[.34,.89],[.74,.61],[1,.23]]:Array.from({length:17},(_,i)=>{const t=i/16;return [-1+2*t,Math.pow(1-t,1.15)*(1+.12*Math.sin(Math.PI*t))];});
+ const vertex=(i,k)=>{const a=i*Math.PI*2/n,[y,r]=levels[k],rough=kind==='rock'?1+.055*Math.sin(i*2.3+k*.7):1,chip=kind==='pillar'&&k===levels.length-1?-.10*(.5+.5*Math.sin(i*3.7)):0;return [Math.cos(a)*r*rough,y+chip,Math.sin(a)*r*rough];};
+ for(let k=0;k<levels.length-1;k++)for(let i=0;i<n;i++){
+  const a=vertex(i,k),c=vertex(i+1,k),d=vertex(i+1,k+1),e=vertex(i,k+1),u=c.map((v,j)=>v-a[j]),v=e.map((v,j)=>v-a[j]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...normal)||1;
+  b.face([a,c,d,e],normal.map(x=>-x/len));
+ }
+ for(const [k,side] of [[0,-1],[levels.length-1,1]])for(let i=0;i<n;i++)b.face([[0,levels[k][0],0],vertex(i,k),vertex(i+1,k)],[0,side,0]);return b.build();
+}
+
+function sceneryBayMesh(){const b=sceneryMeshBuilder(),edge=[[-1,0],[-.55,1],[.55,1],[1,0]];for(let i=1;i<edge.length;i++){const a=edge[i-1],c=edge[i],dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);b.face([[a[0],-1,a[1]],[c[0],-1,c[1]],[c[0],1,c[1]],[a[0],1,a[1]]],[-dz/len,0,dx/len]);}for(const y of [-1,1])b.face(edge.map(q=>[q[0],y,q[1]]),[0,y,0]);return b.build();}
+function sceneryCavernMesh(){
+ const b=sceneryMeshBuilder(),n=32,layers=8;
+ const point=(i,k,inside)=>{const a=i*Math.PI/n,z=-1+2*k/layers,r=inside?.68:1+.025*Math.sin(a*5+z*3)*Math.sin(a);return [Math.cos(a)*r,Math.sin(a)*(inside?.66:1),inside?-1+1.9*k/layers:z];};
+ for(const inside of [false,true])for(let k=0;k<layers;k++)for(let i=0;i<n;i++){
+  const a=(i+.5)*Math.PI/n,normal=[Math.cos(a),Math.sin(a),0],sign=inside?-1:1;
+  b.face([point(i,k,inside),point(i+1,k,inside),point(i+1,k+1,inside),point(i,k+1,inside)],normal.map(x=>x*sign));
+ }
+ for(let i=0;i<n;i++){
+  const lip=(j,t)=>{const a=point(j,layers,false),c=point(j,layers,true);return [a[0]*(1-t)+c[0]*t,a[1]*(1-t)+c[1]*t,1-.1*t-.12*Math.sin(Math.PI*t)];};
+  for(let k=0;k<4;k++)b.face([lip(i,k/4),lip(i+1,k/4),lip(i+1,(k+1)/4),lip(i,(k+1)/4)],[0,0,1]);
+  b.face([[0,0,-1],point(i,0,false),point(i+1,0,false)],[0,0,-1]);b.face([[0,0,-.999],point(i,0,false).map((v,j)=>j===2?-.999:v),point(i+1,0,false).map((v,j)=>j===2?-.999:v)],[0,0,1]);
+ }
+ for(const side of [-1,1])b.face([[side,0,-1],[side,0,1],[side*.68,0,1],[side*.68,0,-1]],[0,-1,0]);return b.build();
+}
+
+const sceneryModels={stone:softenedStoneMesh(true),timber:softenedStoneMesh(false),cylinder:sceneryRoundMesh(),cone:sceneryRoundMesh(true),arch:sceneryArchMesh(),roof:sceneryRoofMesh(),gable:sceneryGableMesh(),lid:sceneryLidMesh(),swept:scenerySculptedRoof(),canvas:scenerySculptedRoof('canvas'),pillar:sceneryLathedMesh('pillar'),rock:sceneryLathedMesh('rock'),spire:sceneryLathedMesh('spire'),bay:sceneryBayMesh(),cavern:sceneryCavernMesh()};
 function mul(a,b){let c=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)c[i*4+j]+=a[k*4+j]*b[i*4+k];return c}
 function norm(v){let m=Math.hypot(...v);return v.map(x=>x/m)}function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
 function view(e,t){let z=norm(e.map((v,i)=>v-t[i])),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}
@@ -3128,7 +3180,7 @@ function explorationVerticalContact(previousY){
  const y=player.y;
  if(y>previousY&&typeof skyRockBottomAt==='function')for(const p of [...frontierSkyNear(player.x,player.z,80),...SKY_ISLANDS]){if(previousY+1.55>p.y||y+1.55<p.y-skyRockDepth(p)-.1)continue;const bottom=skyRockBottomAt(p,player.x,player.z);if(previousY+1.55<=bottom+.035&&y+1.55>=bottom){player.y=Math.min(player.y,bottom-1.56);player.vy=0;}}
  if(y>previousY)for(const b of explorationBoxes()){
-  if(Math.abs(player.x-b.x)>=b.w+.35||Math.abs(player.z-b.z)>=b.d+.35||b.site&&!skyContains(b.site,player.x,player.z,.35))continue;
+  if(Math.abs(player.x-b.x)>=b.w+.35||Math.abs(player.z-b.z)>=b.d+.35||b.site&&!skyContains(b.site,player.x,player.z,.35)||b.round&&((player.x-b.x)/(b.w+.35))**2+((player.z-b.z)/(b.d+.35))**2>=1)continue;
   if(previousY+1.55<=b.bottom+.05&&y+1.55>=b.bottom){player.y=b.bottom-1.56;player.vy=0;}
  }
  if(player.swimming)player.y=Math.max(player.y,explorationFloor(player.x,player.z,player.y+.12));
@@ -3144,7 +3196,7 @@ function pathPose(points,t){
 function residentPose(house){
  const floor=surfaceHeight(house.x,house.z),home=[house.x-.65,house.z],work=[house.x,house.z-house.d+.55],door=[house.x,house.z+house.d+.9],garden=[house.x,door[1]+2],lane=house.x<115?88:133;
  const i=house.id==='egg'?5:house.id==='dripp'?6:Math.max(0,villageBuildings.indexOf(house));
- const plaza=[104+i*1.7,-81.5],side=Math.min(house.w-.6,1.75),inside=[house.x+side,house.z],behind=[house.x+side,work[1]],road=[door,[lane,door[1]],[lane,-81.5],plaza],phase=explorationClock();
+ const plaza=[104+i*1.7,-81.5],side=Math.min(house.w-.6,1.75),inside=[house.x+side,house.z],behind=[house.x+side,work[1]],road=[door,[house.x,house.z+house.d+2.25],[lane,house.z+house.d+2.25],[lane,-81.5],plaza],phase=explorationClock();
  let points,t,activity;
  if(phase<35){points=[home,door,garden];t=phase/35;activity='walking to the garden';}
  else if(phase<65){points=[garden];t=0;activity='tending the garden';}
@@ -3327,8 +3379,15 @@ function expeditionLocal(p,x,z){const sx=p.sx||1,sz=p.sz||1,t=p.turn||0;let a=x*
 function expeditionOffset(p,x,z){const t=p.turn||0;for(let i=0;i<t;i++)[x,z]=[z,-x];return {x:x/(p.sx||1),z:z/(p.sz||1)};}
 function expeditionGoal(p){const kind=expeditionKind(p);return kind==='workshop'?{mode:'activate',count:2,item:'wind vanes',verb:'Restart'}:kind==='lantern'?{mode:'activate',count:3,item:'lanterns',verb:'Light'}:kind==='blossom'?{mode:'activate',count:3,item:'flower beds',verb:'Water'}:kind==='village'&&p.layout%2?{mode:'delivery',count:1,item:'parcel',verb:'Deliver'}:kind==='library'?{mode:'collect',count:3,item:'lost pages',verb:'Find'}:kind==='aviary'?{mode:'collect',count:2,item:'feathers',verb:'Find'}:kind==='orchard'?{mode:'collect',count:3,item:'ripe fruit',verb:'Harvest'}:{mode:'collect',count:3,item:'sunpetals',verb:'Find'};}
 function expeditionGoalPoint(p,i){const r=frontierRandom(p.seed+Math.imul(i+3,9176)),floor=expeditionFloor(p),boxes=expeditionGeometry(p).boxes;for(let tries=0;tries<40;tries++){const angle=r()*Math.PI*2,reach=6+r()*6,q=expeditionLocal(p,Math.cos(angle)*reach,Math.sin(angle)*reach);if(!boxes.some(b=>Math.abs(q.x-b.x)<b.w+.6&&Math.abs(q.z-b.z)<b.d+.6&&floor<b.top-.045&&floor+1.55>b.bottom+.035))return q;}return expeditionLocal(p,0,7+i);}
-function naturalShapeBoxes(s){const base={x:s.x,z:s.z,w:s.w,d:s.d,bottom:s.y-s.h,top:s.y+s.h,kind:'expedition',round:s.round===true};if(s.mesh==='cone'){const out=[];for(let i=0;i<12;i++){const t=i/12,scale=1-t;out.push({...base,w:base.w*scale,d:base.d*scale,bottom:base.bottom+(base.top-base.bottom)*t,top:base.bottom+(base.top-base.bottom)*(i+1)/12,round:true});}return out;}if(!['roof','arch','gable'].includes(s.mesh))return [base];const alongZ=Math.abs(Math.sin(s.angle||0))>.5,out=[],half=alongZ?s.d:s.w;for(let i=0;i<16;i++){const u=-1+(i+.5)/8,edge=Math.min(1,Math.abs(u)+1/16),inner=Math.sqrt(Math.max(0,.74*.74-edge*edge)),outer=Math.sqrt(Math.max(0,1-u*u)),top=s.mesh==='roof'||s.mesh==='gable'?1-Math.abs(u):outer,bottom=s.mesh==='roof'?Math.max(0,top-.065):s.mesh==='gable'?0:inner;out.push({...base,x:s.x+(alongZ?0:u*half),z:s.z+(alongZ?u*half:0),w:alongZ?s.w:half/16+.01,d:alongZ?half/16+.01:s.d,bottom:s.y-s.h+bottom*s.h*2,top:s.y-s.h+top*s.h*2});}return out;}
-function drawNaturalShape(s){const swap=Math.abs(Math.sin(s.angle||0))>.5;if(['roof','arch','gable'].includes(s.mesh)){draw(s.mesh==='roof'?sceneryModels.roof:s.mesh==='gable'?sceneryModels.gable:sceneryModels.arch,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}const model=s.mesh==='sphere'?sphere:s.mesh==='canopy'?canopyMesh:software&&s.mesh==='timber'&&s.part&&Math.min(s.w,s.h,s.d)<.09?cube:sceneryModels[s.mesh]||sceneryModels.stone;draw(model,s.x,s.y,s.z,s.w,s.h,s.d,s.color,s.angle||0,s.mesh==='canopy'?.035:0,s.mat,s.roll||0,s.tilt||0);}
+function naturalShapeBoxes(s){const base={x:s.x,z:s.z,w:s.w,d:s.d,bottom:s.y-s.h,top:s.y+s.h,kind:'expedition',round:s.round===true};if(s.mesh==='cavern'){
+ const alongZ=Math.abs(Math.sin(s.angle||0))>.5,half=alongZ?s.d:s.w,out=[];for(let i=0;i<32;i++){const u=-1+(i+.5)/16,inner=Math.abs(u)<.68?.66*Math.sqrt(Math.max(0,1-(u/.68)**2)):0,outer=Math.sqrt(Math.max(0,1-u*u)),x=s.x+(alongZ?0:u*half),z=s.z+(alongZ?u*half:0),w=alongZ?s.w:half/32+.01,d=alongZ?half/32+.01:s.d;
+ out.push({...base,x,z,w,d,bottom:s.y-s.h+inner*s.h*2,top:s.y-s.h+outer*s.h*2});
+ const back=[Math.sin(s.angle||0),Math.cos(s.angle||0)];out.push({...base,x:x-back[0]*(alongZ?s.w:s.d),z:z-back[1]*(alongZ?s.w:s.d),w:alongZ?.15:w,d:alongZ?d:.15,bottom:s.y-s.h,top:s.y-s.h+outer*s.h*2});}return out;
+}if(s.mesh==='rock'){
+ const levels=[[-1,.70],[-.74,.94],[-.18,1],[.34,.89],[.74,.61],[1,.23]],radius=y=>{for(let i=1;i<levels.length;i++)if(y<=levels[i][0]){const a=levels[i-1],b=levels[i],t=(y-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}return .23;},out=[];
+ for(let i=0;i<24;i++){const low=-1+i/12,high=low+1/12,r=Math.max(radius(low),radius(high))*1.055;out.push({...base,w:base.w*r,d:base.d*r,bottom:s.y+low*s.h,top:s.y+high*s.h,round:true});}return out;
+}if(s.mesh==='cone'){const out=[];for(let i=0;i<12;i++){const t=i/12,scale=s.profile==='bell'?Math.pow(1-t,1.15)*(1+.12*Math.sin(Math.PI*t)):1-t;out.push({...base,w:base.w*scale,d:base.d*scale,bottom:base.bottom+(base.top-base.bottom)*t,top:base.bottom+(base.top-base.bottom)*(i+1)/12,round:true});}return out;}if(!['roof','arch','gable'].includes(s.mesh))return [base];const alongZ=Math.abs(Math.sin(s.angle||0))>.5,out=[],half=alongZ?s.d:s.w;for(let i=0;i<16;i++){const u=-1+(i+.5)/8,edge=Math.min(1,Math.abs(u)+1/16),inner=Math.sqrt(Math.max(0,.74*.74-edge*edge)),outer=Math.sqrt(Math.max(0,1-u*u)),top=s.mesh==='roof'||s.mesh==='gable'?(s.profile==='swept'?Math.pow(1-Math.min(1,Math.abs(u)*(s.sweepRatio||1)),.78)-(s.mesh==='gable'?.075:0):s.profile==='canvas'?Math.max(0,1-Math.abs(u)-.18*Math.sin(Math.PI*Math.abs(u))):1-Math.abs(u)):outer,bottom=s.mesh==='roof'?Math.max(0,top-(s.profile==='canvas'?.025:s.profile==='swept'?.075:.065)):s.mesh==='gable'?0:inner;out.push({...base,x:s.x+(alongZ?0:u*half),z:s.z+(alongZ?u*half:0),w:alongZ?s.w:half/16+.01,d:alongZ?half/16+.01:s.d,bottom:s.y-s.h+bottom*s.h*2,top:s.y-s.h+top*s.h*2});}return out;}
+function drawNaturalShape(s){const swap=Math.abs(Math.sin(s.angle||0))>.5;if(s.mesh==='cavern'){draw(sceneryModels.cavern,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(s.mesh==='bay'){draw(sceneryModels.bay,s.x,s.y,s.z,swap?s.d:s.w,s.h,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}if(['roof','arch','gable'].includes(s.mesh)){draw(s.mesh==='roof'?(s.profile==='swept'?sceneryModels.swept:s.profile==='canvas'?sceneryModels.canvas:sceneryModels.roof):s.mesh==='gable'?(s.profile==='swept'?scenerySweptGable(s.sweepRatio):sceneryModels.gable):sceneryModels.arch,s.x,s.y-s.h,s.z,swap?s.d:s.w,s.h*2,swap?s.w:s.d,s.color,s.angle||0,0,s.mat);return;}const model=s.mesh==='sphere'?sphere:s.mesh==='canopy'?canopyMesh:software&&s.mesh==='timber'&&s.part&&Math.min(s.w,s.h,s.d)<.09?cube:s.mesh==='cone'&&s.profile==='bell'?sceneryModels.spire:sceneryModels[s.mesh]||sceneryModels.stone;draw(model,s.x,s.y,s.z,s.w,s.h,s.d,s.color,s.angle||0,s.mesh==='canopy'?.035:0,s.mat,s.roll||0,s.tilt||0);}
 // A clipped coastline mesh is shared by grass rendering and physical foot support.
 function skyCoast(p){
  const g=expeditionGeometry(p);if(g.coast)return g.coast;const n=p.fragment?24:80,phase=(p.seed||47)*.001;
@@ -3412,15 +3471,22 @@ function expeditionAt(actor=player){if(actor.area||actor.caveLayer)return null;c
 const cottagePartCache=new Map();
 function cottageParts(w,d,h,wall,roof,seed=0,inside=false){
  const key=[w,d,h,...wall,...roof,seed,inside].join(',');if(cottagePartCache.has(key))return cottagePartCache.get(key);
- const out=[],timber=[.32,.23,.16],stone=[.49,.52,.44],glass=[.31,.49,.53],height=Math.min(2.1,h-.15),pitch=1.05+Math.min(.75,w*.14),door=.94;
+ const out=[],timber=[.32,.23,.16],stone=[.49,.52,.44],glass=[.31,.49,.53],height=Math.min(2.1,h-.15),pitch=1.35+Math.min(.9,w*.19),span=w+.68,curve=u=>Math.pow(Math.max(0,1-Math.abs(u)),.78),door=.94;
  const add=(mesh,x,y,z,w,h,d,color,mat=3,solid=false,part='trim',angle=0,tilt=0)=>out.push({mesh,x,y,z,w,h,d,color,mat,solid,part,angle,tilt});
  const box=(x,y,z,w,h,d,color=wall,solid=true,mat=5,part='wall')=>add(mat===2?'timber':'stone',x,y,z,w,h,d,color,mat,solid,part);
  const beam=(a,b,r=.065,color=timber)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],length=Math.hypot(dx,dy,dz);add('timber',(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,length/2,r,color,2,false,'brace',Math.atan2(dx,dz),Math.atan2(Math.hypot(dx,dz),dy));Object.assign(out[out.length-1],{from:a,to:b});};
  box(0,.10,0,w+.12,.10,d+.12,stone,true,18,'foundation');box(0,.23,0,w-.16,.025,d-.16,[.58,.42,.27],false,11,'floor');
  // Windows occupy true wall openings and sit behind deep wooden surrounds.
- const window=(cx,z,half,back=false)=>{const cy=Math.min(h*.58,1.8),wy=Math.min(.48,h*.19),edge=back?-1:1,frame=z+edge*.17;
-  box(cx,cy,z,.49,wy,.045,glass,true,9,'window');for(const side of [-1,1]){box(cx+side*.54,cy,frame,.055,wy+.12,.075,timber,false,2,'window-frame');box(cx,cy+side*(wy+.085),frame,.60,.055,.09,timber,false,2,'window-frame');}
-  box(cx,cy,frame+edge*.025,.028,wy+.02,.08,[.72,.65,.48],false,2,'mullion');box(cx,cy,frame+edge*.03,.5,.025,.08,[.72,.65,.48],false,2,'mullion');box(cx,cy-wy-.15,frame+edge*.10,.66,.075,.20,stone,false,18,'sill');
+ const window=(cx,z,half,back=false)=>{const cy=Math.min(h*.58,1.8),wy=Math.min(.48,h*.19),edge=back?-1:1,frame=z+edge*.17,bay=!back&&cx>0;
+  if(bay)add('bay',cx,cy,z+.12,.49,wy,.30,glass,9,true,'window');else box(cx,cy,z,.49,wy,.045,glass,true,9,'window');for(const side of [-1,1]){box(cx+side*.54,cy,frame,.055,wy+.12,.075,timber,false,2,'window-frame');box(cx,cy+side*(wy+.085),frame,.60,.055,.09,timber,false,2,'window-frame');}
+  if(bay){
+   const pane=[[-.49,0],[-.2695,.30],[.2695,.30],[.49,0]];
+   for(const [x,depth] of pane)beam([cx+x,cy-wy-.025,z+.12+depth],[cx+x,cy+wy+.025,z+.12+depth],.027,timber);
+   for(const lift of [-wy,0,wy])for(let i=1;i<pane.length;i++)beam([cx+pane[i-1][0],cy+lift,z+.12+pane[i-1][1]],[cx+pane[i][0],cy+lift,z+.12+pane[i][1]],.025,timber);
+   box(cx,cy-wy-.09,z+.22,.66,.075,.32,stone,false,18,'bay-sill');
+   for(const side of [-1,1])beam([cx+side*.42,cy-wy-.38,z+.12],[cx+side*.42,cy-wy-.12,z+.42],.055,timber);
+   add('roof',cx,cy+wy+.26,z+.22,.72,.16,.43,roof,20,false,'bay-hood');out[out.length-1].profile='swept';
+  }else{box(cx,cy,frame+edge*.025,.028,wy+.02,.08,[.72,.65,.48],false,2,'mullion');box(cx,cy,frame+edge*.03,.5,.025,.08,[.72,.65,.48],false,2,'mullion');box(cx,cy-wy-.15,frame+edge*.10,.66,.075,.20,stone,false,18,'sill');}
   if(!back)for(const side of [-1,1]){add('timber',cx+side*.77,cy,frame-.01,.18,wy+.08,.035,roof.map(v=>v*.74),2,false,'shutter',side*.40);}
   return {cy,wy};
  };
@@ -3442,13 +3508,18 @@ function cottageParts(w,d,h,wall,roof,seed=0,inside=false){
  }
  box(0,h/2,back,w,h/2,.14);box(0,(h+height)/2,front,door,(h-height)/2,.14);
  box(0,height+.05,d+.04,1.05,.085,.20,timber,false,2,'door-lintel');box(0,.11,d+.32,.83,.11,.32,stone,true,18,'threshold');
- for(const end of [-1,1]){box(0,h+.12,end*d,w,.105,.16,timber,false,2,'eaves');if(!inside)add('gable',0,h+pitch/2+.11,end*(d-.02),w-.16,pitch/2,.10,wall,5,true,'gable');}
+ for(const end of [-1,1]){box(0,h+.12,end*d,w,.105,.16,timber,false,2,'eaves');if(!inside){add('gable',0,h+pitch/2+.11,end*(d-.02),w-.16,pitch/2,.10,wall,5,true,'gable');Object.assign(out[out.length-1],{profile:'swept',sweepRatio:(w-.16)/span});}}
  if(!inside){
-  add('roof',0,h+pitch/2+.12,0,w+.43,pitch/2,d+.45,roof,20,true,'roof');
+  add('roof',0,h+pitch/2+.12,0,span,pitch/2,d+.68,roof,20,true,'roof');out[out.length-1].profile='swept';
   for(const end of [-1,1]){add('sphere',0,h+pitch*.40+.14,end*(d+.11),.32,.32,.045,timber,2,false,'attic-frame');add('sphere',0,h+pitch*.40+.14,end*(d+.16),.22,.22,.025,glass,9,false,'attic-window');box(0,h+pitch*.40+.14,end*(d+.19),.024,.22,.025,[.72,.65,.48],false,2,'attic-mullion');}
-  for(const end of [-1,1])for(const side of [-1,1])beam([side*(w+.44),h+.09,end*(d+.46)],[0,h+pitch+.14,end*(d+.46)],.075,roof.map(v=>v*.68));
-  beam([0,h+pitch+.16,-d-.48],[0,h+pitch+.16,d+.48],.085,roof.map(v=>v*.74));
-  for(const side of [-1,1])beam([side*(w+.44),h+.07,-d-.44],[side*(w+.44),h+.07,d+.44],.07,timber);
+  for(const end of [-1,1])for(let i=0;i<16;i++){const ax=-span+i*span/8,bx=ax+span/8;beam([ax,h+.12+pitch*curve(ax/span),end*(d+.69)],[bx,h+.12+pitch*curve(bx/span),end*(d+.69)],.075,roof.map(v=>v*.68));}
+  beam([0,h+pitch+.16,-d-.68],[0,h+pitch+.16,d+.68],.085,roof.map(v=>v*.74));
+  for(const side of [-1,1])beam([side*span,h+.07,-d-.68],[side*span,h+.07,d+.68],.07,timber);
+  // A real covered porch breaks the rectangular front, with clear space down its center.
+  const porchHeight=Math.min(2.4,h-.12),porchHalf=1.43;
+  add('roof',0,porchHeight+.33,d+.42,porchHalf,.33,.94,roof,20,true,'porch-roof');out[out.length-1].profile='swept';
+  for(const side of [-1,1]){add('cylinder',side*porchHalf,porchHeight/2,d+1.15,.07,porchHeight/2,.07,timber,2,true,'porch-post');beam([side*porchHalf,porchHeight-.45,d+1.15],[side*(porchHalf-.35),porchHeight-.04,d+1.15],.055,timber);}
+  beam([-porchHalf,porchHeight-.04,d+1.15],[porchHalf,porchHeight-.04,d+1.15],.065,timber);
   const chimneyX=w*.61,chimneyZ=-d*.42;box(chimneyX,h+pitch*.66,chimneyZ,.26,.81,.29,stone,true,18,'chimney');box(chimneyX,h+pitch*.66+.86,chimneyZ,.35,.08,.37,[.37,.39,.34],true,18,'chimney-cap');
   box(0,height+.37,d+.23,.55,.16,.075,roof,false,2,'sign');
  }
@@ -3487,7 +3558,7 @@ function expeditionPlan(p){
  const paths=[{points:[[0,24],[1.1,14],[0,5],[0,-3]],width:1.15}];
  if(expeditionSafe(p)){
   paths.push({points:[[-12,0],[-5,1],[3,0],[12,0]],width:1.25});
-  for(const h of homes){const front=h.z+(h.turn===2?-1:1)*(h.d+1.3);paths.push({points:[[h.x,h.z+(h.turn===2?-1:1)*(h.d+.35)],[h.x,front],[h.x*.42,front],[h.x*.42,1]],width:.92,door:true});}
+  for(const h of homes){const front=h.z+(h.turn===2?-1:1)*(h.d+2.05);paths.push({points:[[h.x,h.z+(h.turn===2?-1:1)*(h.d+.35)],[h.x,front],[h.x*.42,front],[h.x*.42,1]],width:.92,door:true});}
   paths.push({points:[[0,5],[-3,5],[-4,5]],width:1.05});
   paths.push({points:[[1,0],[5,1.8],[7.8,2.7]],width:.9});
  }else if(kind==='camp'){
@@ -3554,10 +3625,10 @@ function drawComposition(p,eye){
 let villageConnectionsMesh=null,villageConnectionPlan=null;
 function villageConnectionRoutes(){
  const homes=[...villageBuildings,...FRIEND_HOMES],step=.8,key=(x,z)=>x+','+z,point=(x,z)=>[86+x*step,-126+z*step];
- const blocked=(x,z)=>{const [wx,wz]=point(x,z);return x<0||x>61||z<0||z>54||homes.some(h=>Math.abs(wx-h.x)<h.w+1.08&&Math.abs(wz-h.z)<h.d+1.08)||Math.hypot(wx-well.x,wz-well.z)<well.rim+1.1;};
+ const blocked=(x,z)=>{const [wx,wz]=point(x,z);return x<0||x>61||z<0||z>54||homes.some(h=>Math.abs(wx-h.x)<h.w+1.08&&wz>h.z-h.d-1.08&&wz<h.z+h.d+1.95)||Math.hypot(wx-well.x,wz-well.z)<well.rim+1.1;};
  const target=[Math.round((113-86)/step),Math.round((-94+126)/step)],queue=[target],parents=new Map([[key(...target),null]]);
  for(let head=0;head<queue.length;head++){const [x,z]=queue[head];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const next=[x+dx,z+dz],k=key(...next);if(parents.has(k)||blocked(...next))continue;parents.set(k,[x,z]);queue.push(next);}}
- const routes=[];for(const h of homes){const door=[h.x,h.z+h.d+.65],start=[Math.round((h.x-86)/step),Math.ceil((h.z+h.d+1.35+126)/step)];let cell=start;const points=[door];for(let i=0;i<400&&cell;i++){points.push(point(...cell));cell=parents.get(key(...cell));}if(points.length>2)routes.push(points);}
+ const routes=[];for(const h of homes){const door=[h.x,h.z+h.d+.65],start=[Math.round((h.x-86)/step),Math.ceil((h.z+h.d+2.25+126)/step)];let cell=start;const points=[door];for(let i=0;i<400&&cell;i++){points.push(point(...cell));cell=parents.get(key(...cell));}if(points.length>2)routes.push(points);}
  return routes;
 }
 function drawVillageConnections(){
@@ -3576,13 +3647,13 @@ function expeditionGeometry(p){
  if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],floor=expeditionFloor(p),type=expeditionKind(p),plan=expeditionPlan(p),stone=p.vast?[.51,.57,.52]:[.49,.53,.44],wood=[.46,.33,.23],pink=[.73,.62,.49],teal=[.38,.49,.43];
  const box=(x,y,z,w,h,d,color=stone,solid=true,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color:color.map((v,i)=>Math.min(1,v*(p.tint?.[i]||1))),solid,mat,mesh:mat===2?'timber':'stone'});};
  const round=(x,y,z,w,h,d,color,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color,solid:false,mat,mesh:'sphere'});};
- const column=(x,y,z,w,h,d,color=stone,solid=true)=>{box(x,y,z,w,h,d,color,solid,color[0]>color[1]*1.2?2:3);Object.assign(shapes[shapes.length-1],{mesh:'cylinder',round:true});};
+ const column=(x,y,z,w,h,d,color=stone,solid=true)=>{box(x,y,z,w,h,d,color,solid,color[0]>color[1]*1.2?2:3);Object.assign(shapes[shapes.length-1],{mesh:['ruins','mystery','observatory'].includes(type)?'pillar':'cylinder',round:true});};
  const roof=(x,base,z,w,h,d,color)=>{box(x,base+h/2,z,w,h/2,d,color,true,2);Object.assign(shapes[shapes.length-1],{mesh:'roof',angle:(p.turn||0)*Math.PI/2});};
  const arch=(x,base,z,w,h,d,color=stone)=>{box(x,base+h/2,z,w,h/2,d,color,true,18);Object.assign(shapes[shapes.length-1],{mesh:'arch',angle:(p.turn||0)*Math.PI/2});};
  const hut=(x,z,paint=pink,w=3,d=2.6,h=3,turn=0)=>{
-  const local=(a,b)=>{for(let i=0;i<turn;i++)[a,b]=[-b,a];return expeditionLocal(p,x+a,z+b);};const rise=Math.max(.92,(p.rise||1)*(.88+.24*Math.abs(Math.sin(x*9+z+p.seed)))),roofColor=p.seed%2?[.43,.35,.27]:[.32,.40,.39];
+  const local=(a,b)=>{for(let i=0;i<turn;i++)[a,b]=[-b,a];return expeditionLocal(p,x+a,z+b);};const rise=Math.max(.92,Math.min(1.24,(p.rise||1)*(.88+.24*Math.abs(Math.sin(x*9+z+p.seed))))),roofColor=p.seed%2?[.43,.35,.27]:[.32,.40,.39];
   for(const sh of cottageParts(w,d,h,paint.map((v,i)=>v*.45+[.77,.72,.61][i]*.55),roofColor,p.seed)){
-   const q=local(sh.x,sh.z),swap=((p.turn||0)+turn)%2,vertical=['foundation','floor','threshold'].includes(sh.part)?1:rise;const record={...sh,x:q.x,y:floor+sh.y*vertical,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*vertical,angle:(sh.angle||0)+(['roof','gable','arch'].includes(sh.mesh)?((p.turn||0)+turn)*Math.PI/2:0)};if(sh.from){const a=local(sh.from[0],sh.from[2]),b=local(sh.to[0],sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
+   const q=local(sh.x,sh.z),swap=((p.turn||0)+turn)%2,vertical=['foundation','floor','threshold'].includes(sh.part)?1:rise;const record={...sh,x:q.x,y:floor+sh.y*vertical,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*vertical,angle:(sh.angle||0)+(['roof','gable','arch'].includes(sh.mesh)?((p.turn||0)+turn)*Math.PI/2:sh.mesh==='bay'?-((p.turn||0)+turn)*Math.PI/2:0)};if(sh.from){const a=local(sh.from[0],sh.from[2]),b=local(sh.to[0],sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
   }
   // A low masonry skirt disappears into the ground instead of hovering above it.
   const q=local(0,0),swap=((p.turn||0)+turn)%2;shapes.push({x:q.x,z:q.z,y:floor-.19,w:swap?(d+.16)*(p.sz||1):(w+.16)*(p.sx||1),d:swap?(w+.16)*(p.sx||1):(d+.16)*(p.sz||1),h:.21,color:stone,mesh:'stone',mat:18,solid:true,part:'footing'});
@@ -3593,7 +3664,7 @@ function expeditionGeometry(p){
   // One market court, with fitted canopy posts and the head house's own trade fittings.
   box(8,1.0,4,2.0,.10,.85,wood,true,2);for(const side of [-1,1]){box(8+side*1.8,.47,4,.10,.47,.72,wood,true,2);column(8+side*2.45,1.62,4,.08,1.62,.08,wood);}
   box(8,3.2,4,2.5,.07,.08,wood,false,2);roof(8,3.2,4,2.5,.75,1.4,[.65,.59,.39]);shapes[shapes.length-1].mat=19;
-  const head=plan.homes[0],eaves=head.h*Math.max(.92,(p.rise||1)*(.88+.24*Math.abs(Math.sin(head.x*9+head.z+p.seed))));
+  const head=plan.homes[0],eaves=head.h*Math.max(.92,Math.min(1.24,(p.rise||1)*(.88+.24*Math.abs(Math.sin(head.x*9+head.z+p.seed)))));
   if(type==='workshop'){box(head.x,eaves+.9,head.z,.12,1,.12,wood,false,2);for(const side of [-1,1])box(head.x+side*.8,eaves+1.7,head.z,.85,.07,.09,teal,false,2);round(head.x,eaves+1.7,head.z,.18,.18,.18,[.78,.70,.49]);}
   if(type==='library')for(let i=0;i<5;i++)box(head.x-.95+i*.38,1.05,head.z-head.d+.4,.14,.33,.20,[.42+.05*(i%2),.44,.49],false,5);
   if(type==='aviary')for(const side of [-1,1]){column(side*15,1.4,6,.10,1.4,.10,wood);box(side*15,2.85,6,.9,.08,.75,wood,false,2);roof(side*15,2.94,6,1.0,.6,.85,teal);shapes[shapes.length-1].solid=false;}
@@ -3603,7 +3674,7 @@ function expeditionGeometry(p){
   const start=shapes.length,w=p.vast?14:19,d=p.vast?12:18;box(0,.05,0,w,.05,d,[.58,.62,.57],false);
   for(const side of [-1,1]){for(const end of [-1,1])box(side*w,2.8,end*(d+3)/2,.65,2.8,(d-3)/2);box(side*(w+3)/2,2.8,d,(w-3)/2,2.8,.65);box(side*(w+3)/2,5.8,d,(w-3)/2,.3,.85);box(side*w,5.7,0,.9,.18,d);}
   for(const side of [-1,1])box(side*(w+3)/2,2.8,-d,(w-3)/2,2.8,.65);box(0,5.7,-d,w,.18,.9);
-  for(const x of [-w,w])for(const z of [-d,d]){const towerRise=.8+((p.seed+Math.round(x*17+z*23))>>>0)%101/100,h=7.2*towerRise;column(x,h/2,z,2.5,h/2,2.5,stone);column(x,h-.2,z,2.75,.25,2.75,[.54,.57,.47]);column(x,.25,z,2.8,.25,2.8,stone);column(x,h+1.6,z,3.05,1.6,3.05,p.seed%2?[.36,.40,.38]:[.47,.34,.26],true);Object.assign(shapes[shapes.length-1],{mesh:'cone',mat:20});box(x,h+3.9,z,.06,.8,.06,wood,false,2);box(x+.65,h+4.1,z,.65,.4,.025,type==='storm'?[.42,.61,.67]:[.72,.50,.38],false,5);}
+  for(const x of [-w,w])for(const z of [-d,d]){const towerRise=.8+((p.seed+Math.round(x*17+z*23))>>>0)%101/100,h=7.2*towerRise;column(x,h/2,z,2.5,h/2,2.5,stone);column(x,h-.2,z,2.75,.25,2.75,[.54,.57,.47]);column(x,.25,z,2.8,.25,2.8,stone);column(x,h+1.6,z,3.05,1.6,3.05,p.seed%2?[.36,.40,.38]:[.47,.34,.26],true);Object.assign(shapes[shapes.length-1],{mesh:'cone',mat:20,profile:'bell'});box(x,h+3.9,z,.06,.8,.06,wood,false,2);box(x+.65,h+4.1,z,.65,.4,.025,type==='storm'?[.42,.61,.67]:[.72,.50,.38],false,5);}
   for(const side of [-1,1]){for(const z of [-d,-d*.45,d*.45,d]){box(side*(w+.58),1.6,z,.37,1.6,.55,stone);box(side*(w+.67),3.22,z,.44,.09,.61,[.63,.66,.55],false);}for(const end of [-1,1]){const tx=side*w,tz=end*d;for(const y of [1,4.1])column(tx,y,tz,2.58,.09,2.58,[.48,.53,.47],false);box(tx,4.9,tz+end*2.48,.14,.65,.035,[.19,.27,.29],false,9);}}
   arch(0,3,d+.05,3.6,2.7,.55,stone);arch(0,3,-d-.05,3.6,2.7,.55,stone);
   for(let i=0;i<36;i++)box(-w+3+i*.5,.08*(i+1),-d+2,.26,.08*(i+1),1.35,stone); // Stairs climb to the parapet.
@@ -3611,8 +3682,11 @@ function expeditionGeometry(p){
   hut(6,-d*.35,[.67,.69,.60],3.3,2.2,3.4);box(0,.25,3,2,.25,2,[.67,.74,.66]);for(const sh of shapes.slice(start)){if(sh.part)continue;const scale=v=>v>6?6+(v-6)*(p.rise||1):v,bottom=scale(sh.y-floor-sh.h),top=scale(sh.y-floor+sh.h);sh.y=floor+(bottom+top)/2;sh.h=(top-bottom)/2;if(sh.mat===3)sh.mat=18;}
  }else if(type==='camp'){
   // Shelter fronts face the shared fire court. Their poles, canvas and ropes meet.
-  for(const tent of plan.tents){const start=shapes.length;roof(0,0,0,3.2,3.0,2.6,[.53,.47,.34]);shapes[shapes.length-1].mat=19;
-   for(const end of [-1,1])for(const side of [-1,1]){box(side*1.575,1.525,end*2.55,.065,Math.hypot(3.15,2.95)/2,.065,wood,false,2);Object.assign(shapes[shapes.length-1],{from:[side*3.15,.05,end*2.55],to:[0,3,end*2.55]});}box(0,.09,0,1.25,.09,1.5,[.47,.43,.33],false,19);
+  for(const tent of plan.tents){const start=shapes.length;roof(0,0,0,3.2,3.0,2.6,[.53,.47,.34]);Object.assign(shapes[shapes.length-1],{mat:19,profile:'canvas'});
+   for(const end of [-1,1])for(const side of [-1,1])for(let i=0;i<5;i++){
+    const ax=side*(1-i/5),bx=side*(1-(i+1)/5),height=x=>3*Math.max(0,1-Math.abs(x)-.18*Math.sin(Math.PI*Math.abs(x))),a=[ax*3.2,height(ax)+.025,end*2.55],b=[bx*3.2,height(bx)+.025,end*2.55];
+    box((a[0]+b[0])/2,(a[1]+b[1])/2,end*2.55,.055,.1,.055,wood,false,2);Object.assign(shapes[shapes.length-1],{from:a,to:b});
+   }box(0,.09,0,1.25,.09,1.5,[.47,.43,.33],false,19);
    for(const side of [-1,1])for(const end of [-1,1]){const x=side*3.8,z=end*2.7;box(x,.11,z,.06,.11,.06,wood,false,2);const a=[side*3.08,.15,end*2.55],b=[x,.08,z],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];box((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,.023,Math.hypot(dx,dy,dz)/2,.023,[.58,.52,.38],false,2);Object.assign(shapes[shapes.length-1],{from:a,to:b});}
    for(const sh of shapes.slice(start)){
     const local=expeditionOffset(p,sh.x-p.x,sh.z-p.z);let x=local.x,z=local.z;for(let i=0;i<tent.turn;i++)[x,z]=[-z,x];const q=expeditionLocal(p,tent.x+x,tent.z+z),swap=(p.turn||0)%2;
@@ -3629,13 +3703,10 @@ function expeditionGeometry(p){
   for(const side of [-1,1]){box(side*.28,.18,2,.55,.095,.13,wood,false,2);box(side*3.1,.38,4,.9,.18,.24,wood,true,2);for(const end of [-1,1])round(side*3.1+end*.6,.16,4,.20,.18,.20,stone);}
   round(0,.51,2,.25,.38,.25,[.95,.67,.31],8);
  }else if(type==='cave'){
-  const caveStart=shapes.length;
-  // A covered grotto with an open south-facing mouth and a genuine walkable interior.
-  for(const side of [-1,1]){box(side*7,3,0,2,3,11,[.46,.52,.49]);box(side*4.4,2.2,11,2.6,2.2,1.5);round(side*9,2,-1,3.5,3,11,stone);}
-  arch(0,2.65,11.8,4.6,3.4,.85,stone);for(const side of [-1,1])for(let i=0;i<5;i++){column(side*6.1,1.7+i%2*.3,-8+i*4,.35,1.7+i%2*.3,.65,stone);round(side*8.2,4.4,-8+i*4,2.0,1.7,2.4,stone);}
-  box(0,3,-11,7,3,1.5);box(0,5.6,0,7.1,.6,11);round(0,6.5,0,7.3,1.2,10,stone);box(0,4.3,11,2,.7,1.5);box(2.5,1.8,-3,.5,1.8,2.5);box(-3,1.8,-7,2.5,1.8,.5);
-  for(let i=0;i<6;i++)round((i%2?1:-1)*5, .6,i*3-8,.4,.7,.4,i%2?[.71,.64,.92]:[.47,.84,.80],8);
-  for(const sh of shapes.slice(caveStart)){sh.y=floor+(sh.y-floor)*Math.max(1,p.rise||1);sh.h*=Math.max(1,p.rise||1);}
+  // One continuous, hollow rock mass. The open mouth and closed back are modeled together.
+  const rise=Math.max(1,Math.min(1.3,p.rise||1));box(0,4.5*rise,0,8.5,4.5*rise,11.5,stone,true,3);Object.assign(shapes[shapes.length-1],{mesh:'cavern',angle:-(p.turn||0)*Math.PI/2});
+  for(const side of [-1,1])for(let i=0;i<3;i++){box(side*(6.2+i*.5),.7*rise,-7+i*5,.9,.7*rise,1.3,stone);shapes[shapes.length-1].mesh='rock';}
+  for(let i=0;i<6;i++){const x=(i%2?1:-1)*4.5,z=i*3-8;column(x,.14,z,.34,.14,.34,[.50,.46,.35],false);round(x,.39,z,.46,.18,.40,i%2?[.57,.63,.72]:[.49,.68,.58],8);}
  }else if(['ruins','mystery','observatory'].includes(type)){
   for(const [index,[x,z]] of [[-8,-9],[8,-9],[-8,0],[8,0],[-8,8]].entries()){
    const h=index<2?1.2*Math.max(1,p.rise||1):(1.0+(p.seed+index*7)%5*.35)*(p.rise||1);column(x,h,z,.65,h,.65);column(x,.11,z,1,.11,.95,stone);if(index===3)column(x,h*2+.12,z,.88,.12,.8,stone,false);

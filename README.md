@@ -4,6 +4,10 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Adventure architecture models
+
+Actual scenery meshes now give cottages broad curved roofs, fitted curved gables, projecting bay windows and supported covered porches. Generated house heights stay within believable proportions. Camps use draped canvas with curved frames. Ancient columns have narrowed shafts and chipped capitals, tower spires have curved profiles, and grotto walls and ceilings are sculpted rock masses. Roof and rock collision profiles follow the new forms; approach routes clear the new porch posts. This changes geometry and construction while preserving the existing materials and inventory artwork.
+
 ## World composition update
 
 Settlements now share a layout for their buildings, doors, gathering spaces and approaches. Houses face a shared court and connect to terrain-following paths; tall houses keep low, usable thresholds. Camps face inward around the fire, with open A-frame entrances, supply areas behind shelters and short fence sections around the edges. Ruins use a broken architectural footprint with fallen stones beside their source walls. Castle stair risers reach the ground.

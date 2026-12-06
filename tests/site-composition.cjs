@@ -6,7 +6,7 @@ const overlap=(b,q,y,pad=.34)=>Math.abs(q.x-b.x)<b.w+pad&&Math.abs(q.z-b.z)<b.d+
 // Each doorway has an actual route into the shared court, without a market table or wall in it.
 for(const p of [...a.expeditionSites,...a.frontierSky,a.launchIsland]){
  const g=a.expeditionGeometry(p),floor=p.vast?p.y:c.surfaceHeight(p.x,p.z);
- for(const sh of g.shapes.filter(s=>s.part==='wall'||s.part==='window'))assert(Math.abs(Math.sin(sh.angle||0))<1e-8,'axis-swapped walls and windows are not rotated twice');
+ for(const sh of g.shapes.filter(s=>s.part==='wall'||s.part==='window'&&s.mesh!=='bay'))assert(Math.abs(Math.sin(sh.angle||0))<1e-8,'axis-swapped walls and windows are not rotated twice');
  for(const route of g.plan.paths.filter(p=>p.door))for(let j=1;j<route.points.length;j++){
   const from=route.points[j-1],to=route.points[j],steps=Math.ceil(Math.hypot(from[0]-to[0],from[1]-to[1])/.3);
   for(let i=0;i<=steps;i++){const t=i/steps,q=a.expeditionLocal(p,from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t);const hit=g.boxes.find(b=>overlap(b,q,floor+.26));assert(!hit,JSON.stringify({site:p.id,route:route.points,q,hit}));}
