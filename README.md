@@ -4,6 +4,14 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Branch and rock climbing
+
+In the open world, approach a marked branch or rock hold, face it and hold **W + Space** to grab. **W / S** (or Up / Down) climbs or descends; release movement to hold still. Press **Space** again to jump away, or **A / D** to let go. A 0.28-second detach delay prevents immediately sticking again. Natural climbing moves at 1.65 world units per second, with collision sweeps throughout the move and alternating hands / feet tied to distance climbed. Equipment remains in inventory while both hands grab.
+
+Ordinary forest trees have taller trunks and climbable branch forks at 2.3-unit intervals, with visible pale grip wraps. Large natural boulders have protruding ledges and hand marks. The visible branch / shelf anchors also provide foot support. Boulder sides are solid; a high rock's top cannot become the player's ground height until actually reached. Blocked climbs and mantles stop before the obstruction, and climbing releases on stun. Multiplayer carries the same climbing pose and gait.
+
+Foot-height obstacles up to 0.5 units step automatically with head clearance. Forward movement over 0.5–1.0-unit obstacles uses a paced low clamber when clear. Taller obstacles require a jump and reachable ledge. Generic mantles are collision checked rather than interpolating through ceilings. Existing arena ladders, sky launches and the canopy-chest platform remain available.
+
 ## Survival adventure update
 
 New open-world adventures start with empty hands, no equipment and zero coins; arena kits remain separate. Punch leafy bushes three times to gather two sticks. Bushes regrow after three minutes. Open inventory with E and craft a Wooden Sword from four sticks. Sticks cost 1 coin at the swordsmith; an Iron Sword costs 48. Ordinary hostile creatures now carry swords and use close melee attacks. Defeated enemies drop their equipped sword once; approach and press G to collect it. A full pack leaves the sword on the ground.

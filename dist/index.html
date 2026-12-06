@@ -201,7 +201,7 @@
 </style>
 <div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
 <div id="replayControls" class="hidden" role="region" aria-label="Match replay"><button id="replayPlay">Pause</button><input id="replaySeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Replay time"><span id="replayTime"></span><select id="replayAngle" aria-label="Replay camera"><option value="orbit">Orbit camera</option><option value="player">Player follow</option><option value="opponent">Opponent follow</option><option value="overhead">Overhead</option></select><button id="replayClose">Close replay</button></div>
-<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to punch with an empty hand or jab with a sword, hold Q and left-click to jab backward, jump and slash for a critical hit, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to climb or grab ledges; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find five crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 5 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Slash: READY · Jump attacks: CRITICAL</div></div><div class="right"><div class="mini-map-frame"><div id="wallet" class="hidden"></div><canvas id="map" width="320" height="320" aria-label="Nearby terrain map. Cyan arrow shows your viewing direction; north stays at the top."></canvas><div class="mini-map-caption">NEARBY · F4 FULL MAP</div></div><div class="actions"><button id="openAtlas" title="World map · F4">Map · F4</button><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
+<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to punch with an empty hand or jab with a sword, hold Q and left-click to jab backward, jump and slash for a critical hit, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to grab branches or rock holds, W/S climbs, Space jumps off, A/D lets go; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find five crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 5 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Slash: READY · Jump attacks: CRITICAL</div></div><div class="right"><div class="mini-map-frame"><div id="wallet" class="hidden"></div><canvas id="map" width="320" height="320" aria-label="Nearby terrain map. Cyan arrow shows your viewing direction; north stays at the top."></canvas><div class="mini-map-caption">NEARBY · F4 FULL MAP</div></div><div class="actions"><button id="openAtlas" title="World map · F4">Map · F4</button><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
 <div id="roomHud" class="hidden"></div><div id="partnerCompass" class="hidden" role="group" aria-label="Partner compass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="partnerArrow" d="M12 4 18 19 12 15 6 19Z" fill="#a6f4d4"/></svg><span id="partnerCompassLabel"></span></div><div id="hotbar" class="hidden" aria-label="Equipped items"><span id="heldLabel"></span><div id="hudOffhand"></div><div id="hudBar" class="inv-row"></div><div id="hudArmor" aria-label="Worn armor"></div></div><div id="bowAim" class="hidden" aria-hidden="true"><div id="bowCharge"><span></span></div></div>
 <div id="inventory" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
   <div class="inventory-panel">
@@ -243,7 +243,7 @@
       <button type="button" class="title-button" id="openMultiplayer">Multi-Potatoes</button>
       <button type="button" class="title-button" id="openArena">Arena PvP</button><button type="button" class="title-button" id="profileButton">Potato collection</button>
     </div>
-    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Jump and slash for a critical hit<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Start empty · Punch bushes for sticks · E to craft a wooden sword<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>B: glider in the open world · Hold W + Space: climb / grab ledges · T: emote<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
+    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Jump and slash for a critical hit<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Start empty · Punch bushes for sticks · E to craft a wooden sword<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>B: glider in the open world · W + Space: grab branches / rocks · W/S: climb · Space: jump off · A/D: let go · T: emote<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
     <button type="button" data-music-toggle aria-pressed="true">Music: On</button>
   </div>
 </section>
@@ -3251,6 +3251,7 @@ function residentPose(house){
 function friendlyNearby(){return FRIEND_HOMES.find(h=>{const p=residentPose(h);return nearExplore(p,2.5);});}
 function explorationRegion(){if(player.area||player.caveLayer)return '';const site=expeditionAt();if(site)return site.name;if(player.y>633&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
 function explorationPrompt(){
+ if(typeof naturalTraversalPrompt==='function'){const prompt=naturalTraversalPrompt();if(prompt)return prompt;}
  if(typeof nearestSurvivalLoot==='function'&&!arenaMode()){const loot=nearestSurvivalLoot();if(loot)return 'G · Pick up '+ITEMS[loot.item].name;const bush=nearbySurvivalBush();if(bush&&!inventory[selectedSlot])return 'LMB · Punch bush for sticks · '+bushState(bush).hp+'/3';}
  const door=typeof nearestHouseDoor==='function'?nearestHouseDoor():null;if(door)return 'G · '+(houseDoorTarget(door)?'Close':'Open')+' door';
  const expedition=expeditionPrompt();if(expedition)return expedition;const vast=vastPrompt();if(vast)return vast;
@@ -4151,23 +4152,132 @@ function updateExpansion(dt){
   const cycle=Math.floor((arenaState.motionTime||0)/30);if(cycle!==arenaExpansion.eventCycle){arenaExpansion.eventCycle=cycle;if(cycle>0&&arenaOptions.events)toast('Arena shift! The moving platforms are rising.');}
  }
 }
-function togglePotatoGlider(){if(!started||paused||won||player.area||player.caveLayer||player.grounded||player.swimming){toast('B opens your glider while airborne in the open world.');return;}player.gliding=!player.gliding;player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
+function togglePotatoGlider(){if(!started||paused||won||player.area||player.caveLayer||player.grounded||player.swimming||player.climbing||player.mantle){toast('B opens your glider while airborne in the open world.');return;}player.gliding=!player.gliding;player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
 function performPotatoEmote(){if(!started||paused||won)return;player.emote=potatoProfile.xp>=({wave:0,cheer:250,twirl:1000}[potatoProfile.emote])?potatoProfile.emote:'wave';player.emoteUntil=time+2.2;burst(player.x,player.y+1.8,player.z,potatoProfile.emote==='cheer'?[1,.79,.55]:[.91,.73,.87]);}
+// Natural traversal uses the same branch / ledge anchors for drawing and foot support.
+const NATURAL_CLIMB={speed:1.65,sideSpeed:2.8,detach:.28,step:.5,lowMantle:1};
+const naturalGripCache=new WeakMap();
+function treeTrunkHeight(t){return t.special?t.s*2.7:Math.max(6.6,Math.min(9.6,t.s*4.8));}
+function naturalRocksNear(x,z,range=3){
+ const local=typeof rocks==='undefined'?[]:rocks,far=typeof frontierNatureNear==='function'?frontierNatureNear(x,z,range).rocks:[];
+ return [...local,...far].filter(r=>Math.hypot(r.x-x,r.z-z)<r.s*1.1+range);
+}
+function naturalTreesNear(x,z,range=3){
+ const local=typeof trees==='undefined'?[]:trees,far=typeof frontierNatureNear==='function'?frontierNatureNear(x,z,range).trees:[];
+ return [...local,...far].filter(t=>Math.hypot(t.x-x,t.z-z)<t.s*.3+range&&(!t.special||player.y<7.5)&&!(typeof structureSceneryBlocked==='function'&&structureSceneryBlocked(t.x,t.z,t.s*2)));
+}
+function naturalGrips(source,kind){
+ let rows=naturalGripCache.get(source);if(rows?.kind===kind)return rows.grips;
+ const floor=terrainHeight(source.x,source.z),grips=[],height=kind==='tree'?treeTrunkHeight(source):source.s;
+ const levels=[];if(kind==='tree'){for(let y=1.8;y<height+.3;y+=2.3)levels.push(y);}else{for(let y=.85;y<height-.3;y+=.9)levels.push(y);levels.push(height+.06);}
+ for(let level=0;level<levels.length;level++)for(let face=0;face<4;face++){
+  const y=levels[level],angle=face*Math.PI/2+(kind==='tree'?Math.PI/4:0),r=kind==='tree'?source.s*.3+.46:rockClimbRadius(source,y)+.43;
+  grips.push({x:source.x+Math.sin(angle)*r,y:floor+y,z:source.z+Math.cos(angle)*r*(kind==='rock'?.8:1),angle,level,w:kind==='tree'?.44:.43,d:kind==='tree'?.44:.43,kind,source});
+ }
+ naturalGripCache.set(source,{kind,grips});return grips;
+}
+function rockClimbRadius(r,height){const q=Math.max(-1,Math.min(1,(height-r.s*.35)/(r.s*.65)));return r.s*1.08*Math.sqrt(Math.max(0,1-q*q));}
+function naturalRockSolid(x,y,z,height=1.55,pad=.35){
+ for(const r of naturalRocksNear(x,z)){
+  const floor=terrainHeight(r.x,r.z),top=floor+r.s;if(y>=top-.035||y+height<=floor-r.s*.3+.035)continue;
+  const closest=Math.max(y+.04,Math.min(y+height-.04,floor+r.s*.35)),radius=rockClimbRadius(r,closest-floor);
+  if(((x-r.x)/(radius+pad))**2+((z-r.z)/(radius*.8+pad))**2<1)return true;
+ }return false;
+}
+function naturalRockSupport(x,z,actor=player){let h=-Infinity;
+ for(const r of naturalRocksNear(x,z,1)){
+  const d=((x-r.x)/r.s)**2+((z-r.z)/(r.s*.8))**2;if(d>=1)continue;
+  const y=terrainHeight(r.x,r.z)+r.s*(.35+.65*Math.sqrt(1-d));if(y<=actor.y+.5)h=Math.max(h,y);
+ }return h;
+}
+function naturalGripSupport(x,z,feet){let h=-Infinity;
+ for(const [list,kind] of [[naturalTreesNear(x,z,2),'tree'],[naturalRocksNear(x,z,2).filter(r=>r.s>=1.25),'rock']])for(const source of list)for(const g of naturalGrips(source,kind)){
+  const top=g.y+.08;if(top<=feet+.09&&Math.abs(x-g.x)<g.w+.22&&Math.abs(z-g.z)<g.d+.22)h=Math.max(h,top);
+ }return h;
+}
+function naturalClimbCandidate(){
+ if(player.area||player.caveLayer||player.swimming||player.gliding||player.shield||player.pvpStun>0||(player.climbDetach||0)>0||typeof skyFlight!=='undefined'&&skyFlight)return null;
+ const look=[-Math.sin(yaw),-Math.cos(yaw)],options=[];
+ for(const [list,kind] of [[naturalTreesNear(player.x,player.z,2.1),'tree'],[naturalRocksNear(player.x,player.z,2.1).filter(r=>r.s>=1.25),'rock']])for(const source of list){
+  const dx=source.x-player.x,dz=source.z-player.z,dist=Math.hypot(dx,dz);if(!dist||(dx*look[0]+dz*look[1])/dist<.45)continue;
+  const grips=naturalGrips(source,kind),face=grips.reduce((best,g)=>{const d=Math.hypot(g.x-player.x,g.z-player.z);return !best||d<best.d?{face:g.angle,d}:best;},null);
+  const route=grips.filter(g=>Math.abs(g.angle-face.face)<.01),next=route.find(g=>g.y>player.y+.6&&g.y<=player.y+2.45);if(!next)continue;
+  const angle=face.face,anchor=naturalClimbAnchor({kind,source,angle},player.y),reach=Math.hypot(anchor.x-player.x,anchor.z-player.z);
+  if(reach>1.15||Math.hypot(next.x-player.x,next.z-player.z)>1.8||typeof meleeSightClear==='function'&&!meleeSightClear(player,{x:anchor.x,y:player.y,z:anchor.z}))continue;
+  options.push({kind,source,angle,grips:route,top:route.at(-1).y+.08,bottom:terrainHeight(source.x,source.z),reach});
+ }return options.sort((a,b)=>a.reach-b.reach)[0]||null;
+}
+function naturalClimbAnchor(state,y){
+ const r=state.kind==='tree'?state.source.s*.3+.46:rockClimbRadius(state.source,Math.max(y-terrainHeight(state.source.x,state.source.z)+.04,Math.min(y-terrainHeight(state.source.x,state.source.z)+1.51,state.source.s*.35)))+.46;
+ return {x:state.source.x+Math.sin(state.angle)*r,z:state.source.z+Math.cos(state.angle)*r*(state.kind==='rock'?.8:1)};
+}
+function startNaturalClimb(){const c=naturalClimbCandidate();if(!c)return false;
+ player.climbing={...c,natural:true,blocked:0};player.climbPhase=0;player.climbMoving=false;player.grounded=false;player.gliding=false;player.mantle=null;player.bowDraw=null;player.shield=false;player.swing=0;player.dash=0;player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.fallPeak=player.y;player.angle=c.angle+Math.PI;
+ return true;
+}
+function detachNaturalClimb(jump=false){const c=player.climbing;if(!c?.natural)return false;
+ player.climbing=null;player.climbDetach=NATURAL_CLIMB.detach;player.grounded=false;player.fallPeak=player.y;player.jumpBuffer=0;player.vy=jump?5.8:0;player.climbMoving=false;
+ if(jump){player.vx=Math.sin(c.angle)*3.5;player.vz=Math.cos(c.angle)*3.5;}return true;
+}
+function sweepNaturalBody(from,to){
+ const distance=Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z),steps=Math.max(1,Math.ceil(distance/.065));
+ for(let i=1;i<=steps;i++){const t=i/steps,p={...player,x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t,z:from.z+(to.z-from.z)*t};if(!player.area&&!player.caveLayer&&typeof terrainHeight==='function'&&p.y<terrainHeight(p.x,p.z)-.08||collides(p.x,p.z,p)||wouldOverlapEnemy(player,p.x,p.z))return false;}
+ return true;
+}
+function naturalClimbStep(dt){const state=player.climbing;if(!state?.natural)return false;
+ if(player.area||player.swimming||player.pvpStun>0||keys.a||keys.d){detachNaturalClimb(false);return false;}
+ const input=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),y=Math.max(state.bottom,Math.min(state.top,player.y+input*NATURAL_CLIMB.speed*dt)),anchor=naturalClimbAnchor(state,y),delta=Math.hypot(anchor.x-player.x,anchor.z-player.z),blend=delta>0?Math.min(1,NATURAL_CLIMB.sideSpeed*dt/delta):1;
+ const next={x:player.x+(anchor.x-player.x)*blend,y,z:player.z+(anchor.z-player.z)*blend};
+ if(!sweepNaturalBody(player,next)){state.blocked+=dt;player.climbMoving=false;if(state.blocked>.22)detachNaturalClimb(false);return true;}
+ state.blocked=0;player.climbPhase=(player.climbPhase||0)+Math.abs(y-player.y)*5;player.climbMoving=Math.abs(y-player.y)>.00001;player.x=next.x;player.z=next.z;player.y=y;player.vy=player.vx=player.vz=0;player.jumpBuffer=0;player.grounded=false;player.angle=state.angle+Math.PI;player.cameraLift+=(y-player.cameraLift)*(1-Math.exp(-10*dt));player.fallPeak=y;
+ if(input<0&&y<=state.bottom+.001){detachNaturalClimb(false);player.grounded=true;player.y=state.bottom;}
+ if(input>0&&y>=state.top-.001){const grip=state.grips.at(-1),landing={x:grip.x,y:state.top,z:grip.z};if(Math.hypot(player.x-landing.x,player.z-landing.z)<=Math.max(.04,NATURAL_CLIMB.sideSpeed*dt)&&sweepNaturalBody(player,landing)){player.x=landing.x;player.z=landing.z;player.y=landing.y;detachNaturalClimb(false);player.grounded=true;}}
+ return true;
+}
+function naturalTraversalPrompt(){if(player.climbing?.natural)return 'W / S · Climb '+(player.climbing.kind==='tree'?'branches':'rock holds')+' · Space: jump off · A / D: let go';
+ const c=naturalClimbCandidate();return c?'W + Space · Grab '+(c.kind==='tree'?'branch':'rock ledge'):'';
+}
+function drawNaturalTreeGrips(t,floor){
+ const height=treeTrunkHeight(t);for(const g of naturalGrips(t,'tree')){
+  const r=Math.hypot(g.x-t.x,g.z-t.z),si=Math.sin(g.angle),co=Math.cos(g.angle),wood=[.41,.29,.18];
+  draw(cube,t.x+si*r*.5,g.y,t.z+co*r*.5,.10,.10,r*.5+.35,wood,g.angle,0,2);
+  draw(sceneryModels.timber,g.x,g.y,g.z,.43,.08,.39,wood,g.angle,0,2);
+  draw(cube,g.x+si*.20,g.y+.08,g.z+co*.20,.16,.025,.07,[.82,.71,.42],g.angle,0,5);
+ }
+}
+function naturalRockShelf(g){
+ const source=g.source,height=g.y-terrainHeight(source.x,source.z),radius=rockClimbRadius(source,height)/1.08,si=Math.sin(g.angle),co=Math.cos(g.angle),inner={x:source.x+si*radius,z:source.z+co*radius*.8};
+ return {x:(inner.x+g.x)/2,z:(inner.z+g.z)/2,w:.43,d:Math.hypot(g.x-inner.x,g.z-inner.z)/2+.43};
+}
+function drawNaturalRockGrips(r){if(r.s<1.25)return;
+ for(const g of naturalGrips(r,'rock')){const shelf=naturalRockShelf(g);draw(sceneryModels.stone,shelf.x,g.y-.04,shelf.z,shelf.w,.12,shelf.d,[.57,.61,.51],g.angle,0,3);draw(cube,g.x+Math.sin(g.angle)*.22,g.y+.08,g.z+Math.cos(g.angle)*.22,.16,.025,.08,[.82,.79,.64],g.angle,0,5);}
+}
+
 function updatePotatoTraversal(dt){
+ player.climbDetach=Math.max(0,(player.climbDetach||0)-dt);
+ if(player.climbing?.natural)return;
+ if(!player.mantle&&keys.w&&keys[' ']&&startNaturalClimb())return;
  if(player.grounded&&player.jumpBuffer>0&&!player.climbing)recordPotatoJump();
  if(player.grounded){player.coyote=.11;player.climbEnergy=1.8;player.gliding=false;}else player.coyote=Math.max(0,(player.coyote||0)-dt);
  if(player.gliding&&(player.swimming||player.area||player.caveLayer||player.shield||player.swing>0))player.gliding=false;
  if(!player.grounded&&player.jumpBuffer>0&&player.coyote>0){player.vy=7.5;player.jumpBuffer=0;player.coyote=0;recordPotatoJump();}
- if(player.mantle||player.grounded||player.swimming||player.gliding||player.climbing||!keys[' ']||!keys.w||player.pvpStun>0)return;
+ if(player.grounded&&!player.area&&!player.swimming&&!player.mantle&&keys.w&&player.pvpStun<=0){
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw),x=player.x+dx*.65,z=player.z+dz*.65,floor=supportHeight(x,z,{...player,y:player.y+1});
+  if(floor>player.y+.5&&floor<=player.y+1&&!collides(x,z,{...player,y:floor+.04})){player.mantle={x,z,y:floor+.04,sx:player.x,sz:player.z,sy:player.y,t:0,duration:.7};return;}
+ }
+ if(player.mantle||player.grounded||player.swimming||player.gliding||player.climbing||player.climbDetach>0||!keys[' ']||!keys.w||player.pvpStun>0)return;
  const dx=-Math.sin(yaw),dz=-Math.cos(yaw),boxes=cameraCollisionBoxes();
  for(const b of boxes){
   if(b.top<player.y+.15||Math.abs(player.x+dx*.65-b.x)>b.w+.15||Math.abs(player.z+dz*.65-b.z)>b.d+.15)continue;
-  if(b.top<player.y+1.65&&player.vy<=3){const x=clamp(player.x+dx*.85,b.x-b.w+.38,b.x+b.w-.38),z=clamp(player.z+dz*.85,b.z-b.d+.38,b.z+b.d-.38);if(!collides(x,z,{...player,y:b.top+.06})){player.mantle={x,z,y:b.top+.04,sx:player.x,sz:player.z,sy:player.y,t:0};player.gliding=false;return;}}
-  if((player.climbEnergy||0)>0){player.climbEnergy-=dt;player.vy=Math.max(player.vy,3.6);player.wallClimb=.1;player.fallPeak=player.y;return;}
+  if(b.top<player.y+1.65&&player.vy<=3){const x=clamp(player.x+dx*.85,b.x-b.w+.38,b.x+b.w-.38),z=clamp(player.z+dz*.85,b.z-b.d+.38,b.z+b.d-.38);if(!collides(x,z,{...player,y:b.top+.06})){player.mantle={x,z,y:b.top+.04,sx:player.x,sz:player.z,sy:player.y,t:0,duration:.45+Math.max(0,b.top-player.y)*.3};player.gliding=false;return;}}
+
  }
 }
 function potatoMantleStep(dt){
- const m=player.mantle;if(!m)return false;m.t=Math.min(1,m.t+dt/.32);const rise=smoothEdge(0,.7,m.t),forward=smoothEdge(.55,1,m.t);player.y=m.sy+(m.y-m.sy)*rise;player.x=m.sx+(m.x-m.sx)*forward;player.z=m.sz+(m.z-m.sz)*forward;player.vx=player.vz=player.vy=0;player.cameraLift=player.y;player.fallPeak=player.y;player.grounded=false;if(m.t>=1){player.mantle=null;player.grounded=true;player.landing=.4;}return true;
+ const m=player.mantle;if(!m)return false;const nextT=Math.min(1,m.t+dt/(m.duration||.7)),rise=smoothEdge(0,.7,nextT),forward=smoothEdge(.55,1,nextT),next={x:m.sx+(m.x-m.sx)*forward,y:m.sy+(m.y-m.sy)*rise,z:m.sz+(m.z-m.sz)*forward};
+ if(!sweepNaturalBody(player,next)){player.mantle=null;player.grounded=false;player.vy=0;player.climbDetach=.28;return false;}
+ m.t=nextT;player.x=next.x;player.y=next.y;player.z=next.z;player.vx=player.vz=player.vy=0;player.cameraLift+=(player.y-player.cameraLift)*(1-Math.exp(-10*dt));player.fallPeak=player.y;player.grounded=false;
+ if(m.t>=1){player.mantle=null;player.grounded=true;player.landing=.4;}return true;
 }
 function drawPotatoEquipment(p){
  if(p.gliding){const a=p.angle,co=Math.cos(a),si=Math.sin(a);for(const side of [-1,1]){draw(cube,p.x+side*.55*co,p.y+1.85,p.z-side*.55*si,.65,.035,.5,[.70,.86,.70],a,0,5,side*.16);draw(cube,p.x+side*.28*co,p.y+1.44,p.z-side*.28*si,.024,.4,.024,[.69,.49,.29],a);}draw(sphere,p.x,p.y+1.86,p.z,.18,.06,.52,[.96,.85,.56],a);}
@@ -4273,13 +4383,13 @@ function frontierNatureChunk(cx,cz){
  frontierNatureCache.set(key,chunk);if(frontierNatureCache.size>64)frontierNatureCache.delete(frontierNatureCache.keys().next().value);return chunk;
 }
 function frontierNatureNear(x,z,r=4){const out={trees:[],rocks:[]};if(Math.max(Math.abs(x),Math.abs(z))<155&&r<10)return out;for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++){const c=frontierNatureChunk(i,j);out.trees.push(...c.trees);out.rocks.push(...c.rocks);}return out;}
-function frontierSolid(x,y,z){return frontierNatureNear(x,z).trees.some(t=>y<surfaceHeight(t.x,t.z)+t.s*2.8&&Math.hypot(x-t.x,z-t.z)<t.s*.7+.4);}
+function frontierSolid(x,y,z){return frontierNatureNear(x,z).trees.some(t=>y<surfaceHeight(t.x,t.z)+treeTrunkHeight(t)&&Math.hypot(x-t.x,z-t.z)<t.s*.30+.35);}
 function frontierRockHeight(x,z){let y=terrainHeight(x,z);for(const r of frontierNatureNear(x,z).rocks){const d=((x-r.x)/r.s)**2+((z-r.z)/(r.s*.8))**2;if(d<1)y=Math.max(y,terrainHeight(r.x,r.z)+r.s*(.35+.65*Math.sqrt(1-d)));}return y;}
 function crystalFloor(g){return g.y??terrainHeight(g.x,g.z);}
 let skyFlight=null,atlasOpen=false,atlasWasPaused=false,atlasLayer='ground',atlasZoom=1,mapWaypoint=null;
 function beginSkyFlight(target){
  const start={x:player.x,y:player.y+.06,z:player.z},diff=target.y-start.y,vy=Math.sqrt(40*(Math.max(0,diff)+55)),disc=vy*vy-40*diff;if(disc<0)return false;const duration=(vy+Math.sqrt(disc))/20;
- const hold=diff>80?(vy-Math.sqrt(Math.max(0,vy*vy-40*(diff+25))))/20:0;skyFlight={start,target,vy,duration,hold,t:0};player.grounded=false;player.swimming=false;player.gliding=false;player.mantle=null;player.fallPeak=start.y;player.padSafeFall=true;player.vx=(target.x-start.x)/duration;player.vz=(target.z-start.z)/duration;player.vy=vy;player.bowDraw=null;
+ const hold=diff>80?(vy-Math.sqrt(Math.max(0,vy*vy-40*(diff+25))))/20:0;skyFlight={start,target,vy,duration,hold,t:0};player.grounded=false;player.swimming=false;player.gliding=false;player.mantle=null;player.climbing=null;player.climbDetach=.28;player.fallPeak=start.y;player.padSafeFall=true;player.vx=(target.x-start.x)/duration;player.vz=(target.z-start.z)/duration;player.vy=vy;player.bowDraw=null;
  discover('Skywind launch','Launched through the mountain skylight into the sky archipelago.');toast('Skywind launch! The current will set you down safely.');return true;
 }
 function stepSkyFlight(dt){
@@ -4451,7 +4561,7 @@ function collides(x,z,actor=player){
     if(next===cave&&z<cave.entry[1]+2.55&&Math.abs(x-cave.cx)>CAVE_MOUTH_HALF_WIDTH)return true;
     if(cave===brambleCave&&runeProgress<3&&z>cave.cz+8.45&&z<cave.cz+9.45)return true;
   }else if(actor!==player&&next){return true;}
-  return Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE||(!cave&&(explorationSolid(x,actor.y??0,z)||frontierSolid(x,actor.y??0,z)))||((actor.y??0)<surfaceHeight(x,z)+1.2&&villageSolid(x,z))||trees.some(t=>(actor.y??0)<surfaceHeight(t.x,t.z)+t.s*2.8&&!(t.special&&actor.y>5)&&Math.hypot(x-t.x,z-t.z)<.7*t.s+.4)||(z<-24.4&&z>-28&&Math.abs(x)>2&&Math.abs(x)<6);
+  return Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE||(!cave&&(explorationSolid(x,actor.y??0,z)||frontierSolid(x,actor.y??0,z)||typeof naturalRockSolid==='function'&&naturalRockSolid(x,actor.y??0,z)))||((actor.y??0)<surfaceHeight(x,z)+1.2&&villageSolid(x,z))||trees.some(t=>(actor.y??0)<surfaceHeight(t.x,t.z)+treeTrunkHeight(t)&&!(t.special&&actor.y>5)&&Math.hypot(x-t.x,z-t.z)<.30*t.s+.35)||(z<-24.4&&z>-28&&Math.abs(x)>2&&Math.abs(x)<6);
 }
 function wouldOverlapEnemy(actor,x,z){
   if(player.area||player.caveLayer)return false;
@@ -4468,6 +4578,7 @@ function wouldOverlapEnemy(actor,x,z){
   return Boolean((actor.variant||actor.guardian||actor===boss)&&actor.hp>0&&blocks(player,actor));
 }
 function move(o,dx,dz){
+  if(o===player&&o.climbing?.natural)return;
   if(o===player&&!o.area)resolveWorldOverlap(o);
   if(o.area===arena){if(o.climbing)return;arenaResolveOverlap(o);}
   const area=webArea(o),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));
@@ -4484,12 +4595,13 @@ function move(o,dx,dz){
 }
 function worldStepTo(actor,x,z){
  if(actor!==player||actor.area||actor.swimming||!actor.grounded||actor.climbing||actor.mantle)return false;
- const raised={...actor,y:actor.y+.38},floor=supportHeight(x,z,raised);
- if(floor<actor.y+.025||floor>actor.y+.38||collides(x,z,{...actor,y:floor+.025})||wouldOverlapEnemy(actor,x,z))return false;
+ const raised={...actor,y:actor.y+.5},floor=supportHeight(x,z,raised),rise=floor-actor.y;
+ if(rise<.025||rise>.5+1e-7||collides(x,z,{...actor,y:floor+.025})||wouldOverlapEnemy(actor,x,z))return false;
+ const steps=Math.max(1,Math.ceil(rise/.06));for(let i=1;i<=steps;i++)if(collides(actor.x,actor.z,{...actor,y:actor.y+rise*i/steps+.025}))return false;
  actor.x=x;actor.z=z;actor.y=floor;actor.vy=0;actor.fallPeak=floor;return true;
 }
 function resolveWorldOverlap(actor){
- if(actor!==player||actor.area||actor.swimming||actor.mantle||typeof skyFlight!=='undefined'&&skyFlight||!collides(actor.x,actor.z,actor))return false;
+ if(actor!==player||actor.area||actor.swimming||actor.mantle||actor.climbing?.natural||typeof skyFlight!=='undefined'&&skyFlight||!collides(actor.x,actor.z,actor))return false;
  const original={x:actor.x,y:actor.y,z:actor.z};
  for(const radius of [.14,.28,.5,.8,1.2,1.8])for(let i=0;i<12;i++){
   const a=i*Math.PI/6,x=original.x+Math.sin(a)*radius,z=original.z+Math.cos(a)*radius;
@@ -4642,7 +4754,7 @@ function applyHitKnockback(actor,sourceDX,sourceDZ,kind='jab',sprintStrike=false
   const speed=(kind==='punch'?6:kind==='mace'?16:kind==='sweep'?15:ranged?10:11)*(sprintStrike===true&&!ranged?1.5:1);
   actor.knockX=-sourceDX/length*speed;actor.knockZ=-sourceDZ/length*speed;actor.knockTime=.34;
   actor.vx=actor.vz=0;actor.dash=0;
-  if(actor.climbing){actor.climbing=null;actor.navLadder=null;actor.ladderDetach=.5;}
+  if(actor.climbing){actor.climbDetach=.28;actor.fallPeak=actor.y;actor.climbing=null;actor.navLadder=null;actor.ladderDetach=.5;}
   actor.navPath=[];actor.navFlight=null;
   if(!actor.swimming){actor.vy=Math.max(actor.vy||0,2.2);actor.grounded=false;}
 }
@@ -4744,8 +4856,8 @@ function cameraCollisionBoxes(){
         add(b.x,y+b.h+.85,b.z,b.w+.43,.65,b.d+.48);
       }
     }
-    for(const t of trees)if(Math.hypot(t.x-player.x,t.z-player.z)<9+t.s){
-      const y=t.floor??terrainHeight(t.x,t.z);add(t.x,y+1.35*t.s,t.z,.34*t.s,1.35*t.s,.34*t.s);
+    for(const t of (typeof naturalTreesNear==='function'?naturalTreesNear(player.x,player.z,9):trees))if(Math.hypot(t.x-player.x,t.z-player.z)<9+t.s){
+      const y=t.floor??terrainHeight(t.x,t.z);const height=typeof treeTrunkHeight==='function'?treeTrunkHeight(t):2.7*t.s;add(t.x,y+height/2,t.z,.34*t.s,height/2,.34*t.s);
     }
     // Bridge decks, the tree platform, and shrine stonework have real volume.
     add(-14,.32,14.9,5,.1,.69);add(30,7.85,16,1.9,.15,1.65);
@@ -5016,6 +5128,7 @@ function useFoodOrInteract(){
   if(!localInteraction()&&!openCanopyChest())return depositGems();
 }
 function useMainHand(){
+  if(player.climbing?.natural)return false;
   if(typeof yaw==='number')player.angle=yaw+Math.PI;
   if(inventory[selectedSlot]?.id==='spawnEgg')return useArenaSpawnEgg();
   if(player.shield)return beginParry();
@@ -5038,6 +5151,7 @@ function useMainHand(){
   if(held==='potion')return drinkPotion(selectedSlot);
 }
 function useOffhand(){
+  if(player.climbing?.natural)return;
   if(player.pvpStun>0)return;
   const offhand=itemKind(inventory[OFFHAND]?.id),held=itemKind(inventory[selectedSlot]?.id);
   if(offhand==='shield'){
@@ -5156,7 +5270,7 @@ if(k==='w'){
   const now=performance.now()/1000;
   player.sprint=now-player.lastWTap<=.32;
   player.lastWTap=player.sprint?-Infinity:now;
-}if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='b')togglePotatoGlider();if(k==='t')performPotatoEmote();if(k==='p'&&!liveRoom())pauseGame();});
+}if(k===' '&&player.climbing?.natural){detachNaturalClimb(true);}else if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='b')togglePotatoGlider();if(k==='t')performPotatoEmote();if(k==='p'&&!liveRoom())pauseGame();});
 canvas.addEventListener('wheel',e=>{
   if((document.pointerLockElement!==canvas&&!conversationLook)||paused||sleep||!e.deltaY)return;
   e.preventDefault();selectSlot((selectedSlot+Math.sign(e.deltaY)+HOTBAR_SIZE)%HOTBAR_SIZE);
@@ -6660,7 +6774,7 @@ function roomPose(){
     walkPhase:player.walkPhase%(Math.PI*2),walkBlend:player.walkBlend,
     vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-260,Math.min(260,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing),shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
-    grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
+    climbPhase:player.climbPhase||0,climbMoving:Boolean(player.climbMoving),grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
     cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
     weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),shield:inventory[OFFHAND]?.id==='shield',
     armor:armorNames.map(id=>inventory[ITEMS[id].armor]?.id??null),bowPower:bowPower()};
@@ -6789,7 +6903,7 @@ function animateRoomPeer(dt,now){
   peer.hp=pose.hp??5;peer.maxHP=pose.maxHP??5;
   const visualAge=Math.max(0,playback-pose.time)/1000;
   peer.inv=Math.max(0,(pose.inv||0)-visualAge);peer.landing=Math.max(0,(pose.landing||0)-visualAge*5);
-  peer.dashing=Boolean(pose.dashing);peer.climbing=Boolean(pose.climbing);
+  peer.dashing=Boolean(pose.dashing);peer.climbing=Boolean(pose.climbing);peer.climbPhase=pose.climbPhase||0;peer.climbMoving=Boolean(pose.climbMoving);
   peer.pvpStun=Math.max(0,(pose.pvpStun||0)-Math.max(0,playback-pose.time)/1000);
   peer.attackType=pose.attackType;
   peer.swing=Math.max(0,pose.swing-Math.max(0,playback-pose.time)/1000);
@@ -7300,8 +7414,9 @@ function supportHeight(x,z,actor=player){
   if(inLauncherInterior({...actor,x,z}))return Math.max(launcherFloor(x,z),explorationFloor(x,z,actor.y??0));
   if(wellDistance(x,z)<well.radius&&!actor.area)return well.floor;
   // Cave entrances choose the ground surface, but must not hide platforms above them.
-  const ground=!actor.caveLayer&&walkCaveAt(x,z)?exteriorHeight(x,z):Math.max(rockHeight(x,z),platformSurface(x,z));
+  const ground=!actor.caveLayer&&walkCaveAt(x,z)?exteriorHeight(x,z):Math.max(terrainHeight(x,z),typeof naturalRockSupport==='function'?naturalRockSupport(x,z,actor):rockHeight(x,z),platformSurface(x,z));
   let h=Math.max(ground,!actor.caveLayer?explorationFloor(x,z,actor.y??0):-Infinity);
+  if(typeof naturalGripSupport==='function'&&!actor.caveLayer)h=Math.max(h,naturalGripSupport(x,z,actor.y??0));
   const house=houseAt(x,z);
   if(house)h=Math.max(h,surfaceHeight(house.x,house.z)+.25);
   return h;
@@ -7329,6 +7444,7 @@ function damageSelf(amount,cause='fall'){
   }
 }
 function updateVertical(dt){
+  if(typeof naturalClimbStep==='function'&&naturalClimbStep(dt))return;
   if(potatoMantleStep(dt))return;
   const previous=player.y,area=player.area,cave=player.caveLayer,wasGrounded=player.grounded,wasClimbing=Boolean(player.climbing);
   if(player.fallArea!==area||player.fallCave!==cave){player.fallPeak=previous;player.fallArea=area;player.fallCave=cave;}
@@ -7364,7 +7480,7 @@ function pearlLanding(projectile){
   }
   if(!landing){if(!bot)toast('Pearl could not find a safe landing spot.');return;}
   burst(actor.x,actor.y+.7,actor.z,[.4,.88,.85]);
-  Object.assign(actor,landing,{vy:0,vx:0,vz:0,grounded:true,swimming:false,dash:0,fallPeak:landing.y,cameraLift:landing.y});
+  Object.assign(actor,landing,{vy:0,vx:0,vz:0,grounded:true,swimming:false,climbing:null,mantle:null,climbDetach:.28,dash:0,fallPeak:landing.y,cameraLift:landing.y});
   if(bot){
     actor.hp=Math.max(0,actor.hp-.5);actor.action=null;actor.shield=false;syncPracticeBot();
     if(actor.hp===0){actor.alive=false;endArena('host');}
@@ -7737,6 +7853,9 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
       piece(cube,0,.34,.035,.045,.06,.025,[.82,.89,.87]);
     }
   }
+  if(player.climbing){
+    const phase=player.climbPhase??time*6;for(const side of [-1,1]){const reach=Math.sin(phase+(side===1?Math.PI:0));part(sphere,side*.23,-.08+reach*.12,.48,.10,.11,.12,[.82,.63,.41]);part(cube,side*.23,-.21+reach*.08,.43,.075,.14,.075,[.82,.63,.41]);}return;
+  }
   const x=.29-(punch?.16*thrust:sweep?.28*thrust:0),y=-.27+(punch?.12*thrust:0)+(mace?.30*Math.sin(progress*Math.PI*2):rush?.20*Math.sin(progress*Math.PI*2):0),z=.48+thrust*(punch?.28:rush?.30:.15);
   const main=itemKind(equipment[heldSlot]?.id),offhand=itemKind(equipment[OFFHAND]?.id),skin=[.82,.63,.41];
   part(sphere,x,y,z,.095,.10,.12,skin);
@@ -7791,7 +7910,7 @@ function foot(side){
     const kick=side*Math.sin(gait*2)*pace;
     return [.16+kick*.10,kick*.23,.26*kick];
   }
-  if(visual.climb>.2){const lift=Math.sin(time*6+(side===1?Math.PI:0));return [.2+Math.max(0,lift)*.17,.10,-.13*lift];}
+  if(visual.climb>.2){const lift=Math.sin((p.climbPhase??time*6)+(side===1?Math.PI:0));return [.2+Math.max(0,lift)*.26,.17,-.18*lift];}
   if(airborne){
     const tuck=visual.jump*.17,flutter=visual.fall*Math.sin(time*5+side)*.025;
     return [.19+tuck+side*.025+flutter,visual.jump*.24-visual.dash*.29+side*.07*visual.fall,-visual.jump*.22+visual.fall*.31];
@@ -7816,7 +7935,7 @@ drawPotatoFace(part,p,visual);
 for(let [x,y,z] of [[-.26,1.23,.24],[.3,.7,.3],[-.32,.73,.21]])part(sphere,x,y,z,.035,.055,.025,[.61,.4,.23]);
 part(cube,0,.57,0,.5,.075,.43,[.32,.27,.17]);part(cube,0,.57,.44,.1,.09,.03,[.86,.76,.4]);
 // The shield and its grip share the right hand's pose.
-const equipped=itemKind(equipment[heldSlot]?.id),offhand=itemKind(equipment[OFFHAND]?.id);
+const equipped=visual.climb>.2?null:itemKind(equipment[heldSlot]?.id),offhand=visual.climb>.2?null:itemKind(equipment[OFFHAND]?.id);
 const steel=armorNames.some(id=>(ITEMS[equipment[ITEMS[id].armor]?.id]?.protection||0)>1);
 const gear=steel?[.56,.65,.79]:[.60,.72,.70],trim=steel?[.79,.85,.95]:[.76,.81,.73];
 if(equipment[36]){
@@ -7836,10 +7955,10 @@ const block=p.shieldPose;
 const parryThrust=parryMotion(p);
 const paddle=swim&&!active?step:0;
 const spread=swim&&!active?.12*p.walkBlend:0;
-const climbHands=Math.sin(time*6)*visual.climb*.075;
+const climbPhase=p.climbPhase??time*6,climbHands=Math.sin(climbPhase)*visual.climb*.13;
 const balance=(visual.fall*.16+visual.jump*.045)*(1-block)*(active?0:1);
-const shieldX=-.55+.47*block-spread*(1-block)-.12*parryThrust-balance, shieldY=.82+.17*block+.27*paddle*(1-block)+.15*parryThrust+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.13+climbHands)*(1-block);
-const shieldZ=.07-(step*.05+paddle*.37)*(1-block)+.64*block+.48*parryThrust-visual.dash*.18*(1-block);
+const shieldX=-.55+.47*block-spread*(1-block)-.12*parryThrust-balance, shieldY=.82+.17*block+.27*paddle*(1-block)+.15*parryThrust+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.40+climbHands)*(1-block);
+const shieldZ=(visual.climb>.2?.37:.07)-(step*.05+paddle*.37)*(1-block)+.64*block+.48*parryThrust-visual.dash*.18*(1-block);
 const shieldAngle=-Math.PI/2*(1-block)-.42*parryThrust;
 const shieldNormalX=Math.sin(shieldAngle), shieldNormalZ=Math.cos(shieldAngle);
 const shieldScale=.7+.3*block;
@@ -7855,9 +7974,9 @@ const jab=active&&!sweep?smoothEdge(.09,.43,progress)*(1-smoothEdge(.48,.98,prog
 const windup=active&&!sweep?Math.sin(Math.PI*smoothEdge(0,.30,progress))*.13:0;
 const slash=sweep?Math.sin(Math.PI*smoothEdge(.02,.98,progress)):0;
 const readyPose=p.attackTell||0,healingPose=p.action?.kind==='heal'?.32:0;
-const handleX=.54-(punch?.24:.075)*jab+spread+.13*slash+balance-rush*.08,handleY=.92+(mace?.36*Math.sin(progress*Math.PI*2):0)+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.13-climbHands)*(active?0:1);
+const handleX=.54-(punch?.24:.075)*jab+spread+.13*slash+balance-rush*.08,handleY=.92+(mace?.36*Math.sin(progress*Math.PI*2):0)+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.40-climbHands)*(active?0:1);
 const jabDirection=backstab?-1:1;
-const handleZ=.09+(mace?.24*Math.sin(progress*Math.PI):0)+rush*.22+(step*.12+paddle*.37)*(1-jab)+jabDirection*((punch?.73:.40)*jab-windup)+.16*slash-.15*readyPose-visual.dash*.18*(active?0:1);
+const handleZ=(visual.climb>.2?.37:.09)+(mace?.24*Math.sin(progress*Math.PI):0)+rush*.22+(step*.12+paddle*.37)*(1-jab)+jabDirection*((punch?.73:.40)*jab-windup)+.16*slash-.15*readyPose-visual.dash*.18*(active?0:1);
 const reverseTurn=backstab?smoothEdge(0,.19,progress)*(1-smoothEdge(.70,1,progress)):0;
 const forwardAngle=.28*(1-jab)+slash*1.12-.5*readyPose-rush*.38;
 const weaponAngle=forwardAngle+(Math.PI-forwardAngle)*reverseTurn;
@@ -8056,7 +8175,8 @@ function drawForestTree(t,eye,target){
   if(!inView(t.x,floor+2.4*scale,t.z,3*scale))return;
   const leaf=t.leaf??=biomeAt(t.x,t.z).leaf;
   const distant=(t.x-eye[0])**2+(t.z-eye[2])**2>(software?15:28)**2;
-  draw(trunkMesh,t.x,floor,t.z,.30*scale,2.7*scale,.30*scale,[.38,.28,.18],0,0,2);
+  draw(trunkMesh,t.x,floor,t.z,.30*scale,treeTrunkHeight(t),.30*scale,[.38,.28,.18],0,0,2);
+  if(!distant)drawNaturalTreeGrips(t,floor);
   for(let i=0;!distant&&i<3;i++){
     const angle=t.c*6.28+i*Math.PI*2/3,dx=Math.sin(angle),dz=Math.cos(angle);
     draw(sphere,t.x+dx*.24*scale,floor+.10*scale,t.z+dz*.24*scale,.41*scale,.14*scale,.18*scale,[.37,.28,.18],angle,0,2);
@@ -8065,7 +8185,7 @@ function drawForestTree(t,eye,target){
   for(let i=0;i<(software||distant?6:8);i++){
     const angle=i*2.399+t.c*6.28,spread=i===0?0:(.62+.19*Math.sin(t.c*9+i))*scale;
     const x=t.x+Math.sin(angle)*spread,z=t.z+Math.cos(angle)*spread;
-    const y=floor+(i===0?3.55:2.83+(i%3)*.29+.11*Math.sin(t.c*8+i))*scale;
+    const y=floor+(i===0?3.55:2.83+(i%3)*.29+.11*Math.sin(t.c*8+i))*scale+(t.special?0:treeTrunkHeight(t)-2.7*scale);
     const shade=leaf.map(v=>v*(.85+i*.045));
     draw(distant?distantSphere:canopyMesh,x,y,z,(i===0?1.05:.91)*scale,(i===0?1.19:.84)*scale,.90*scale,shade,angle,(.04+rainStrength*.10+mistStrength*.02)*(i===0?1.2:1),4);
   }
@@ -8185,7 +8305,7 @@ function drawLandmarks(){
 
 function treeBlocksView(t,eye,target){
  const floor=t.floor??=terrainHeight(t.x,t.z);
- const centers=[[t.x,floor+3.2*t.s,t.z,2*t.s],[t.x+.6*t.s,floor+3.5*t.s,t.z-.4*t.s,1.5*t.s],[t.x,floor+1.15*t.s,t.z,.65*t.s]];
+ const height=treeTrunkHeight(t),lift=t.special?0:height-2.7*t.s,centers=[[t.x,floor+3.2*t.s+lift,t.z,2*t.s],[t.x+.6*t.s,floor+3.5*t.s+lift,t.z-.4*t.s,1.5*t.s],[t.x,floor+height/2,t.z,.65*t.s]];
  const v=eye.map((x,i)=>x-target[i]),length2=v.reduce((a,x)=>a+x*x,0);
  return centers.some(c=>{let u=Math.max(0,Math.min(1,((c[0]-target[0])*v[0]+(c[1]-target[1])*v[1]+(c[2]-target[2])*v[2])/length2));return Math.hypot(...v.map((x,i)=>target[i]+x*u-c[i]))<c[3]+.6;});
 }
@@ -8699,13 +8819,13 @@ function render(now){
    drawRain(now,e);
    return;
  }
- drawDistantLandscape(e);drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
+ drawDistantLandscape(e);drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);for(const r of frontierNatureNear(e[0],e[2],24).rocks)if(Math.hypot(r.x-e[0],r.z-e[2])<24)drawNaturalRockGrips(r);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
 for(const r of rocks){
   if(Math.hypot(r.x-e[0],r.z-e[2])>(software?33:63))continue;
   const floor=r.floor??=terrainHeight(r.x,r.z);
   if(!inView(r.x,floor+.35*r.s,r.z,r.s))continue;
   const color=r.color??=(biomeAt(r.x,r.z)===froststone?[.62,.69,.72]:stone);
-  draw(boulderMesh,r.x,floor+.35*r.s,r.z,r.s,r.s*.65,r.s*.8,color,0,0,3);
+  draw(boulderMesh,r.x,floor+.35*r.s,r.z,r.s,r.s*.65,r.s*.8,color,0,0,3);if(Math.hypot(r.x-e[0],r.z-e[2])<25)drawNaturalRockGrips(r);
 }
 for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45,.65,stone);if(i!==1)draw(cube,side*4,1.5,-24-i*1.5,.45,1.2,.45,[.63,.68,.55])}draw(cube,0,.12,-26,2,.16,2,[.65,.67,.52]);draw(cube,0,.45,-26,1,.2,1,stone);draw(sphere,0,1.2,-26,.65,.7,.65,player.deposited?[.95,.88,.46]:[.43,.59,.48]);for(let i=0;i<3;i++){let a=i/3*Math.PI*2;draw(sphere,Math.sin(a)*1.4,.85,-26+Math.cos(a)*1.4,.17,.3,.17,player.deposited?[.58,.97,.76]:[.37,.48,.4])}for(const g of gems)if(!g.got&&g.x<=WORLD_EDGE&&(!g.puzzle||visibleCave()===brambleCave)){
   const floor=crystalFloor(g),height=floor+1.25+Math.sin(time*2)*.16;

@@ -19,3 +19,5 @@
 - Round endings play a fall-over and disappearance animation, fade fully to black, then show You Win / You Lose with Play again and Return to menu. Keep online rematch waiting visible until both players are ready.
 
 - New open-world adventures start empty with zero coins. Preserve arena kits. Bushes provide sticks; four sticks craft a wooden sword. Stick price is 1 coin; iron swords cost 48. Enemy sword drops require G pickup and must be awarded only once.
+
+- Preserve natural tree / rock climbing: W + Space grabs, W/S climbs, Space jumps off, A/D releases. Branches are 2.3 units apart. Keep rock sides solid, climbing gradual and swept, step height 0.5, low clambers up to 1.0, and detach cooldown 0.28 seconds.
