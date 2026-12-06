@@ -4,9 +4,15 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Crafted scenery update
+
+The original village, Egg and Dripp's homes, and generated settlements now share complete cottage parts: recessed glazed windows, timber frames and diagonal braces, open entrances, stone thresholds, triangular gables, thin shingled roofs, ridge caps, eaves and chimneys. Roof and window collision comes from those parts, including the interior camera cutaway.
+
+Fortresses have buttresses, tower bands and slit windows with a usable central keep. Camps have open canvas tents, fitted fence posts, barrels and supply crates. Ruins include broken archways and fallen masonry; caves have rock arches and ribs. Bridges have timber decking, supported rails and posts. Treasure chests share a curved hinged lid with metal bands and fitted feet. The Cloud Vault frame is restored to sky altitude.
+
 ## Texture and physics update
 
-Grass, weathered stone, timber, planks, brushed metal, sand, masonry and woven fabric use distinct procedural surfaces. Vertical walls receive vertical texture coordinates; the fallback renderer has nine deterministic seamless material atlases. First-person equipment uses wood, metal and glass materials while Potato and the cute spawn eggs keep their character colors.
+Grass, weathered stone, timber, planks, brushed metal, sand, masonry and woven fabric use distinct procedural surfaces. Vertical walls receive vertical texture coordinates; the fallback renderer has ten deterministic seamless material atlases. First-person equipment uses wood, metal and glass materials while Potato and the cute spawn eggs keep their character colors.
 
 Physics runs at 120 steps per second with bounded catch-up after a stall. Walking, jumping and dashing behave consistently across display frame rates. Grounded feet stay on the floor, small steps can be walked onto, ledges begin a real fall, accidental world overlaps can release locally, and upward movement meets sky-island cliff undersides. Ice, wet ground and sand have distinct traction; normal falling speed is bounded. Existing fall-damage thresholds, hotbar keys, air-dash cooldown and projectile inheritance remain in place.
 
