@@ -4,6 +4,10 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Single-player arrow freeze fix
+
+The shared arrow hit check now safely handles single-player sessions without a multiplayer room. Previously its default seat lookup threw before the arena guard ran, stopping the animation loop as soon as a flying arrow reached the check. Bow charge, movement inheritance, damage and arena summon ownership stay intact. `tests/arrow-lifecycle.cjs` covers repeated firing through flight, drawing and landing, plus world enemy hits, pocket/co-op mode isolation and arena ownership.
+
 ## Joined houses, doors and village walking
 
 House walls now render as one welded shell with proper door and window openings, replacing separate beveled wall blocks. Wall corners and curved roof joints are sealed while interiors remain usable. Aim at a door and press **G** to open or close it. Doors swing on hinges, block the doorway when closed, leave it clear when open, and synchronize in multiplayer. Residents open their own door when approaching; closing a door cannot trap the player inside its panel.

@@ -5552,7 +5552,7 @@ function attackArenaCreatures(kind){
     else hurtArenaCreature(c,kind,damage,player,room.seat);
   }
 }
-function arrowHitsArenaCreature(arrow,seat=room.seat){
+function arrowHitsArenaCreature(arrow,seat=room?.seat){
   if(!arenaFighting()||(arrow.area!==arena&&arrow.area!=='arena'))return false;
   const c=arenaCreatures.find(c=>c.hp>0&&!(c.kind==='monster'&&c.owner===seat)&&Math.hypot(c.x-arrow.x,c.z-arrow.z)<.63&&arrow.y>=c.y-.1&&arrow.y<c.y+1.55);
   if(!c)return false;
