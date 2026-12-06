@@ -57,3 +57,12 @@ for(const scale of [1,.5]){
 }
 draws=[];a.hero({...p,defeatScale:0},equipment,0);assert.equal(draws.length,0,'defeated body disappears');
 draws=[];a.hero({...p,endingHidden:true},equipment,0);assert.equal(draws.length,0,'no duplicate standing body behind the fall');
+
+// Empty hands show a compact fist and an extending punch, with no sword trail.
+draws=[];a.hero({...p,swing:0},[],0);const resting=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+draws=[];a.hero({...p,swing:.14,attackType:'punch'},[],0);
+const fist=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+assert(fist[3]>resting[3]+.5,'third-person fist extends forward');
+assert(draws.some(d=>d[4]===.049&&d[5]===.057&&d[6]===.071),'rounded knuckles visible');
+assert(!draws.some(d=>d[4]===.04&&d[5]===.04&&d[6]===.08),'no blade trail for fists');
+for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v));

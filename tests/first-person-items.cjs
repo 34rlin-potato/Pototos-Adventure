@@ -30,7 +30,7 @@ function cameraLocal(draws){
  const forward=[-Math.sin(c.yaw)*Math.cos(c.pitch),-Math.sin(c.pitch),-Math.cos(c.yaw)*Math.cos(c.pitch)];
  return draws.flatMap(d=>[...axes(d),sub(center(d),[10,5,-7])].flatMap(v=>[right,up,forward].map(axis=>dot(v,axis))));
 }
-const poses=[{}, {grounded:false,walkBlend:0}, {swing:.08,attackType:'jab'}, {swing:.22,attackType:'sweep'}, {swing:.18,attackType:'jab',sprintStrike:true}, {swing:.19,attackType:'mace'}, {shieldPose:1}, {bowDraw:{started:0}}];
+const poses=[{}, {grounded:false,walkBlend:0}, {swing:.08,attackType:'jab'}, {swing:.14,attackType:'punch'}, {swing:.22,attackType:'sweep'}, {swing:.18,attackType:'jab',sprintStrike:true}, {swing:.19,attackType:'mace'}, {shieldPose:1}, {bowDraw:{started:0}}];
 for(const pose of poses){
  Object.assign(c.player,{grounded:true,walkBlend:1,swing:0,attackType:'jab',sprintStrike:false,shieldPose:0,bowDraw:null},pose);c.power=pose.bowDraw?1:0;
  for(const id of ['sword','steelSword','mace','bow','longbow','spawnEgg','cobweb','enderPearl','windCharge','meat','potion','shield','arrow',null]){
@@ -51,6 +51,12 @@ for(const pose of poses){
  for(const id of ['bow','meat','potion','shield'])assert(frameDraws('sword',id).length>solo+1,'offhand '+id+' includes its model');
 }
 c.player.bowDraw=null;c.player.swing=0;
+c.yaw=c.pitch=0;const restingFist=frameDraws(null);
+c.player.attackType='punch';c.player.swing=.14;const punchingFist=frameDraws(null);
+assert.equal(punchingFist.length,5,'rounded fist, three knuckles and attached thumb');
+assert(punchingFist.every(d=>d.mesh==='sphere'),'fists have no weapon geometry');
+assert(punchingFist[0].matrix[14]<restingFist[0].matrix[14]-.25,'fist extends forward at punch peak');
+c.player.swing=0;
 c.yaw=c.pitch=0;const direct=cameraLocal(frameDraws('mace','shield'));
 c.cameraPose=()=>({eye:[10,5,-7],target:[10-Math.sin(.8)*Math.cos(.65),5-Math.sin(.65),-7-Math.cos(.8)*Math.cos(.65)]});
 const constrained=frameDraws('mace','shield');c.yaw=.8;c.pitch=.65;

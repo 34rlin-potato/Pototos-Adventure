@@ -4,6 +4,10 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Empty-hand punching
+
+Select an empty hotbar slot and left-click to punch. Fists deal half a heart of damage within 1.9 units, with a 0.35-second cooldown and lighter knockback than a sword. Sprint punches retain the sprint knockback bonus. First-person and third-person fists extend and retract without weapon trails. Punches work against world enemies, arena opponents and hostile summons; shields, parries, walls in the arena and invulnerability still apply. Online validation preserves empty hands and bounds punch damage, reach and rate. Replays retain the empty-hand animation.
+
 ## Crafted scenery update
 
 The original village, Egg and Dripp's homes, and generated settlements now share complete cottage parts: recessed glazed windows, timber frames and diagonal braces, open entrances, stone thresholds, triangular gables, thin shingled roofs, ridge caps, eaves and chimneys. Roof and window collision comes from those parts, including the interior camera cutaway.
