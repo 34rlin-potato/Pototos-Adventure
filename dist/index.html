@@ -1406,7 +1406,7 @@ function surfaceHeight(x,z){return expeditionSurface(x,z,rawSurfaceHeight(x,z));
 function rawSurfaceHeight(x,z){
   const shore=coastZ(x)-z;
   if(shore<=0)return -Math.min(8,-shore*.32)*(1+.1*Math.sin(x*.18+z*.2));
-  const rolling=(.54+.24*Math.sin(x*.19+z*.07)+.19*Math.cos(z*.22-x*.1)+.08*Math.sin((x-z)*.49));
+  const rolling=(.54+.24*Math.sin(x*.065+z*.031)+.19*Math.cos(z*.078-x*.035)+.04*Math.sin((x-z)*.15));
   const highlands=1.6+2.2*smoothEdge(28,49,x)+1.5*smoothEdge(21,50,-x)+.75*smoothEdge(29,50,z);
   const flatPond=smoothEdge(6.6,12,Math.hypot(x+14,z-12));
   const flatChest=smoothEdge(10,16,Math.hypot(x-26,z-16));
@@ -1433,13 +1433,17 @@ for(let i=0;i<335;i++){
   if(rand()>grove*(biome===amberwood?.95:biome===meadow||biome===bloomfield?.83:.42))continue;
   trees.push({x,z,s:.85+rand()*1.05,c:rand()});
 }
+const stoneOutcrops=Array.from({length:22},()=>({x:(rand()-.5)*302,z:(rand()-.5)*302}));
 for(let i=0;i<295;i++){
-  const x=(rand()-.5)*320,z=(rand()-.5)*320;
+  const outcrop=stoneOutcrops[i%stoneOutcrops.length],a=rand()*Math.PI*2,r=Math.sqrt(rand())*11;
+  const x=outcrop.x+Math.cos(a)*r,z=outcrop.z+Math.sin(a)*r;
   if(inVillage(x,z)||Math.hypot(x-lookout.x,z-lookout.z)<7||(x>-.5&&z<-5&&villagePathDistance(x,z)<2.5))continue;
   if(Math.hypot(x,z)<6||Math.hypot(x,z+26)<7||Math.hypot(x-pond.x,z-pond.z)<6.3||gems.some(g=>Math.hypot(g.x-x,g.z-z)<3))continue;
   const biome=biomeAt(x,z);
   const scale=biome===froststone?3.5:biome===beach?1.5:2.4;
-  rocks.push({x,z,s:.23+Math.pow(rand(),2)*scale});
+  const size=.23+Math.pow(rand(),2)*scale;
+  if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<t.s*.65+size*.65+.25))continue;
+  rocks.push({x,z,s:size});
 }
 // Landmarks break up the sightlines around the crystals.
 rocks.push({x:-48,z:-40,s:2.3},{x:51,z:-34,s:3.3},{x:57,z:-38,s:2.6},{x:-11,z:50,s:1.8});
@@ -3370,7 +3374,7 @@ function naturalIslandMeshes(p){
   for(let k=0;k<6;k++)cliff.face([layer(a,k),layer(b,k),layer(b,k+1),layer(a,k+1)],normal,[.37,.39,.32].map(v=>v*(.84+k*.04+.035*Math.sin(j*.8))));cliff.face([layer(a,6),layer(b,6),[0,-depth-.3,0]],[0,-1,0],[.24,.26,.23]);
  }g.natural={top:top.build(),cliff:cliff.build()};return g.natural;
 }
-function releaseExpeditionGeometry(g){if(!g||software)return;for(const m of [...Object.values(g.natural||{}),g.silhouette].filter(Boolean))for(const key of ['a','b','c','tint'])if(m[key])gl.deleteBuffer(m[key]);}
+function releaseExpeditionGeometry(g){if(!g||software)return;for(const m of [...Object.values(g.natural||{}),g.silhouette,g.pathsMesh].filter(Boolean))for(const key of ['a','b','c','tint'])if(m[key])gl.deleteBuffer(m[key]);}
 function skyVisibility(p,eye){const altitude=Math.abs(p.y-eye[1]),range=Math.hypot(p.x-eye[0],p.z-eye[2]);if(range>1150+Math.max(p.w,p.d)||p.fragment&&altitude>140)return 'hidden';return altitude>175?'silhouette':'detail';}
 function drawSkySilhouette(p,eye){
  const g=expeditionGeometry(p);if(!g.silhouette){const b=sceneryMeshBuilder(),coast=skyCoast(p).filter((q,i)=>i%4===0),depth=skyRockDepth(p);for(let i=0;i<coast.length;i++){const a=coast[i],c=coast[(i+1)%coast.length];b.face([[a[0],0,a[1]],[c[0],0,c[1]],[0,-depth,0]],[0,-1,0]);b.face([[0,0,0],[c[0],0,c[1]],[a[0],0,a[1]]],[0,1,0]);}g.silhouette=b.build();}
@@ -3388,8 +3392,16 @@ function drawIslandMap(ctx,p,pos,scale){ctx.fillStyle='#b8e1b8';ctx.strokeStyle=
 function expeditionBridgeBoxes(b){const out=[];for(const s of b.segments){out.push({x:s.x,z:s.z,w:s.w,d:s.d,bottom:s.y-.3,top:s.y,kind:'sky-bridge'});if(s.rail)for(const side of [-1,1])out.push({x:s.x+(s.alongX?0:side*1.85),z:s.z+(s.alongX?side*1.85:0),w:s.alongX?s.w:.10,d:s.alongX?.10:s.d,bottom:s.y,top:s.y+.8,kind:'bridge-rail'});}return out;}
 // Purposeful ground and sky expeditions, sharing their rendered and physical geometry.
 function expeditionSitesNear(x,z,r=100){const out=[];for(let i=Math.round(x/192)-Math.ceil((r+70)/192);i<=Math.round(x/192)+Math.ceil((r+70)/192);i++)for(let j=Math.round(z/192)-Math.ceil((r+70)/192);j<=Math.round(z/192)+Math.ceil((r+70)/192);j++)for(const p of expeditionGrid.get(i+','+j)||[])if(Math.hypot(p.x-x,p.z-z)<r+p.r)out.push(p);return out;}
-function expeditionGroundSite(x,z){return expeditionSitesNear(x,z,40).find(p=>Math.max(Math.abs(p.x-x),Math.abs(p.z-z))<p.r);}
-function expeditionSurface(x,z,base){const p=expeditionGroundSite(x,z);if(!p)return base;const distance=Math.max(Math.abs(x-p.x),Math.abs(z-p.z)),flat=1-smoothEdge(p.r*.76,p.r,distance);return base*(1-flat)+(rawSurfaceHeight(p.x,p.z)+(p.lift||0))*flat;}
+function expeditionGroundSite(x,z){return expeditionSitesNear(x,z,40).find(p=>Math.hypot(p.x-x,p.z-z)<p.r*1.36);}
+function expeditionSurface(x,z,base){
+ let weight=0,height=0,cover=0;
+ for(const p of expeditionSitesNear(x,z,40)){
+  const dx=x-p.x,dz=z-p.z,distance=Math.hypot(dx,dz);if(distance>p.r*1.36)continue;
+  const angle=Math.atan2(dz,dx),edge=p.r*(1+.07*Math.sin(angle*3+p.seed*.01)+.04*Math.cos(angle*5)),flat=1-smoothEdge(Math.min(p.r*.73,(p.type==='camp'||p.type==='ruins'||p.type==='mystery'?20:25)*Math.max(p.sx||1,p.sz||1)),edge*1.22,distance);
+  weight+=flat;height+=(rawSurfaceHeight(p.x,p.z)+(p.lift||0))*flat;cover=1-(1-cover)*(1-flat);
+ }
+ return weight?base*(1-cover)+height/weight*cover:base;
+}
 function expeditionBridgesNear(x,z){return skyBridgeGrid.get(Math.floor(x/64)+','+Math.floor(z/64))||[];}
 function expeditionNearby(x,z,r=100){return [...expeditionSitesNear(x,z,r),...frontierSkyNear(x,z,r).filter(p=>!p.fragment)];}
 function expeditionFloor(p){return p.vast?p.y:surfaceHeight(p.x,p.z);}
@@ -3462,29 +3474,131 @@ function drawTreasureChest(x,y,z,opened){
  for(const side of [-1,1]){draw(sceneryModels.timber,x+side*.45,y+.33,z,.045,.31,.465,brass,0,0,7);draw(sceneryModels.lid,x+side*.45,lidY+.009,lidZ,.046,.28,.47,brass,0,0,7,0,tilt);for(const end of [-1,1])draw(sceneryModels.timber,x+side*.51,y+.055,z+end*.31,.09,.055,.10,wood,0,0,2);}
  draw(sceneryModels.timber,x,y+.44,z+.48,.11,.12,.035,brass,0,0,7);draw(sphere,x,y+.45,z+.52,.027,.04,.009,[.19,.19,.15]);
 }
+// Routes, gathering spaces and terrain share a plan, rather than unrelated props.
+function expeditionPlan(p){
+ if(p.compositionPlan)return p.compositionPlan;
+ const n=p.layout||p.seed||0,kind=expeditionKind(p),variation=(n%7-3)*.28;
+ let homes=[{x:-9-variation,z:-7-(n%3),w:3,d:2.6,h:3,turn:0},
+  {x:9+variation,z:-5-(n%4),w:3.3,d:2.7,h:3.1,turn:0}];
+ if(n%3===0)homes.push({x:-10+variation,z:12,w:2.7,d:2.4,h:2.8,turn:2});
+ if(n%5===0)homes.push({x:11,z:13,w:2.8,d:2.4,h:3,turn:2});
+ if(!['village','library','workshop','lantern','aviary'].includes(kind))homes=!p.vast&&['orchard','blossom','waterfall'].includes(kind)?[{x:-12,z:-8,w:3,d:2.6,h:3,turn:0}]:[];
+ const tents=[{x:-10,z:-5-(n%3),turn:3}];if(n%3!==0)tents.push({x:10,z:-7+(n%3),turn:1});
+ const paths=[{points:[[0,24],[1.1,14],[0,5],[0,-3]],width:1.15}];
+ if(expeditionSafe(p)){
+  paths.push({points:[[-12,0],[-5,1],[3,0],[12,0]],width:1.25});
+  for(const h of homes){const front=h.z+(h.turn===2?-1:1)*(h.d+1.3);paths.push({points:[[h.x,h.z+(h.turn===2?-1:1)*(h.d+.35)],[h.x,front],[h.x*.42,front],[h.x*.42,1]],width:.92,door:true});}
+  paths.push({points:[[0,5],[-3,5],[-4,5]],width:1.05});
+  paths.push({points:[[1,0],[5,1.8],[7.8,2.7]],width:.9});
+ }else if(kind==='camp'){
+  for(const t of tents)paths.push({points:[[t.x+(t.turn===3?1:-1)*2.8,t.z],[t.x*.45,t.z*.7],[0,2]],width:1.0,door:true});
+  paths.push({points:[[0,2],[1,-2],[0,-5]],width:.85,secret:true});
+ }else if(['ruins','mystery','observatory'].includes(kind)){
+  paths[0]={points:[[0,18],[1,11],[0,6],[0,2]],width:1.0};
+ }else if(kind==='cave')paths[0]={points:[[0,20],[.8,13],[0,5],[0,-8]],width:1.0};
+ else if(['castle','fortress','storm'].includes(kind))paths[0]={points:[[0,25],[0,15],[0,3],[0,-3]],width:1.4};
+ else paths[0]={points:[[0,20],[1,10],[0,6],[0,-3]],width:.9};
+ if(p.vast)for(const bridge of expeditionBridgesNear(p.x,p.z)){
+  if(bridge.a!==p&&bridge.b!==p)continue;const s=bridge.a===p?bridge.segments[0]:bridge.segments[bridge.segments.length-1],q=expeditionOffset(p,s.x-p.x,s.z-p.z);
+  paths.push({points:[[q.x,q.z],[q.x*.55,q.z*.55],[0,0]],width:1.25,bridge:bridge.id});
+ }
+ return p.compositionPlan={homes,tents,paths};
+}
+function compositionDistance(x,z,points){
+ let best=Infinity;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);best=Math.min(best,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t));}return best;
+}
+function compositionCleared(x,z){
+ const p=expeditionGroundSite(x,z);
+ if(p){const q=expeditionOffset(p,x-p.x,z-p.z),plan=expeditionPlan(p),kind=expeditionKind(p);
+  if(plan.paths.some(path=>compositionDistance(q.x,q.z,path.points)<path.width+.35))return true;
+  if(expeditionSafe(p)&&plan.homes.some(h=>Math.abs(q.x-h.x)<h.w+.55&&Math.abs(q.z-h.z)<h.d+.55))return true;
+  if(kind==='camp'&&plan.tents.some(t=>Math.abs(q.x-t.x)<3.15&&Math.abs(q.z-t.z)<3.7))return true;
+  if(kind==='cave'&&Math.abs(q.x)<7.2&&Math.abs(q.z)<11.2)return true;
+ }
+ if(Math.hypot(x-109,z+101)<40){
+  if([...villageBuildings,...FRIEND_HOMES].some(h=>Math.abs(x-h.x)<h.w+.45&&Math.abs(z-h.z)<h.d+.45))return true;
+  villageConnectionPlan??=villageConnectionRoutes();if(villageConnectionPlan.some(points=>compositionDistance(x,z,points)<1.0))return true;
+ }
+ return false;
+}
+function compositionHeight(p,x,z){return p.vast?skyTopHeight(p,x,z):surfaceHeight(x,z);}
+function compositionPathMesh(p){
+ const g=expeditionGeometry(p);if(g.pathsMesh)return g.pathsMesh;const mesh=sceneryMeshBuilder();
+ // A fine surface decal follows the real ground; it cannot become a floating slab.
+ const ribbon=(points,width,color)=>{
+  for(let leg=1;leg<points.length;leg++){
+   const a=points[leg-1],b=points[leg],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);if(length<.01)continue;
+   const n=Math.ceil(length/1.15),nx=-dz/length,nz=dx/length;
+   for(let i=0;i<n;i++)for(let lane=0;lane<4;lane++){
+    const points=[];for(const [t,side] of [[i/n,lane/2-1],[(i+1)/n,lane/2-1],[(i+1)/n,(lane+1)/2-1],[i/n,(lane+1)/2-1]]){
+     const bend=Math.sin(t*Math.PI)*.22,edge=width*(1+.06*Math.sin((i+t)*1.8+p.seed));
+     const q=expeditionLocal(p,a[0]+dx*t+nx*(side*edge+bend),a[1]+dz*t+nz*(side*edge+bend));
+     if(p.vast&&!skyContains(p,q.x,q.z,-.3)){points.length=0;break;}
+     points.push([q.x,compositionHeight(p,q.x,q.z)+.028,q.z]);
+    }
+    if(points.length===4){const worn=lane===0||lane===3?.80:1,shade=.96+.035*Math.sin(i*2.4+leg+p.seed);mesh.face(points,[0,1,0],color.map((v,k)=>v*worn*shade+(lane===0||lane===3?[.24,.35,.20][k]*.20:0)));}
+   }
+  }
+ };
+ for(const path of g.plan.paths)ribbon(path.points,path.width,path.secret?[.45,.43,.32]:[.54,.47,.34]);
+ // Tiny irregular paving pieces around treasure blend into an existing route.
+ const chest=expeditionChest(p),local=expeditionOffset(p,chest.x-p.x,chest.z-p.z);
+ ribbon([[local.x,local.z+2],[local.x+.15,local.z]],.75,[.48,.51,.42]);
+ return g.pathsMesh=mesh.build();
+}
+function drawComposition(p,eye){
+ const g=expeditionGeometry(p);if(!g.plan)return;
+ draw(compositionPathMesh(p),0,0,0,1,1,1,[.54,.47,.34],0,0,17);
+}
+// The original village follows the same principle without moving doors or NPCs.
+let villageConnectionsMesh=null,villageConnectionPlan=null;
+function villageConnectionRoutes(){
+ const homes=[...villageBuildings,...FRIEND_HOMES],step=.8,key=(x,z)=>x+','+z,point=(x,z)=>[86+x*step,-126+z*step];
+ const blocked=(x,z)=>{const [wx,wz]=point(x,z);return x<0||x>61||z<0||z>54||homes.some(h=>Math.abs(wx-h.x)<h.w+1.08&&Math.abs(wz-h.z)<h.d+1.08)||Math.hypot(wx-well.x,wz-well.z)<well.rim+1.1;};
+ const target=[Math.round((113-86)/step),Math.round((-94+126)/step)],queue=[target],parents=new Map([[key(...target),null]]);
+ for(let head=0;head<queue.length;head++){const [x,z]=queue[head];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const next=[x+dx,z+dz],k=key(...next);if(parents.has(k)||blocked(...next))continue;parents.set(k,[x,z]);queue.push(next);}}
+ const routes=[];for(const h of homes){const door=[h.x,h.z+h.d+.65],start=[Math.round((h.x-86)/step),Math.ceil((h.z+h.d+1.35+126)/step)];let cell=start;const points=[door];for(let i=0;i<400&&cell;i++){points.push(point(...cell));cell=parents.get(key(...cell));}if(points.length>2)routes.push(points);}
+ return routes;
+}
+function drawVillageConnections(){
+ if(!villageConnectionsMesh){const b=sceneryMeshBuilder();
+  const route=(ax,az,bx,bz,width)=>{const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),n=Math.ceil(len/.8),nx=-dz/len,nz=dx/len;
+   for(let i=0;i<n;i++){const points=[];for(const [t,side] of [[i/n,-1],[(i+1)/n,-1],[(i+1)/n,1],[i/n,1]]){const x=ax+dx*t+nx*side*width,z=az+dz*t+nz*side*width;points.push([x,surfaceHeight(x,z)+.024,z]);}b.face(points,[0,1,0],[.56,.49,.36]);}
+  };
+  const routes=villageConnectionPlan??=villageConnectionRoutes();for(const points of routes)for(let i=1;i<points.length;i++)route(...points[i-1],...points[i],.68);
+  villageConnectionsMesh=b.build();
+ }
+ draw(villageConnectionsMesh,0,0,0,1,1,1,[.56,.49,.36],0,0,17);
+}
+
 function expeditionGeometry(p){
  if(p.fragment||p.legacy){if(!expeditionGeometryCache.has(p.id)){expeditionGeometryCache.set(p.id,{shapes:[],boxes:[]});if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}}return expeditionGeometryCache.get(p.id);}
- if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],floor=expeditionFloor(p),type=expeditionKind(p),stone=p.vast?[.58,.66,.74]:[.49,.57,.48],wood=[.56,.38,.25],pink=[.90,.66,.71],teal=[.34,.67,.64];
+ if(expeditionGeometryCache.has(p.id))return expeditionGeometryCache.get(p.id);const shapes=[],floor=expeditionFloor(p),type=expeditionKind(p),plan=expeditionPlan(p),stone=p.vast?[.51,.57,.52]:[.49,.53,.44],wood=[.46,.33,.23],pink=[.73,.62,.49],teal=[.38,.49,.43];
  const box=(x,y,z,w,h,d,color=stone,solid=true,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color:color.map((v,i)=>Math.min(1,v*(p.tint?.[i]||1))),solid,mat,mesh:mat===2?'timber':'stone'});};
  const round=(x,y,z,w,h,d,color,mat=3)=>{const q=expeditionLocal(p,x,z),swap=(p.turn||0)%2;shapes.push({x:q.x,y:floor+y,z:q.z,w:swap?d*(p.sz||1):w*(p.sx||1),h,d:swap?w*(p.sx||1):d*(p.sz||1),color,solid:false,mat,mesh:'sphere'});};
  const column=(x,y,z,w,h,d,color=stone,solid=true)=>{box(x,y,z,w,h,d,color,solid,color[0]>color[1]*1.2?2:3);Object.assign(shapes[shapes.length-1],{mesh:'cylinder',round:true});};
  const roof=(x,base,z,w,h,d,color)=>{box(x,base+h/2,z,w,h/2,d,color,true,2);Object.assign(shapes[shapes.length-1],{mesh:'roof',angle:(p.turn||0)*Math.PI/2});};
  const arch=(x,base,z,w,h,d,color=stone)=>{box(x,base+h/2,z,w,h/2,d,color,true,18);Object.assign(shapes[shapes.length-1],{mesh:'arch',angle:(p.turn||0)*Math.PI/2});};
- const hut=(x,z,paint=pink,w=3,d=2.6,h=3)=>{const rise=Math.max(.92,(p.rise||1)*(.88+.24*Math.abs(Math.sin(x*9+z+p.seed)))),roofColor=p.seed%2?[.43,.35,.27]:[.32,.40,.39];
-  for(const sh of cottageParts(w,d,h,[.75,.69,.56],roofColor,p.seed)){
-   const q=expeditionLocal(p,x+sh.x,z+sh.z),swap=(p.turn||0)%2;const record={...sh,x:q.x,y:floor+sh.y*rise,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*rise,angle:(sh.angle||0)+(p.turn||0)*Math.PI/2};if(sh.from){const a=expeditionLocal(p,x+sh.from[0],z+sh.from[2]),b=expeditionLocal(p,x+sh.to[0],z+sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
+ const hut=(x,z,paint=pink,w=3,d=2.6,h=3,turn=0)=>{
+  const local=(a,b)=>{for(let i=0;i<turn;i++)[a,b]=[-b,a];return expeditionLocal(p,x+a,z+b);};const rise=Math.max(.92,(p.rise||1)*(.88+.24*Math.abs(Math.sin(x*9+z+p.seed)))),roofColor=p.seed%2?[.43,.35,.27]:[.32,.40,.39];
+  for(const sh of cottageParts(w,d,h,paint.map((v,i)=>v*.45+[.77,.72,.61][i]*.55),roofColor,p.seed)){
+   const q=local(sh.x,sh.z),swap=((p.turn||0)+turn)%2,vertical=['foundation','floor','threshold'].includes(sh.part)?1:rise;const record={...sh,x:q.x,y:floor+sh.y*vertical,z:q.z,w:swap?sh.d*(p.sz||1):sh.w*(p.sx||1),d:swap?sh.w*(p.sx||1):sh.d*(p.sz||1),h:sh.h*vertical,angle:(sh.angle||0)+(['roof','gable','arch'].includes(sh.mesh)?((p.turn||0)+turn)*Math.PI/2:0)};if(sh.from){const a=local(sh.from[0],sh.from[2]),b=local(sh.to[0],sh.to[2]),dx=b.x-a.x,dz=b.z-a.z,dy=(sh.to[1]-sh.from[1])*rise;Object.assign(record,{h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}shapes.push(record);
   }
+  // A low masonry skirt disappears into the ground instead of hovering above it.
+  const q=local(0,0),swap=((p.turn||0)+turn)%2;shapes.push({x:q.x,z:q.z,y:floor-.19,w:swap?(d+.16)*(p.sz||1):(w+.16)*(p.sx||1),d:swap?(w+.16)*(p.sx||1):(d+.16)*(p.sz||1),h:.21,color:stone,mesh:'stone',mat:18,solid:true,part:'footing'});
  };
- const tree=(x,z,color=[.58,.77,.47],fruit=false)=>{column(x,1.2,z,.23,1.2,.23,wood);round(x,3,z,1.7,1.6,1.5,color);shapes[shapes.length-1].mesh='canopy';if(fruit)for(const side of [-1,1])round(x+side,2.6,z+.65,.25,.25,.25,[.98,.72,.38]);};
+ const tree=(x,z,color=[.58,.77,.47],fruit=false)=>{if(plan.paths.some(path=>compositionDistance(x,z,path.points)<path.width+1.0)||plan.homes.some(h=>Math.abs(x-h.x)<h.w+1&&Math.abs(z-h.z)<h.d+1))return;column(x,1.2,z,.23,1.2,.23,wood);round(x,3,z,1.7,1.6,1.5,color);shapes[shapes.length-1].mesh='canopy';if(fruit)for(const side of [-1,1])round(x+side,2.6,z+.65,.25,.25,.25,[.98,.72,.38]);};
  if(['village','library','workshop','lantern','aviary'].includes(type)){
-  hut(-8-(p.layout%3),-6-(p.layout%4),type==='library'?[.49,.51,.78]:pink);if(p.layout%4!==0)hut(8+(p.layout%3),-6-(p.layout%2),teal);if(!p.vast&&p.layout%3)hut(-14,16,[.72,.52,.37]);if(p.layout%5===0)hut(12,13,[.71,.58,.41]);
-  box(0,.025,0,p.vast?1.8:2,.025,p.vast?12:19,[.83,.75,.54],false);box(0,.025,-4,13,.025,1.3,[.83,.75,.54],false);
-  box(8,1.1,4,2.4,.16,1,wood);for(const side of [-1,1])box(8+side*2.2,1.8,4,.1,1.8,.1,wood);box(8,3.4,4,2.5,.13,1.4,[.95,.77,.43],false);
-  if(type==='workshop'){box(-10,5.5,-6,.3,1.8,.3,wood);for(const side of [-1,1])box(-10+side*1.7,5.5,-6,.2,.18,1.9,teal,false);round(-10,5.5,-6,.4,.4,.4,[.98,.86,.51]);}
-  if(type==='library')for(let i=0;i<5;i++)box(-9+i*.45,1,-8,.15,.6,.35,[.47+.08*(i%2),.51,.74],false);
-  if(type==='aviary')for(const side of [-1,1]){box(side*11,2,7,.15,2,.15,wood);box(side*11,4,7,1.1,.2,.8,pink,false);round(side*11,4.4,7,.4,.35,.4,[.94,.85,.58]);}
-  if(type==='lantern')for(let i=-2;i<=2;i++){box(i*4,3.4,4,.035,1.6,.035,wood,false);round(i*4,4.1,4,.38,.5,.38,i%2?pink:[1,.84,.46],8);}
-  tree(-11,10);if(p.layout%3)tree(12,10);
+  for(const [index,h] of plan.homes.entries())hut(h.x,h.z,index%2?teal:pink,h.w,h.d,h.h,h.turn);
+  // One market court, with fitted canopy posts and the head house's own trade fittings.
+  box(8,1.0,4,2.0,.10,.85,wood,true,2);for(const side of [-1,1]){box(8+side*1.8,.47,4,.10,.47,.72,wood,true,2);column(8+side*2.45,1.62,4,.08,1.62,.08,wood);}
+  box(8,3.2,4,2.5,.07,.08,wood,false,2);roof(8,3.2,4,2.5,.75,1.4,[.65,.59,.39]);shapes[shapes.length-1].mat=19;
+  const head=plan.homes[0],eaves=head.h*Math.max(.92,(p.rise||1)*(.88+.24*Math.abs(Math.sin(head.x*9+head.z+p.seed))));
+  if(type==='workshop'){box(head.x,eaves+.9,head.z,.12,1,.12,wood,false,2);for(const side of [-1,1])box(head.x+side*.8,eaves+1.7,head.z,.85,.07,.09,teal,false,2);round(head.x,eaves+1.7,head.z,.18,.18,.18,[.78,.70,.49]);}
+  if(type==='library')for(let i=0;i<5;i++)box(head.x-.95+i*.38,1.05,head.z-head.d+.4,.14,.33,.20,[.42+.05*(i%2),.44,.49],false,5);
+  if(type==='aviary')for(const side of [-1,1]){column(side*15,1.4,6,.10,1.4,.10,wood);box(side*15,2.85,6,.9,.08,.75,wood,false,2);roof(side*15,2.94,6,1.0,.6,.85,teal);shapes[shapes.length-1].solid=false;}
+  if(type==='lantern')for(const side of [-1,1])round(8+side*2.45,2.85,4.23,.18,.25,.18,[.93,.75,.43],8);
+  tree(-14,5,[.49,.61,.39]);if(p.layout%3)tree(15,11,[.45,.59,.39]);
  }else if(['castle','fortress','storm'].includes(type)){
   const start=shapes.length,w=p.vast?14:19,d=p.vast?12:18;box(0,.05,0,w,.05,d,[.58,.62,.57],false);
   for(const side of [-1,1]){for(const end of [-1,1])box(side*w,2.8,end*(d+3)/2,.65,2.8,(d-3)/2);box(side*(w+3)/2,2.8,d,(w-3)/2,2.8,.65);box(side*(w+3)/2,5.8,d,(w-3)/2,.3,.85);box(side*w,5.7,0,.9,.18,d);}
@@ -3492,14 +3606,28 @@ function expeditionGeometry(p){
   for(const x of [-w,w])for(const z of [-d,d]){const towerRise=.8+((p.seed+Math.round(x*17+z*23))>>>0)%101/100,h=7.2*towerRise;column(x,h/2,z,2.5,h/2,2.5,stone);column(x,h-.2,z,2.75,.25,2.75,[.54,.57,.47]);column(x,.25,z,2.8,.25,2.8,stone);column(x,h+1.6,z,3.05,1.6,3.05,p.seed%2?[.36,.40,.38]:[.47,.34,.26],true);Object.assign(shapes[shapes.length-1],{mesh:'cone',mat:20});box(x,h+3.9,z,.06,.8,.06,wood,false,2);box(x+.65,h+4.1,z,.65,.4,.025,type==='storm'?[.42,.61,.67]:[.72,.50,.38],false,5);}
   for(const side of [-1,1]){for(const z of [-d,-d*.45,d*.45,d]){box(side*(w+.58),1.6,z,.37,1.6,.55,stone);box(side*(w+.67),3.22,z,.44,.09,.61,[.63,.66,.55],false);}for(const end of [-1,1]){const tx=side*w,tz=end*d;for(const y of [1,4.1])column(tx,y,tz,2.58,.09,2.58,[.48,.53,.47],false);box(tx,4.9,tz+end*2.48,.14,.65,.035,[.19,.27,.29],false,9);}}
   arch(0,3,d+.05,3.6,2.7,.55,stone);arch(0,3,-d-.05,3.6,2.7,.55,stone);
-  for(let i=0;i<36;i++)box(-w+3+i*.5,.08+i*.16,-d+2,.26,.08,1.35,stone); // Stairs climb to the parapet.
+  for(let i=0;i<36;i++)box(-w+3+i*.5,.08*(i+1),-d+2,.26,.08*(i+1),1.35,stone); // Stairs climb to the parapet.
   for(let i=-3;i<=3;i++){box(i*3,6.15,-d,.55,.45,.7);for(const side of [-1,1])box(side*w,6.15,i*3,.7,.45,.55);}
   hut(6,-d*.35,[.67,.69,.60],3.3,2.2,3.4);box(0,.25,3,2,.25,2,[.67,.74,.66]);for(const sh of shapes.slice(start)){if(sh.part)continue;const scale=v=>v>6?6+(v-6)*(p.rise||1):v,bottom=scale(sh.y-floor-sh.h),top=scale(sh.y-floor+sh.h);sh.y=floor+(bottom+top)/2;sh.h=(top-bottom)/2;if(sh.mat===3)sh.mat=18;}
  }else if(type==='camp'){
-  for(const x of (p.layout%3===0?[-10]:p.layout%3===1?[-11,10]:[-10,11])){roof(x,0,-5,3.2,3.0,2.6,[.55,.36,.23]);shapes[shapes.length-1].mat=19;column(x,1.5,-2.3,.07,1.5,.07,wood);for(const side of [-1,1]){box(x+side*2.7,.10,-3.2,.08,.10,.08,wood,false,2);box(x+side*2.7,.10,-7,.08,.10,.08,wood,false,2);}box(x,.12,-5,1.2,.12,1.5,[.54,.48,.36],false,19);}
-  for(let i=-3;i<=3;i++)if(Math.abs(i)>0)box(i*4,1.2,15,.15,1.2,.15,wood);
-  for(const side of [-1,1]){for(let i=0;i<15;i++){const z=-14+i*2,h=.9+(p.seed+i*13)%7*.08;column(side*15,h,z,.14,h,.14,wood);}for(const y of [.6,1.45])box(side*15,y,0,.10,.08,14.7,wood,true,2);column(side*12,.55,8,.65,.55,.65,wood);for(const y of [.15,.85])column(side*12,y,8,.69,.06,.69,[.38,.39,.34]);box(side*10,.5,11,.7,.5,.7,wood,true,2);}
-  round(0,.18,0,1.4,.18,1.4,stone);for(const side of [-1,1])box(side*.45,.4,0,.8,.14,.2,wood,false);round(0,.65,0,.35,.55,.35,[1,.74,.34],8);
+  // Shelter fronts face the shared fire court. Their poles, canvas and ropes meet.
+  for(const tent of plan.tents){const start=shapes.length;roof(0,0,0,3.2,3.0,2.6,[.53,.47,.34]);shapes[shapes.length-1].mat=19;
+   for(const end of [-1,1])for(const side of [-1,1]){box(side*1.575,1.525,end*2.55,.065,Math.hypot(3.15,2.95)/2,.065,wood,false,2);Object.assign(shapes[shapes.length-1],{from:[side*3.15,.05,end*2.55],to:[0,3,end*2.55]});}box(0,.09,0,1.25,.09,1.5,[.47,.43,.33],false,19);
+   for(const side of [-1,1])for(const end of [-1,1]){const x=side*3.8,z=end*2.7;box(x,.11,z,.06,.11,.06,wood,false,2);const a=[side*3.08,.15,end*2.55],b=[x,.08,z],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];box((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,.023,Math.hypot(dx,dy,dz)/2,.023,[.58,.52,.38],false,2);Object.assign(shapes[shapes.length-1],{from:a,to:b});}
+   for(const sh of shapes.slice(start)){
+    const local=expeditionOffset(p,sh.x-p.x,sh.z-p.z);let x=local.x,z=local.z;for(let i=0;i<tent.turn;i++)[x,z]=[-z,x];const q=expeditionLocal(p,tent.x+x,tent.z+z),swap=(p.turn||0)%2;
+    let w=swap?sh.d/(p.sx||1):sh.w/(p.sx||1),d=swap?sh.w/(p.sz||1):sh.d/(p.sz||1);[w,d]=[d,w];
+    sh.x=q.x;sh.z=q.z;sh.w=swap?d*(p.sz||1):w*(p.sx||1);sh.d=swap?w*(p.sx||1):d*(p.sz||1);sh.angle=(sh.angle||0)+tent.turn*Math.PI/2;
+    if(sh.from){const place=a=>{let x=a[0],z=a[2];for(let i=0;i<tent.turn;i++)[x,z]=[-z,x];return expeditionLocal(p,tent.x+x,tent.z+z);},a=place(sh.from),b=place(sh.to),dx=b.x-a.x,dz=b.z-a.z,dy=sh.to[1]-sh.from[1];Object.assign(sh,{x:(a.x+b.x)/2,z:(a.z+b.z)/2,h:Math.hypot(dx,dy,dz)/2,angle:Math.atan2(dx,dz),tilt:Math.atan2(Math.hypot(dx,dz),dy)});}
+   }
+  }
+  // Supply stacks belong behind the tents; a broken fence frames the camp edge.
+  for(const side of [-1,1]){column(side*11,.55,-12,.58,.55,.58,wood);for(const y of [.14,.88])column(side*11,y,-12,.60,.055,.60,[.33,.34,.29],false);box(side*9,.44,-13,.62,.44,.62,wood,true,2);
+   for(let i=0;i<4;i++){const z=-12+i*2.8;column(side*15,.86,z,.095,.86,.095,wood);if(i<3)for(const y of [.55,1.2])box(side*15,y,z+1.4,.07,.055,1.4,wood,true,2);}
+  }
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,x=Math.cos(a)*1.05,z=2+Math.sin(a)*1.05;round(x,.11,z,.28,.16,.23,stone);}
+  for(const side of [-1,1]){box(side*.28,.18,2,.55,.095,.13,wood,false,2);box(side*3.1,.38,4,.9,.18,.24,wood,true,2);for(const end of [-1,1])round(side*3.1+end*.6,.16,4,.20,.18,.20,stone);}
+  round(0,.51,2,.25,.38,.25,[.95,.67,.31],8);
  }else if(type==='cave'){
   const caveStart=shapes.length;
   // A covered grotto with an open south-facing mouth and a genuine walkable interior.
@@ -3509,8 +3637,12 @@ function expeditionGeometry(p){
   for(let i=0;i<6;i++)round((i%2?1:-1)*5, .6,i*3-8,.4,.7,.4,i%2?[.71,.64,.92]:[.47,.84,.80],8);
   for(const sh of shapes.slice(caveStart)){sh.y=floor+(sh.y-floor)*Math.max(1,p.rise||1);sh.h*=Math.max(1,p.rise||1);}
  }else if(['ruins','mystery','observatory'].includes(type)){
-  for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/12+(p.layout%13)*.012,reach=8+(p.seed+i*13)%5,x=Math.sin(a)*reach,z=Math.cos(a)*reach,h=(type==='ruins'?1.5+(i%3)*.9:3)*(p.rise||1)*(1+(i%2)*.18);column(x,h,z,.65,h,.65);if(i%2===0)column(x,h*2+.15,z,1.1,.2,.9,[.63,.67,.53]);}
-  for(const side of [-1,1]){column(side*8,1.2,-9,.75,1.2,.75,stone);column(side*8,.14,-9,1.1,.14,1.0,stone);}arch(0,2.4,-9,8.6,3.1,.5,stone);for(let i=0;i<5;i++)box(-9+i*.65,.18,-6-(i%2)*.7,.4,.18,.31,[.56,.60,.48],true,18);
+  for(const [index,[x,z]] of [[-8,-9],[8,-9],[-8,0],[8,0],[-8,8]].entries()){
+   const h=index<2?1.2*Math.max(1,p.rise||1):(1.0+(p.seed+index*7)%5*.35)*(p.rise||1);column(x,h,z,.65,h,.65);column(x,.11,z,1,.11,.95,stone);if(index===3)column(x,h*2+.12,z,.88,.12,.8,stone,false);
+  }
+  // Broken lintels settle near their source walls, leaving the puzzle and treasure route open.
+  arch(0,2.4*Math.max(1,p.rise||1),-9,8.6,3.1,.5,stone);
+  for(const side of [-1,1]){box(side*8,.48,3,.6,.48,2.3,stone);for(let i=0;i<4;i++){const x=side*(6.6+i*.65),z=-5+i*1.15;box(x,.14+(i%2)*.09,z,.48,.16,.35,stone,true,18);shapes[shapes.length-1].angle=side*.18;}round(side*8.15,.11,5.3,.72,.18,.55,[.39,.48,.35]);}
   box(0,-.1,0,4,.1,4,[.62,.67,.55]);if(type==='observatory'){box(0,1.5,-5,.2,1.5,.2,[.51,.40,.26]);round(0,3,-5,.45,.45,1.5,[.78,.70,.51]);round(0,3, -3.6,.45,.45,.16,[.51,.87,.94],8);}
   for(let i=0;i<3;i++){box(-5+i*5,.6,2,.55,.6,.55);round(-5+i*5,1.4,2,.28,.35,.28,[[.99,.80,.45],[.49,.89,.74],[.74,.68,.98]][i],8);}
  }else if(['orchard','blossom','waterfall'].includes(type)){
@@ -3520,7 +3652,7 @@ function expeditionGeometry(p){
   if(!p.vast)hut(-12,-8,[.71,.58,.41]);
  }
  if(p.giant){const random=frontierRandom(p.seed^0x651ac);for(let i=0;i<48;i++){const a=random()*Math.PI*2,reach=.28+random()*.43,wx=Math.cos(a)*p.w*reach,wz=Math.sin(a)*p.d*reach,local=expeditionLocal(p,1,0),angle=(p.turn||0)*Math.PI/2,co=Math.cos(angle),si=Math.sin(angle),x=(wx*co-wz*si)/(p.sx||1),z=(wx*si+wz*co)/(p.sz||1);if(i<5&&expeditionSafe(p))hut(x,z,[.73,.66,.50]);else if(i%9===0){column(x,2,z,.8,2,.8);column(x+3,1.3,z,.7,1.3,.7);arch(x+1.5,3,z,2.1,1,.55,[.58,.65,.52]);}else tree(x,z,i%5===0?[.79,.67,.53]:[.47,.66,.38]);}}
- const result={shapes,boxes:shapes.filter(s=>s.solid).flatMap(s=>naturalShapeBoxes(s))};expeditionGeometryCache.set(p.id,result);if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}return result;
+ const result={shapes,plan,boxes:shapes.filter(s=>s.solid).flatMap(s=>naturalShapeBoxes(s))};expeditionGeometryCache.set(p.id,result);if(expeditionGeometryCache.size>64){const oldest=expeditionGeometryCache.keys().next().value;releaseExpeditionGeometry(expeditionGeometryCache.get(oldest));expeditionGeometryCache.delete(oldest);}return result;
 }
 function expeditionBoxes(x,z,level=player.y??0){
  const out=[];for(const p of expeditionNearby(x,z,58))if(Math.abs(expeditionFloor(p)-level)<38)out.push(...expeditionGeometry(p).boxes);
@@ -3576,7 +3708,7 @@ function updateExpeditions(dt){
 }
 function drawExpeditions(eye){
  if(player.area||player.caveLayer)return;const sites=expeditionNearby(eye[0],eye[2],software?80:125);
- for(const p of sites){const floor=expeditionFloor(p);if(p.vast&&skyVisibility(p,eye)!=='detail')continue;if(!inView(p.x,floor+4,p.z,38))continue;for(const s of expeditionGeometry(p).shapes){if(s.part&&!s.solid&&Math.hypot(s.x-eye[0],s.z-eye[2])>(software?26:50))continue;drawNaturalShape(s);}
+ for(const p of sites){const floor=expeditionFloor(p);if(p.vast&&skyVisibility(p,eye)!=='detail')continue;if(!inView(p.x,floor+4,p.z,38))continue;drawComposition(p,eye);for(const s of expeditionGeometry(p).shapes){if(s.part&&!s.solid&&Math.hypot(s.x-eye[0],s.z-eye[2])>(software?26:50))continue;drawNaturalShape(s);}
   const c=expeditionChest(p),opened=expeditionState.claimed.has(p.id);drawTreasureChest(c.x,c.y,c.z,opened);
   if(expeditionSafe(p)&&Math.hypot(p.x-eye[0],p.z-eye[2])<45){const npc=expeditionNPC(p);hero(npc,[],0,p.vast?[.65,.70,.91]:[.86,.68,.44]);draw(sphere,npc.x,npc.y+2.2,npc.z,.11,.2,.11,[1,.84,.44],0,0,8);}
   const bits=expeditionState.petals.get(p.id)||0,goal=expeditionGoal(p);if(expeditionState.quests.has(p.id)&&!expeditionState.claimed.has(p.id))for(let i=0;i<goal.count;i++)if(!(bits&(1<<i))){const q=expeditionGoalPoint(p,i);draw(sphere,q.x,floor+.65+Math.sin(time*2+i)*.1,q.z,.16,.25,.16,goal.mode==='collect'?[.99,.83,.41]:[.48,.90,.85],time,0,8);}
@@ -3869,9 +4001,9 @@ function skyCellKey(x,z){return Math.round(x/128)+','+Math.round(z/128);}
 function frontierSkyNear(x,z,range=150){const out=[],reach=Math.ceil((range+265)/128)+1;for(let i=Math.round(x/128)-reach;i<=Math.round(x/128)+reach;i++)for(let j=Math.round(z/128)-reach;j<=Math.round(z/128)+reach;j++){for(const p of frontierSkyIndex.get(i+','+j)||[])if(Math.abs(x-p.x)<range+p.w&&Math.abs(z-p.z)<range+p.d)out.push(p);}if(Math.hypot(x-launchIsland.x,z-launchIsland.z)<range+Math.max(launchIsland.w,launchIsland.d))out.push(launchIsland);return out;}
 function frontierNatureChunk(cx,cz){
  const key=cx+','+cz;if(frontierNatureCache.has(key)){const chunk=frontierNatureCache.get(key);frontierNatureCache.delete(key);frontierNatureCache.set(key,chunk);return chunk;}
- const random=frontierRandom(Math.imul(cx,73856093)^Math.imul(cz,19349663)^61472),chunk={trees:[],rocks:[]};
- for(let i=0;i<30;i++){const x=cx*64+random()*64,z=cz*64+random()*64;if(expeditionGroundSite(x,z)||Math.max(Math.abs(x),Math.abs(z))<165||Math.abs(x)>WORLD_EDGE-4||Math.abs(z)>WORLD_EDGE-4||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<51||gems.some(g=>Math.hypot(x-g.x,z-g.z)<5)||inOcean(x,z))continue;
-  if(i<17)chunk.trees.push({x,z,s:.8+random()*1.1,c:random()});else chunk.rocks.push({x,z,s:.3+random()*1.8});
+ const random=frontierRandom(Math.imul(cx,73856093)^Math.imul(cz,19349663)^61472),chunk={trees:[],rocks:[]},outcrop={x:cx*64+random()*64,z:cz*64+random()*64};
+ for(let i=0;i<26;i++){const x=i<17?cx*64+random()*64:outcrop.x+(random()-.5)*22,z=i<17?cz*64+random()*64:outcrop.z+(random()-.5)*22;const site=expeditionGroundSite(x,z);if(site&&Math.hypot(x-site.x,z-site.z)<site.r*(site.type==='camp'||site.type==='ruins'||site.type==='mystery'?.49:site.type==='village'?.66:.76)||Math.max(Math.abs(x),Math.abs(z))<165||Math.abs(x)>WORLD_EDGE-4||Math.abs(z)>WORLD_EDGE-4||Math.hypot(x-launcherCave.cx,z-launcherCave.cz)<51||gems.some(g=>Math.hypot(x-g.x,z-g.z)<5)||inOcean(x,z))continue;
+  if(i<17)chunk.trees.push({x,z,s:.8+random()*1.1,c:random()});else {const size=.25+Math.pow(random(),2)*1.8;if(!chunk.trees.some(t=>Math.hypot(t.x-x,t.z-z)<t.s*.65+size*.65+.3))chunk.rocks.push({x,z,s:size});}
  }
  frontierNatureCache.set(key,chunk);if(frontierNatureCache.size>64)frontierNatureCache.delete(frontierNatureCache.keys().next().value);return chunk;
 }
@@ -7704,6 +7836,7 @@ function drawLandmarks(){
   if(visibleCave())return;
   const timber=[.43,.30,.21],lime=[.75,.70,.57],glass=[.46,.57,.56],stonework=[.55,.53,.46];
   if(questNear(village.x,village.z,57)){
+    drawVillageConnections();
     for(const b of villageBuildings){
       const {x,z,w,d,h}=b,y=surfaceHeight(x,z),front=z+d;
       const inside=houseAt(player.x,player.z)===b;
@@ -7873,7 +8006,7 @@ function makePlants(x0,z0,near){
     const roll=random();
     if((i>=48&&!isGrass)||roll>cover.density/43*(isGrass?patch:1)*(software?.79:1)||surfaceCaveAt(x,z)||Math.hypot(x-pond.x,z-pond.z)<5.8||
        Math.hypot(x,z+26)<4||(Math.abs(x)<1.95&&z<4&&z>-28))continue;
-    if((x>-.5&&z<-5&&villagePathDistance(x,z)<2.1)||villageSolid(x,z,.65)||Math.hypot(x-109,z+97)<7)continue;
+    if(compositionCleared(x,z)||(x>-.5&&z<-5&&villagePathDistance(x,z)<2.1)||villageSolid(x,z,.65)||Math.hypot(x-109,z+97)<7)continue;
     const y=exteriorHeight(x,z);
     if(!walkCaveAt(x,z)&&rockHeight(x,z)>y+.15)continue;
     if(biome===ocean&&y>-.9)continue;

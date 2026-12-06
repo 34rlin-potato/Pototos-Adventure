@@ -4,6 +4,12 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## World composition update
+
+Settlements now share a layout for their buildings, doors, gathering spaces and approaches. Houses face a shared court and connect to terrain-following paths; tall houses keep low, usable thresholds. Camps face inward around the fire, with open A-frame entrances, supply areas behind shelters and short fence sections around the edges. Ruins use a broken architectural footprint with fallen stones beside their source walls. Castle stair risers reach the ground.
+
+Curved settlement transitions replace square terrain stamps, with gentler nearby hills and vegetation returning around clearing edges. Stones form outcrops and avoid tree trunks. Grass stays out of buildings and paths. Existing village paths connect all seven front doors while routing around houses and the well. Sky bridge approaches and treasure clearings share the same ground-fitted path system. Existing quests, five crystals, world size, sky altitude, combat and multiplayer remain intact.
+
 ## Empty-hand punching
 
 Select an empty hotbar slot and left-click to punch. Fists deal half a heart of damage within 1.9 units, with a 0.35-second cooldown and lighter knockback than a sword. Sprint punches retain the sprint knockback bonus. First-person and third-person fists extend and retract without weapon trails. Punches work against world enemies, arena opponents and hostile summons; shields, parries, walls in the arena and invulnerability still apply. Online validation preserves empty hands and bounds punch damage, reach and rate. Replays retain the empty-hand animation.
