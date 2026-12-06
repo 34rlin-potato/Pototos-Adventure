@@ -205,9 +205,9 @@
 
 .gear-condition{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#383d34;border:1px solid #20291f}.gear-condition:after{content:"";display:block;width:calc(var(--condition)*100%);height:100%;background:var(--condition-color)}.gear-cracks{position:absolute;inset:2px;border:1px solid #d96c59;color:#aa4035;pointer-events:none;font-size:27px;line-height:1}
 </style>
-<div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
+<div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Climbing follows steep solid surfaces.</p><button id="closePotatoProfile">Back</button></div></div>
 <div id="replayControls" class="hidden" role="region" aria-label="Match replay"><button id="replayPlay">Pause</button><input id="replaySeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Replay time"><span id="replayTime"></span><select id="replayAngle" aria-label="Replay camera"><option value="orbit">Orbit camera</option><option value="player">Player follow</option><option value="opponent">Opponent follow</option><option value="overhead">Overhead</option></select><button id="replayClose">Close replay</button></div>
-<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to punch with an empty hand or jab with a sword, hold Q and left-click to jab backward, jump and slash for a critical hit, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; hold W plus Space to grab any solid surface, W/S climbs, Space jumps off, A/D lets go; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find five crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 5 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Slash: READY · Jump attacks: CRITICAL</div></div><div class="right"><div class="mini-map-frame"><div id="wallet" class="hidden"></div><canvas id="map" width="320" height="320" aria-label="Nearby terrain map. Cyan arrow shows your viewing direction; north stays at the top."></canvas><div class="mini-map-caption">NEARBY · F4 FULL MAP</div></div><div class="actions"><button id="openAtlas" title="World map · F4">Map · F4</button><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
+<canvas id="game" tabindex="0" aria-label="3D potato adventure. WASD to move, tap W twice and hold to sprint on land or swim in water, mouse to look, left-click to punch with an empty hand or jab with a sword, hold Q and left-click to jab backward, jump and slash for a critical hit, right-click to use offhand, left-click while shielding to parry, E for inventory, 1 through 9 for hotbar, Left Shift to dash, G to eat or drink the selected item or interact, R for the Wind Burst II mace in slot 7, C for spawn eggs in slot 8, F5 to switch camera view, B opens your glider in the open world; W/S climbs, Space jumps off, A/D lets go; T to emote. Escape to unlock the mouse."></canvas><div class="hud hidden" id="gameHud"><div class="top"><div><div class="brand">A LITTLE HERO. A BIG ADVENTURE.</div><div class="name">Potato's Adventures</div><button id="potatoBadge" type="button">Beginner Potato · 0 XP</button><div class="hearts" id="hearts">♥ ♥ ♥ ♥ ♥</div></div><div class="quest"><div class="eyebrow">THE FOREST IS CALLING</div><p id="objective">Find five crystals across Wildwood, including the coast and ocean.</p><div id="questStatus" aria-live="polite"></div><div class="gems" id="count">◇ ◇ ◇ ◇ ◇ ◇ &nbsp; 0 / 5 crystals</div></div></div><div class="bottom"><div><div class="region" id="region">The Whispering Meadow</div><div class="controls"><span class="key">W A S D</span> Move &nbsp; <span class="key">W W</span> Hold to sprint / swim &nbsp; <span class="key">MOUSE</span> Camera<br><span class="key">SPACE</span> Jump &nbsp; <span class="key">LMB</span> Use weapon &nbsp; <span class="key">LEFT SHIFT</span> Ground / air dash · <span class="key">RMB</span> Use offhand · <span class="key">↑ / ↓</span> Surface / dive · <span class="key">F</span> Swap offhand · <span class="key">G</span> Eat / drink · Interact &nbsp; <span class="key">E</span> Inventory · <span class="key">1–9</span> Hotbar · <span class="key">Z / V / R / C / X</span> Slots 5 / 6 / 7 / 8 / 9 &nbsp; <span class="key">F5</span> Camera view · <span class="key">J</span> Journal · <span class="key">ESC</span> <span id="escapeHint">Unlock & pause</span></div><div class="hint" id="combat">Slash: READY · Jump attacks: CRITICAL</div></div><div class="right"><div class="mini-map-frame"><div id="wallet" class="hidden"></div><canvas id="map" width="320" height="320" aria-label="Nearby terrain map. Cyan arrow shows your viewing direction; north stays at the top."></canvas><div class="mini-map-caption">NEARBY · F4 FULL MAP</div></div><div class="actions"><button id="openAtlas" title="World map · F4">Map · F4</button><button id="journalButton" title="Discovery Journal (J)">Journal</button><button id="pause">Pause</button><button type="button" data-music-toggle aria-pressed="true">Music: On</button><button id="viewMode" type="button">View: Third person · F5</button><button id="full">Fullscreen ⛶</button></div></div></div></div><canvas id="weather" aria-hidden="true" hidden></canvas><div id="arenaBanner" class="hidden" role="status" style="position:fixed;top:23%;left:50%;transform:translateX(-50%);text-align:center;font:bold 36px Georgia;color:#fff4ce;text-shadow:0 3px 10px #182a36;pointer-events:none;z-index:8"></div><div id="explorePrompt" aria-live="polite"></div><div id="toast"></div><div id="sleepFade" class="hidden" role="status">Potato is sleeping…</div>
 <div id="roomHud" class="hidden"></div><div id="partnerCompass" class="hidden" role="group" aria-label="Partner compass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="partnerArrow" d="M12 4 18 19 12 15 6 19Z" fill="#a6f4d4"/></svg><span id="partnerCompassLabel"></span></div><div id="hotbar" class="hidden" aria-label="Equipped items"><span id="heldLabel"></span><div id="hudOffhand"></div><div id="hudBar" class="inv-row"></div><div id="hudArmor" aria-label="Worn armor"></div></div><div id="bowAim" class="hidden" aria-hidden="true"><div id="bowCharge"><span></span></div></div>
 <div id="inventory" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
   <div class="inventory-panel">
@@ -249,7 +249,7 @@
       <button type="button" class="title-button" id="openMultiplayer">Multi-Potatoes</button>
       <button type="button" class="title-button" id="openArena">Arena PvP</button><button type="button" class="title-button" id="profileButton">Potato collection</button>
     </div>
-    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Jump and slash for a critical hit<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Start empty · Punch bushes for sticks · E to craft a wooden sword<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>B: glider in the open world · W + Space: grab branches / rocks · W/S: climb · Space: jump off · A/D: let go · T: emote<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
+    <details class="title-controls"><summary>Controls</summary><small>WASD to move · Tap W twice and hold to sprint or swim<br>Space to jump · Mouse to look around your potato<br>Sword · Left-click to jab · Q + left-click to jab backward · Jump and slash for a critical hit<br>Bow · Hold LMB to charge, release to fire · Moving faster adds arrow damage<br>Start empty · Punch bushes for sticks · E to craft a wooden sword<br>Left Shift to dash on the ground or in midair (0.3s cooldown) · Hold right-click to shield (no attacks)<br>E for inventory · 1–9 or scroll to select a hotbar slot · F swaps offhand<br>Z: meat (slot 5) · V: wind charges (slot 6) · Left-click to throw<br>R: mace (slot 7) · C: spawn eggs (slot 8)<br>↑ / ↓ to surface or dive in the ocean<br>B: glider in the open world · W/S: climb · Space: jump off · A/D: let go · T: emote<br>G to place gems at the shrine<br>F5 to switch first-person / third-person view<br>Click to lock your cursor · Esc to unlock and pause</small></details>
     <button type="button" data-music-toggle aria-pressed="true">Music: On</button>
   </div>
 </section>
@@ -4218,7 +4218,7 @@ function updateExpansion(dt){
 function togglePotatoGlider(){if(!started||paused||won||player.area||player.caveLayer||player.grounded||player.swimming||player.climbing||player.mantle){toast('B opens your glider while airborne in the open world.');return;}player.gliding=!player.gliding;player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
 function performPotatoEmote(){if(!started||paused||won)return;player.emote=potatoProfile.xp>=({wave:0,cheer:250,twirl:1000}[potatoProfile.emote])?potatoProfile.emote:'wave';player.emoteUntil=time+2.2;burst(player.x,player.y+1.8,player.z,potatoProfile.emote==='cheer'?[1,.79,.55]:[.91,.73,.87]);}
 // Natural traversal uses the same branch / ledge anchors for drawing and foot support.
-const NATURAL_CLIMB={speed:1.65,sideSpeed:2.8,detach:.28,step:.5,lowMantle:1};
+const NATURAL_CLIMB={speed:1.65,sideSpeed:2.8,detach:.28,step:.5,rockStep:.775,lowMantle:1};
 const naturalGripCache=new WeakMap();
 function treeTrunkHeight(t){return t.special?t.s*2.7:Math.max(6.6,Math.min(9.6,t.s*4.8));}
 function naturalRocksNear(x,z,range=3){
@@ -4247,14 +4247,24 @@ function naturalRockSolid(x,y,z,height=1.55,pad=.35){
   if(((x-r.x)/(radius+pad))**2+((z-r.z)/(radius*.8+pad))**2<1)return true;
  }return false;
 }
-function naturalRockSupport(x,z,actor=player){let h=-Infinity;
+// Small rocks use the same rounded body clearance as collision, including the leading edge.
+function smallRockWalkSurface(r,x,z){
+ if(r.s>NATURAL_CLIMB.rockStep+1e-7)return -Infinity;
+ const floor=terrainHeight(r.x,r.z),pad=.35,radius=rockClimbRadius(r,r.s*.35),inside=rad=>((x-r.x)/(rad+pad))**2+((z-r.z)/(rad*.8+pad))**2<1;
+ if(!inside(radius))return -Infinity;
+ let lo=0,hi=r.s;for(let i=0;i<10;i++){const y=(lo+hi)/2,rad=rockClimbRadius(r,Math.max(y+.04,Math.min(y+1.51,r.s*.35)));if(y<r.s-.035&&inside(rad))lo=y;else hi=y;}
+ return floor+Math.min(r.s+.006,hi+.04);
+}
+function naturalSmallRockSupport(x,z,actor=player){let h=-Infinity;for(const r of naturalRocksNear(x,z,1)){const y=smallRockWalkSurface(r,x,z);if(y<=actor.y+NATURAL_CLIMB.rockStep+.01)h=Math.max(h,y);}return h;}
+function naturalRockSupport(x,z,actor=player){let h=naturalSmallRockSupport(x,z,actor);
  for(const r of naturalRocksNear(x,z,1)){
+  if(r.s<=NATURAL_CLIMB.rockStep)continue;
   const d=((x-r.x)/r.s)**2+((z-r.z)/(r.s*.8))**2;if(d>=1)continue;
   const y=terrainHeight(r.x,r.z)+r.s*(.35+.65*Math.sqrt(1-d));if(y<=actor.y+.5)h=Math.max(h,y);
  }return h;
 }
 function naturalGripSupport(x,z,feet){let h=-Infinity;
- for(const [list,kind] of [[naturalTreesNear(x,z,2),'tree'],[naturalRocksNear(x,z,2).filter(r=>r.s>=1.25),'rock']])for(const source of list)for(const g of naturalGrips(source,kind)){
+ for(const [list,kind] of [[naturalTreesNear(x,z,2),'tree']])for(const source of list)for(const g of naturalGrips(source,kind)){
   const top=g.y+.08;if(top<=feet+.09&&Math.abs(x-g.x)<g.w+.22&&Math.abs(z-g.z)<g.d+.22)h=Math.max(h,top);
  }return h;
 }
@@ -4283,7 +4293,11 @@ function climbSurfaceContact(origin,angle,limit=1.1,estimate=true){
 function naturalClimbCandidate(precise=false){
  if(player.swimming||player.gliding||player.shield||player.pvpStun>0||(player.climbDetach||0)>0||typeof skyFlight!=='undefined'&&skyFlight||player.area===arena&&typeof arenaFighting==='function'&&!arenaFighting())return null;
  if(typeof WORLD_EDGE==='number'&&!player.area&&(Math.abs(player.x)>WORLD_EDGE-2||Math.abs(player.z)>WORLD_EDGE-2))return null;
- const contact=climbSurfaceContact(player,yaw,1.05,precise);return contact?{kind:'surface',angle:contact.angle,contact,area:player.area,cave:player.caveLayer,reach:contact.distance}:null;
+ const contact=climbSurfaceContact(player,yaw,1.05,precise);if(!contact)return null;
+ // Walkable inclines and ankle / knee-height obstacles never count as a climbing face.
+ const origin={...player,x:player.x+contact.nx*.5,z:player.z+contact.nz*.5},low=climbSurfaceRay(origin,-contact.nx,-contact.nz,1.65),high=climbSurfaceRay({...origin,y:player.y+.9},-contact.nx,-contact.nz,1.65);
+ if(!low||!high||high.distance-low.distance>.63)return null;
+ return {kind:'surface',angle:contact.angle,contact,area:player.area,cave:player.caveLayer,reach:contact.distance};
 }
 function startNaturalClimb(){const c=naturalClimbCandidate(true);if(!c)return false;
  player.climbing={...c,natural:true,blocked:0,attaching:true,rainClock:0,slips:0};player.climbPhase=0;player.climbMoving=false;player.climbSlip=0;player.climbSlipStyle=0;player.grounded=false;player.gliding=false;player.mantle=null;player.bowDraw=null;player.shield=false;player.swing=0;player.dash=0;player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.fallPeak=player.y;player.angle=c.angle+Math.PI;
@@ -4349,7 +4363,7 @@ function naturalClimbStep(dt){const state=player.climbing;if(!state?.natural)ret
  return true;
 }
 function naturalTraversalPrompt(){if(player.climbing?.natural)return (player.climbSlip>0?'Slipping! · ':'')+'W / S · Climb surface · Space: jump off · A / D: let go';
- return naturalClimbCandidate()?'W + Space · Climb surface':'';
+ return '';
 }
 function drawNaturalTreeGrips(t,floor){
  const height=treeTrunkHeight(t);for(const g of naturalGrips(t,'tree')){
@@ -4359,14 +4373,6 @@ function drawNaturalTreeGrips(t,floor){
   draw(cube,g.x+si*.20,g.y+.08,g.z+co*.20,.16,.025,.07,[.82,.71,.42],g.angle,0,5);
  }
 }
-function naturalRockShelf(g){
- const source=g.source,height=g.y-terrainHeight(source.x,source.z),radius=rockClimbRadius(source,height)/1.08,si=Math.sin(g.angle),co=Math.cos(g.angle),inner={x:source.x+si*radius,z:source.z+co*radius*.8};
- return {x:(inner.x+g.x)/2,z:(inner.z+g.z)/2,w:.43,d:Math.hypot(g.x-inner.x,g.z-inner.z)/2+.43};
-}
-function drawNaturalRockGrips(r){if(r.s<1.25)return;
- for(const g of naturalGrips(r,'rock')){const shelf=naturalRockShelf(g);draw(sceneryModels.stone,shelf.x,g.y-.04,shelf.z,shelf.w,.12,shelf.d,[.57,.61,.51],g.angle,0,3);draw(cube,g.x+Math.sin(g.angle)*.22,g.y+.08,g.z+Math.cos(g.angle)*.22,.16,.025,.08,[.82,.79,.64],g.angle,0,5);}
-}
-
 function updatePotatoTraversal(dt){
  player.climbDetach=Math.max(0,(player.climbDetach||0)-dt);
  if(player.climbing?.natural)return;
@@ -4377,7 +4383,7 @@ function updatePotatoTraversal(dt){
  if(!player.grounded&&player.jumpBuffer>0&&player.coyote>0){player.vy=7.5;player.jumpBuffer=0;player.coyote=0;recordPotatoJump();}
  if(player.grounded&&!player.area&&!player.swimming&&!player.mantle&&keys.w&&player.pvpStun<=0){
   const dx=-Math.sin(yaw),dz=-Math.cos(yaw),x=player.x+dx*.65,z=player.z+dz*.65,floor=supportHeight(x,z,{...player,y:player.y+1});
-  if(floor>player.y+.5&&floor<=player.y+1&&!collides(x,z,{...player,y:floor+.04})){player.mantle={x,z,y:floor+.04,sx:player.x,sz:player.z,sy:player.y,t:0,duration:.7};return;}
+  if(floor>player.y+.5&&floor<=player.y+1&&collides(x,z,player)&&!(typeof naturalSmallRockSupport==='function'&&Math.abs(naturalSmallRockSupport(x,z,{...player,y:player.y+1})-floor)<.025)&&!collides(x,z,{...player,y:floor+.04})){player.mantle={x,z,y:floor+.04,sx:player.x,sz:player.z,sy:player.y,t:0,duration:.7};return;}
  }
  if(player.mantle||player.grounded||player.swimming||player.gliding||player.climbing||player.climbDetach>0||!keys[' ']||!keys.w||player.pvpStun>0)return;
  const dx=-Math.sin(yaw),dz=-Math.cos(yaw),boxes=cameraCollisionBoxes();
@@ -4709,8 +4715,9 @@ function move(o,dx,dz){
 }
 function worldStepTo(actor,x,z){
  if(actor!==player||actor.area||actor.swimming||!actor.grounded||actor.climbing||actor.mantle)return false;
- const raised={...actor,y:actor.y+.5},floor=supportHeight(x,z,raised),rise=floor-actor.y;
- if(rise<.025||rise>.5+1e-7||collides(x,z,{...actor,y:floor+.025})||wouldOverlapEnemy(actor,x,z))return false;
+ const rockFloor=typeof naturalSmallRockSupport==='function'?naturalSmallRockSupport(x,z,actor):-Infinity,limit=rockFloor>actor.y+.025?NATURAL_CLIMB.rockStep:.5;
+ const raised={...actor,y:actor.y+limit},floor=supportHeight(x,z,raised),rise=floor-actor.y;
+ if(rise<.025||rise>limit+1e-7||rise>.5&&Math.abs(floor-rockFloor)>.025||collides(x,z,{...actor,y:floor+.025})||wouldOverlapEnemy(actor,x,z))return false;
  const steps=Math.max(1,Math.ceil(rise/.06));for(let i=1;i<=steps;i++)if(collides(actor.x,actor.z,{...actor,y:actor.y+rise*i/steps+.025}))return false;
  actor.x=x;actor.z=z;actor.y=floor;actor.vy=0;actor.fallPeak=floor;return true;
 }
@@ -8948,13 +8955,13 @@ function render(now){
    drawRain(now,e);
    return;
  }
- drawDistantLandscape(e);drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);for(const r of frontierNatureNear(e[0],e[2],24).rocks)if(Math.hypot(r.x-e[0],r.z-e[2])<24)drawNaturalRockGrips(r);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
+ drawDistantLandscape(e);drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
 for(const r of rocks){
   if(Math.hypot(r.x-e[0],r.z-e[2])>(software?33:63))continue;
   const floor=r.floor??=terrainHeight(r.x,r.z);
   if(!inView(r.x,floor+.35*r.s,r.z,r.s))continue;
   const color=r.color??=(biomeAt(r.x,r.z)===froststone?[.62,.69,.72]:stone);
-  draw(boulderMesh,r.x,floor+.35*r.s,r.z,r.s,r.s*.65,r.s*.8,color,0,0,3);if(Math.hypot(r.x-e[0],r.z-e[2])<25)drawNaturalRockGrips(r);
+  draw(boulderMesh,r.x,floor+.35*r.s,r.z,r.s,r.s*.65,r.s*.8,color,0,0,3);
 }
 for(let side of [-1,1])for(let i=0;i<3;i++){draw(cube,side*4,.45,-24-i*1.5,1,.45,.65,stone);if(i!==1)draw(cube,side*4,1.5,-24-i*1.5,.45,1.2,.45,[.63,.68,.55])}draw(cube,0,.12,-26,2,.16,2,[.65,.67,.52]);draw(cube,0,.45,-26,1,.2,1,stone);draw(sphere,0,1.2,-26,.65,.7,.65,player.deposited?[.95,.88,.46]:[.43,.59,.48]);for(let i=0;i<3;i++){let a=i/3*Math.PI*2;draw(sphere,Math.sin(a)*1.4,.85,-26+Math.cos(a)*1.4,.17,.3,.17,player.deposited?[.58,.97,.76]:[.37,.48,.4])}for(const g of gems)if(!g.got&&g.x<=WORLD_EDGE&&(!g.puzzle||visibleCave()===brambleCave)){
   const floor=crystalFloor(g),height=floor+1.25+Math.sin(time*2)*.16;
