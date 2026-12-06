@@ -24,7 +24,7 @@ function touches(a,b){
  }
  return true;
 }
-function frameDraws(id,offhand){capture.length=0;const eq=[];eq[0]=id?{id}:null;if(offhand)eq[40]={id:offhand};c.render(eq,0);return capture.slice();}
+function frameDraws(id,offhand){capture.length=0;const eq=[];eq[0]=id?{id}:null;if(offhand)eq[40]={id:offhand};c.render(eq,0);const hands=capture.filter(d=>d.color.join(',')==='0.82,0.63,0.41');assert.equal(hands.length,2,'two simple hands in every pose');for(const hand of hands){assert.equal(hand.mesh,'sphere');const sizes=axes(hand).map(v=>Math.hypot(...v));assert(Math.max(...sizes)-Math.min(...sizes)<1e-7,'sphere stays round under the camera transform');}return capture.slice();}
 function cameraLocal(draws){
  const right=[Math.cos(c.yaw),0,-Math.sin(c.yaw)],up=[-Math.sin(c.yaw)*Math.sin(c.pitch),Math.cos(c.pitch),-Math.cos(c.yaw)*Math.sin(c.pitch)];
  const forward=[-Math.sin(c.yaw)*Math.cos(c.pitch),-Math.sin(c.pitch),-Math.cos(c.yaw)*Math.cos(c.pitch)];
@@ -41,21 +41,25 @@ for(const pose of poses){
   }
  }
  for(const id of ['stick','sword','stoneSword','steelSword','goldSword','refinedSword','mace','bow','potion','shield','arrow']){
-  const draws=frameDraws(id),visited=new Set([0]);
+  const draws=frameDraws(id),visited=new Set(draws.flatMap((d,i)=>d.color.join(',')==='0.82,0.63,0.41'?[i]:[]));
   // Every structural part must connect back to the holding hand in every pose.
   for(let pass=0;pass<draws.length;pass++)for(let j=0;j<draws.length;j++)if(!visited.has(j)&&[...visited].some(i=>touches(draws[i],draws[j])))visited.add(j);
   assert.equal(visited.size,draws.length,'no floating structural parts: '+id);
  }
  // Offhand items render independently of what the main hand holds.
  const solo=frameDraws('sword').length;
- for(const id of ['bow','meat','potion','shield'])assert(frameDraws('sword',id).length>solo+1,'offhand '+id+' includes its model');
+ for(const id of ['bow','meat','potion','shield'])assert(frameDraws('sword',id).length>solo,'offhand '+id+' includes its model');
 }
-for(const style of [0,1,2]){Object.assign(c.player,{climbing:true,climbSlip:.17,climbSlipStyle:style,climbPhase:1.8});const slipping=frameDraws(null);assert(slipping.every(d=>d.matrix.every(Number.isFinite)));assert(slipping.length>=4);}
+for(const style of [0,1,2]){Object.assign(c.player,{climbing:true,climbSlip:.17,climbSlipStyle:style,climbPhase:1.8});const slipping=frameDraws(null);assert(slipping.every(d=>d.matrix.every(Number.isFinite)));assert.equal(slipping.length,2,'climbing has two spheres and no block arms');}
+c.potatoScene=()=>({});c.potatoVisualPose=()=>({climb:c.climbBlend});
+const blended=[0,.5,1].map(blend=>{c.climbBlend=blend;return frameDraws(null).map(d=>center(d));});
+for(let hand=0;hand<2;hand++)for(let axis=0;axis<3;axis++)assert(Math.abs(blended[1][hand][axis]-(blended[0][hand][axis]+blended[2][hand][axis])*.5)<1e-6,'gripping spheres blend smoothly from normal hand positions');
+c.potatoVisualPose=null;c.potatoScene=null;
 c.player.climbing=null;c.player.climbSlip=0;
 c.player.bowDraw=null;c.player.swing=0;
 c.yaw=c.pitch=0;const restingFist=frameDraws(null);
 c.player.attackType='punch';c.player.swing=.14;const punchingFist=frameDraws(null);
-assert.equal(punchingFist.length,5,'rounded fist, three knuckles and attached thumb');
+assert.equal(punchingFist.length,2,'two round hands without fingers or knuckles');
 assert(punchingFist.every(d=>d.mesh==='sphere'),'fists have no weapon geometry');
 assert(punchingFist[0].matrix[14]<restingFist[0].matrix[14]-.25,'fist extends forward at punch peak');
 c.player.swing=0;

@@ -4,6 +4,10 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Round hand models
+
+Both hands are simple warm tan spheres, with no fingers, knuckles, thumbs or block arms. First-person empty hands show both spheres. Climbing alternates their reach and blends smoothly into / out of the normal hand pose; rainy slips keep their existing scramble motion and droplets. Punches extend the same round hand, and item models stay anchored to the hand centers. Third-person, multiplayer and replay characters use the same sphere hands. Bow drawing and emotes retain two hands instead of adding extra floating hand meshes.
+
 ## Gear, foliage and enemy styles
 
 Sticks now have attached first-person and third-person hand models, including offhand and multiplayer. Bushes use muted colors from the surrounding biome. Each punch shakes and thins the foliage and releases falling leaves over a short interval; no hit-count prompt or countdown appears. Three punches yield two sticks, and the existing regrowth and crafting remain intact.

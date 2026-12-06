@@ -4401,7 +4401,7 @@ function potatoMantleStep(dt){
 }
 function drawPotatoEquipment(p){
  if(p.gliding){const a=p.angle,co=Math.cos(a),si=Math.sin(a);for(const side of [-1,1]){draw(cube,p.x+side*.55*co,p.y+1.85,p.z-side*.55*si,.65,.035,.5,[.70,.86,.70],a,0,5,side*.16);draw(cube,p.x+side*.28*co,p.y+1.44,p.z-side*.28*si,.024,.4,.024,[.69,.49,.29],a);}draw(sphere,p.x,p.y+1.86,p.z,.18,.06,.52,[.96,.85,.56],a);}
- if(p.emoteUntil>time){const wave=Math.sin(time*9)*.12;draw(sphere,p.x+.65,p.y+1.3+wave,p.z,.13,.13,.13,[.91,.69,.43]);if(p.emote==='cheer')for(const side of [-1,1])draw(sphere,p.x+side*.42,p.y+1.95+wave,p.z,.08,.09,.08,[1,.81,.45]);}
+ if(p.emoteUntil>time){const wave=Math.sin(time*9)*.12;if(p.emote==='cheer')for(const side of [-1,1])draw(sphere,p.x+side*.42,p.y+1.95+wave,p.z,.08,.09,.08,[1,.81,.45]);}
 }
 
 // Seasonal foliage and weather share the day clock. All effects stay cosmetic.
@@ -7983,23 +7983,22 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
       piece(cube,0,.34,.035,.045,.06,.025,[.82,.89,.87]);
     }
   }
-  if(player.climbing){
-    const phase=player.climbPhase??time*6,slip=Math.sin(Math.PI*clamp((player.climbSlip||0)/.34,0,1)),style=player.climbSlipStyle||0;for(const side of [-1,1]){const reach=Math.sin(phase+(side===1?Math.PI:0)),scramble=slip*(style===2?.16:side===(style===0?1:-1)?.23:-.12),x=side*(.23+slip*.08);part(sphere,x,-.08+reach*.12+scramble,.48-slip*.06,.10,.11,.12,[.82,.63,.41]);part(cube,x,-.21+reach*.08+scramble,.43-slip*.06,.075,.14,.075,[.82,.63,.41]);}return;
-  }
   const x=.29-(punch?.16*thrust:sweep?.28*thrust:0),y=-.27+(punch?.12*thrust:0)+(mace?.30*Math.sin(progress*Math.PI*2):rush?.20*Math.sin(progress*Math.PI*2):0),z=.48+thrust*(punch?.28:rush?.30:.15);
+  const climbBlend=typeof potatoVisualPose==='function'&&typeof potatoScene==='function'?potatoVisualPose(player,potatoScene(player)).climb:Number(Boolean(player.climbing));
+  if(player.climbing||climbBlend>.01){
+    const phase=player.climbPhase??time*6,slip=Math.sin(Math.PI*clamp((player.climbSlip||0)/.34,0,1)),style=player.climbSlipStyle||0;
+    for(const side of [-1,1]){const reach=Math.sin(phase+(side===1?Math.PI:0)),scramble=slip*(style===2?.16:side===(style===0?1:-1)?.23:-.12),grabX=side*(.23+slip*.08),grabY=-.08+reach*.12+scramble,grabZ=.48-slip*.06;
+      const rest=side===1?[x,y,z]:[-.29+.15*player.shieldPose,-.29,.48+.10*player.shieldPose];
+      part(sphere,rest[0]+(grabX-rest[0])*climbBlend,rest[1]+(grabY-rest[1])*climbBlend,rest[2]+(grabZ-rest[2])*climbBlend,.11,.11,.11,[.82,.63,.41]);
+    }return;
+  }
   const main=itemKind(equipment[heldSlot]?.id),offhand=itemKind(equipment[OFFHAND]?.id),skin=[.82,.63,.41];
-  part(sphere,x,y,z,.095,.10,.12,skin);
-  if(!main){
-    // Rounded knuckles and thumb stay attached to the same hand transform.
-    for(const side of [-1,0,1])part(sphere,x+side*.047,y+.032,z+.085,.030,.036,.047,skin);
-    part(sphere,x-.075,y-.025,z+.035,.043,.046,.058,skin);
-  }
+  // Each hand is one soft sphere, with the item grip anchored at its center.
+  part(sphere,x,y,z,.11,.11,.11,skin);
   heldItem(main,x,y,z);
-  if(offhand){
-    const shieldX=-.29+.15*player.shieldPose,shieldZ=.48+.10*player.shieldPose;
-    part(sphere,shieldX,-.29,shieldZ,.09,.10,.12,skin);
-    heldItem(offhand,shieldX,-.29,shieldZ,equipment[OFFHAND]?.id);
-  }
+  const shieldX=-.29+.15*player.shieldPose,shieldZ=.48+.10*player.shieldPose;
+  part(sphere,shieldX,-.29,shieldZ,.11,.11,.11,skin);
+  heldItem(offhand,shieldX,-.29,shieldZ,equipment[OFFHAND]?.id);
 }
 function hero(p=player,equipment=inventory,heldSlot=selectedSlot,cap=[.22,.45,.29]){
 if(p.endingHidden)return;
@@ -8093,7 +8092,7 @@ const shieldZ=(visual.climb>.2?.37:.07)-(step*.05+paddle*.37)*(1-block)+.64*bloc
 const shieldAngle=-Math.PI/2*(1-block)-.42*parryThrust;
 const shieldNormalX=Math.sin(shieldAngle), shieldNormalZ=Math.cos(shieldAngle);
 const shieldScale=.7+.3*block;
-part(sphere,shieldX,shieldY,shieldZ,.15,.14,.15,[.82,.63,.41]);
+part(sphere,shieldX,shieldY,shieldZ,.15,.15,.15,[.82,.63,.41]);
 if(offhand==='shield'&&(!swim||block>.1)){
 part(cube,shieldX+shieldNormalX*.08,shieldY,shieldZ+shieldNormalZ*.08,.18,.055,.04,[.37,.25,.14],shieldAngle);
 part(sphere,shieldX+shieldNormalX*.23,shieldY,shieldZ+shieldNormalZ*.23,.55*shieldScale,.6*shieldScale,.11,[.3,.44,.37],shieldAngle);
@@ -8104,8 +8103,8 @@ part(sphere,shieldX+shieldNormalX*.33,shieldY,shieldZ+shieldNormalZ*.33,.3*shiel
 const jab=active&&!sweep?smoothEdge(.09,.43,progress)*(1-smoothEdge(.48,.98,progress)):0;
 const windup=active&&!sweep?Math.sin(Math.PI*smoothEdge(0,.30,progress))*.13:0;
 const slash=sweep?Math.sin(Math.PI*smoothEdge(.02,.98,progress)):0;
-const readyPose=p.attackTell||0,healingPose=p.action?.kind==='heal'?.32:0;
-const handleX=.54-(punch?.24:.075)*jab+spread+.13*slash+balance-rush*.08,handleY=.92+(mace?.36*Math.sin(progress*Math.PI*2):0)+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.40-climbHands)*(active?0:1);
+const readyPose=p.attackTell||0,healingPose=p.action?.kind==='heal'?.32:0,emoteHand=(p.emoteUntil>time&&!active&&!p.climbing)?(.40+Math.sin(time*9)*.08):0;
+const handleX=.54-(punch?.24:.075)*jab+spread+.13*slash+balance-rush*.08,handleY=.92+emoteHand+(mace?.36*Math.sin(progress*Math.PI*2):0)+Math.sin(Math.min(1,progress/.4)*Math.PI)*.27*(sprintStrike?1:0)-.27*paddle+.16*slash+.18*readyPose+healingPose+(visual.jump*.12+visual.fall*.11+visual.hurt*.1-visual.dash*.07+visual.climb*.40-climbHands)*(active?0:1);
 const jabDirection=backstab?-1:1;
 const handleZ=(visual.climb>.2?.37:.09)+(mace?.24*Math.sin(progress*Math.PI):0)+rush*.22+(step*.12+paddle*.37)*(1-jab)+jabDirection*((punch?.73:.40)*jab-windup)+.16*slash-.15*readyPose-visual.dash*.18*(active?0:1);
 const reverseTurn=backstab?smoothEdge(0,.19,progress)*(1-smoothEdge(.70,1,progress)):0;
@@ -8128,11 +8127,7 @@ if(equipped==='sword'&&(!swim||active)){
 const data=ITEMS[equipment[heldSlot]?.id]||{};part(cube,handleX+bladeX*bladeCenter,handleY,handleZ+bladeZ*bladeCenter,.065,.06,bladeHalf,data.bladeColor||[.82,.89,.87],weaponAngle,0,0,data.bladeMaterial||7);
 part(cube,handleX+bladeX*.17,handleY,handleZ+bladeZ*.17,.23,.08,.06,[.84,.71,.35],weaponAngle);
 }
-part(sphere,handleX,handleY,handleZ,.16,.15,.16,[.82,.63,.41]);
-if(!equipped){
-  for(const side of [-1,0,1])part(sphere,handleX+side*.075,handleY+.045,handleZ+.13,.049,.057,.071,[.82,.63,.41]);
-  part(sphere,handleX-.12,handleY-.045,handleZ+.045,.067,.069,.083,[.82,.63,.41]);
-}
+part(sphere,handleX,handleY,handleZ,.16,.16,.16,[.82,.63,.41]);
 function heldBow(x,y,z){
   const wood=[.59,.36,.19],power=p===player?bowPower():p.bowPower||0,stringZ=z-.28-power*.20;
   for(let i=-4;i<=4;i++)part(sphere,x,y+i*.115,z-(.017+power*.009)*i*i,.041,.09,.049,wood);
@@ -8141,7 +8136,6 @@ function heldBow(x,y,z){
     part(sphere,x,y+side*.46*t,stringZ+(z-.272-power*.144-stringZ)*t,.013,.014,.014,[.80,.78,.62]);
   }
   if(p.bowDraw){
-    part(sphere,x,y,stringZ,.13,.13,.12,[.82,.63,.41]);
     part(cube,x,y,z+.15,.024,.023,.40,[.77,.66,.44]);
   }
 }

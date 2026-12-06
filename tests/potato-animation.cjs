@@ -16,6 +16,7 @@ a.potatoVisualPose(p,{},now);p.hp=4;now+=.02;assert(a.potatoVisualPose(p,{},now)
 for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25},{inv:.5,hp:4},{landing:1},{swimming:true,y:-2},{pvpStun:.8},...[0,1,2].map(climbSlipStyle=>({climbing:true,climbSlip:.17,climbSlipStyle,climbPhase:1.7}))]){
  const actor={...p,...pose};draws=[];now+=.05;a.hero(actor,[],0);
  assert(draws.length>15,'hero stays visible, including while hurt');
+ const hands=draws.filter(d=>Array.isArray(d[7])&&d[7].join(',')==='0.82,0.63,0.41');assert.equal(hands.length,2);for(const h of hands){assert.equal(h[0],'sphere');assert.equal(h[4],h[5]);assert.equal(h[5],h[6]);}
  const body=draws.find(d=>d[0]==='sphere'&&d[4]===.55&&d[5]===.73&&d[6]===.43);
  assert(body,'original body dimensions');assert.deepEqual(Array.from(body[7]),[.76,.56,.34]);
  for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v),'finite rendered geometry');
@@ -25,10 +26,10 @@ for(const pose of [{}, {grounded:false,vy:7.5},{grounded:false,vy:-10},{dash:.25
 const equipment=[];equipment[0]={id:'sword'};equipment[40]={id:'shield'};
 for(const pose of [{grounded:false,vy:7},{grounded:false,vy:-9},{dash:.2},{shieldPose:1},{swing:.3,attackType:'sweep'},{swing:.12,attackType:'jab',sprintStrike:true}]){
  draws=[];a.hero({...p,...pose},equipment,0);
- const hand=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+ const hand=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.16&&d[6]===.16);
  const guard=draws.find(d=>d[0]==='cube'&&d[4]===.23&&d[5]===.08&&d[6]===.06);
  assert(Math.abs(Math.hypot(...hand.slice(1,4).map((v,i)=>v-guard[i+1]))-.17)<1e-6);
- const shieldHand=draws.find(d=>d[0]==='sphere'&&d[4]===.15&&d[5]===.14&&d[6]===.15);
+ const shieldHand=draws.find(d=>d[0]==='sphere'&&d[4]===.15&&d[5]===.15&&d[6]===.15);
  const grip=draws.find(d=>d[0]==='cube'&&d[4]===.18&&d[5]===.055&&d[6]===.04);
  assert(Math.abs(Math.hypot(...shieldHand.slice(1,4).map((v,i)=>v-grip[i+1]))-.08)<1e-6);
 }
@@ -59,10 +60,12 @@ draws=[];a.hero({...p,defeatScale:0},equipment,0);assert.equal(draws.length,0,'d
 draws=[];a.hero({...p,endingHidden:true},equipment,0);assert.equal(draws.length,0,'no duplicate standing body behind the fall');
 
 // Empty hands show a compact fist and an extending punch, with no sword trail.
-draws=[];a.hero({...p,swing:0},[],0);const resting=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+draws=[];a.hero({...p,swing:0},[],0);const resting=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.16&&d[6]===.16);
 draws=[];a.hero({...p,swing:.14,attackType:'punch'},[],0);
-const fist=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.15&&d[6]===.16);
+const fist=draws.find(d=>d[0]==='sphere'&&d[4]===.16&&d[5]===.16&&d[6]===.16);
 assert(fist[3]>resting[3]+.5,'third-person fist extends forward');
-assert(draws.some(d=>d[4]===.049&&d[5]===.057&&d[6]===.071),'rounded knuckles visible');
+assert.equal(draws.filter(d=>Array.isArray(d[7])&&d[7].join(',')==='0.82,0.63,0.41').length,2,'no knuckles, fingers or extra hands');
 assert(!draws.some(d=>d[4]===.04&&d[5]===.04&&d[6]===.08),'no blade trail for fists');
 for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v));
+
+for(const gear of [[{id:'bow'}],[]]){draws=[];a.hero({...p,bowDraw:gear.length?{slot:0,id:'bow'}:null,emote:gear.length?null:'wave',emoteUntil:5},gear,0);const hands=draws.filter(d=>Array.isArray(d[7])&&d[7].join(',')==='0.82,0.63,0.41');assert.equal(hands.length,2,'bow drawing and emotes retain exactly two hands');for(const h of hands){assert.equal(h[0],'sphere');assert.equal(h[4],h[5]);assert.equal(h[5],h[6]);}}

@@ -25,3 +25,5 @@
 - Preserve per-instance equipment durability through inventory gestures, sorting, offhand swaps and loot. Combat wear clears Undo; zero condition removes the item. Keep five sword tiers visually distinct in both hands, enemies and loot. Bush punching uses progressive leaf feedback without hit counters. Mushrooms have telegraphed spores, green sprouts have collision-stopped charges, and both retain sword attacks; their secondary cooldowns and snapshot tells must stay synchronized.
 
 - Do not restore rock latch / shelf geometry or invisible rock grip support. Rocks up to half the 1.55-unit body height (0.775) must remain walkable without grabbing or low clambering. Gentle slopes must not trigger climbing or mantles. Keep the nearby W + Space grab hint hidden.
+
+- Keep both player hands as simple warm tan spheres in all views and actions. Do not restore fingers, knuckles, thumbs or block arms. Item grips stay attached; climbing / slip poses and emotes move the existing two hands.
