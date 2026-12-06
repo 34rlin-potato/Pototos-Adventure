@@ -21,3 +21,5 @@
 - New open-world adventures start empty with zero coins. Preserve arena kits. Bushes provide sticks; four sticks craft a wooden sword. Stick price is 1 coin; iron swords cost 48. Enemy sword drops require G pickup and must be awarded only once.
 
 - Preserve natural tree / rock climbing: W + Space grabs, W/S climbs, Space jumps off, A/D releases. Branches are 2.3 units apart. Keep rock sides solid, climbing gradual and swept, step height 0.5, low clambers up to 1.0, and detach cooldown 0.28 seconds.
+
+- Preserve per-instance equipment durability through inventory gestures, sorting, offhand swaps and loot. Combat wear clears Undo; zero condition removes the item. Keep five sword tiers visually distinct in both hands, enemies and loot. Bush punching uses progressive leaf feedback without hit counters. Mushrooms have telegraphed spores, green sprouts have collision-stopped charges, and both retain sword attacks; their secondary cooldowns and snapshot tells must stay synchronized.

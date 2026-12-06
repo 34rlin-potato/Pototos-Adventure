@@ -4,6 +4,26 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Gear, foliage and enemy styles
+
+Sticks now have attached first-person and third-person hand models, including offhand and multiplayer. Bushes use muted colors from the surrounding biome. Each punch shakes and thins the foliage and releases falling leaves over a short interval; no hit-count prompt or countdown appears. Three punches yield two sticks, and the existing regrowth and crafting remain intact.
+
+Five sword tiers have distinct inventory artwork and matching held / enemy / loot blade materials:
+
+| Sword | Damage | Durability | Shop coins |
+| --- | ---: | ---: | ---: |
+| Wood | 1 | 120 | 4 |
+| Stone | 1.5 | 180 | 16 |
+| Iron | 2 | 260 | 48 |
+| Gold | 2.5 | 340 | 110 |
+| Tempered steel | 3 | 420 | 180 |
+
+Shields have 80 durability, maces 45, hunting bows 18 and longbows 30. A slash, mace use or arrow release costs one condition point; shields wear on blocks / parries, and a held weapon also wears when an enemy damages the player (rounded up to at least one point). Each item retains condition through moves, dragging, sorting, offhand swaps and loot delivery. Bars turn yellow below half and red with cracks at 20%; zero condition removes the item and cancels its active bow / shield pose. Wear clears inventory Undo so it cannot repair equipment.
+
+Enemy levels 1–2 carry wood, 3 stone, 4 iron, 5 gold and 6+ tempered steel. Health, attack damage and cadence scale in bounded tiers. Mushroom Sporecaps use an 0.85-second purple spore windup at medium range before a three-shot volley. Green Meadow Sprouts use an 0.8-second directional charge windup, then travel in a straight line; obstruction or impact ends the charge with recovery. Secondary attacks recharge after 5.5 seconds (3.8 at high levels), require sight and matching altitude, and both creatures retain close sword attacks. Host snapshots include the secondary tells; sword loot and multiplayer hand poses retain their tier.
+
+`tests/gear-bush-ai.cjs` covers item condition conservation, breakage, enemy damage wear, condition-aware loot and duplicate grants, progressive biome foliage, level gear, secondary windups / cooldowns / collision recovery and relay tier validation. The hand-model tests include sticks and every sword tier at extreme camera angles.
+
 ## Branch and rock climbing
 
 In the open world, approach a marked branch or rock hold, face it and hold **W + Space** to grab. **W / S** (or Up / Down) climbs or descends; release movement to hold still. Press **Space** again to jump away, or **A / D** to let go. A 0.28-second detach delay prevents immediately sticking again. Natural climbing moves at 1.65 world units per second, with collision sweeps throughout the move and alternating hands / feet tied to distance climbed. Equipment remains in inventory while both hands grab.
@@ -14,7 +34,7 @@ Foot-height obstacles up to 0.5 units step automatically with head clearance. Fo
 
 ## Survival adventure update
 
-New open-world adventures start with empty hands, no equipment and zero coins; arena kits remain separate. Punch leafy bushes three times to gather two sticks. Bushes regrow after three minutes. Open inventory with E and craft a Wooden Sword from four sticks. Sticks cost 1 coin at the swordsmith; an Iron Sword costs 48. Ordinary hostile creatures now carry swords and use close melee attacks. Defeated enemies drop their equipped sword once; approach and press G to collect it. A full pack leaves the sword on the ground.
+New open-world adventures start with empty hands, no equipment and zero coins; arena kits remain separate. Punch leafy bushes three times to gather two sticks. Bushes regrow after three minutes. Open inventory with E and craft a Wooden Sword from four sticks. Sticks cost 1 coin at the swordsmith; an Iron Sword costs 48. Ordinary hostile creatures carry tiered swords; mushrooms and green sprouts also have distinct secondary attacks. Defeated enemies drop their equipped sword once; approach and press G to collect it. A full pack leaves the sword on the ground.
 
 Sword clicks always slash forward. Spin attacks are disabled in input, damage validation, bot choices, rendering and the relay. Rising or falling melee attacks deal 1.5× damage while clear of the ground, with a red hit flash and bright sparks. Swimming, climbing, gliding and shield use cannot produce criticals. Multiplayer validates criticals against the attacker's pose, and bush / loot rewards are awarded by the host with duplicate protection.
 

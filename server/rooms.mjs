@@ -57,9 +57,10 @@ function validPose(pose) {
   clean.swimming = Boolean(pose.swimming);
   clean.attackType = ['backstab', 'mace', 'punch'].includes(pose.attackType) ? pose.attackType : 'jab';
   clean.sprintStrike = pose.sprintStrike === true;
-  clean.weaponId = ['sword','steelSword'].includes(pose.weaponId) ? pose.weaponId : null;
-  clean.weapon = ['sword', 'mace', 'bow', 'meat', 'potion', 'cobweb', 'enderPearl', 'windCharge', 'spawnEgg'].includes(pose.weapon) ? pose.weapon : null;
-  clean.offhand = ['shield','sword','mace','bow','meat','potion','cobweb','enderPearl','windCharge','spawnEgg','arrow','helmet','chest','legs','boots'].includes(pose.offhand) ? pose.offhand : pose.shield ? 'shield' : null;
+  clean.weaponId = ['sword','stoneSword','steelSword','goldSword','refinedSword'].includes(pose.weaponId) ? pose.weaponId : null;
+  clean.weapon = ['stick', 'sword', 'mace', 'bow', 'meat', 'potion', 'cobweb', 'enderPearl', 'windCharge', 'spawnEgg'].includes(pose.weapon) ? pose.weapon : null;
+  clean.offhand = ['stick','shield','sword','mace','bow','meat','potion','cobweb','enderPearl','windCharge','spawnEgg','arrow','helmet','chest','legs','boots'].includes(pose.offhand) ? pose.offhand : pose.shield ? 'shield' : null;
+  clean.offhandId = ['sword','stoneSword','steelSword','goldSword','refinedSword'].includes(pose.offhandId) ? pose.offhandId : null;
   clean.shield = clean.offhand === 'shield';
   clean.armor = Array.isArray(pose.armor) ? pose.armor.slice(0,4).map(id => typeof id === 'string' ? id.slice(0,16) : null) : [];
   clean.bowPower = Number.isFinite(pose.bowPower) ? Math.max(0,Math.min(1,pose.bowPower)) : 0;

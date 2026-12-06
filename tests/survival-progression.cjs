@@ -2,15 +2,15 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.html'),'utf8');
 const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,a);return html.slice(i,j);};
 let clock=1000,events=[],damage=[];
-const c={SHRINE_BOSS_ID:99,Math,Map,Set,performance:{now:()=>clock},worldTime:0,time:0,arena:{},room:null,arenaMode:()=>c.player.area===c.arena,guestWorld:()=>c.room?.seat==='guest',
+const c={SHRINE_BOSS_ID:99,Math,Map,Set,biomeAt:()=>({leaf:[.28,.43,.21],ground:[.39,.43,.24]}),performance:{now:()=>clock},worldTime:0,time:0,arena:{},room:null,arenaMode:()=>c.player.area===c.arena,guestWorld:()=>c.room?.seat==='guest',
  player:{x:0,y:0,z:3,angle:Math.PI,area:null,grounded:true,hp:5,maxHP:5},yaw:0,STORAGE_SIZE:36,HOTBAR_SIZE:9,OFFHAND:40,inventory:Array(41).fill(null),inventoryHistory:[],inventoryOpen:true,carried:null,selectedSlot:0,
- ITEMS:{stick:{max:64,name:'Stick'},sword:{damage:1,name:'Wooden Sword'},steelSword:{damage:2,name:'Iron Sword'}},stack:(id,count=1)=>({id,count}),maxStack:id=>c.ITEMS[id].max||1,
+ ITEMS:{stick:{max:64,name:'Stick'},sword:{damage:1,name:'Wooden Sword'},steelSword:{damage:2,name:'Iron Sword'},stoneSword:{damage:1.5,maxDurability:180},goldSword:{damage:2.5,maxDurability:340},refinedSword:{damage:3,maxDurability:420}},stack:(id,count=1)=>({id,count}),maxStack:id=>c.ITEMS[id].max||1,
  refreshInventory:()=>{},inventoryTransaction:fn=>fn(),toast:()=>{},burst:()=>{},roomEvent:(...a)=>events.push(a),surfaceHeight:()=>0,enemyBase:()=>0,
  WORLD_EDGE:1600,inOcean:()=>false,frontierRandom:seed=>{let n=seed>>>0;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)},villageBuildings:[],FRIEND_HOMES:[],expeditionGroundSite:()=>null,
  itemCount:id=>c.inventory.reduce((n,i)=>n+(i?.id===id?i.count:0),0),supportHeight:()=>0,particles:[],keys:{},started:true,paused:false,won:false,
  inPond:()=>false,huntWildlife:()=>{},attackPartner:()=>{},attackArenaCreatures:()=>{},enemies:[],boss:null,arenaFighting:()=>true,
  hitEnemy:(e,dx,dz,kb,n,remote,arrow,crit)=>{e.hp-=n;damage.push({n,crit});},};
-vm.createContext(c);vm.runInContext(slice('// Survival resources share authoritative state','// Persistent, cosmetic-only progression.')+
+vm.createContext(c);vm.runInContext(slice('function enemyDifficulty(','function updateVariant('),c);vm.runInContext(slice('// Survival resources share authoritative state','// Persistent, cosmetic-only progression.')+
  slice('function removeItem(','function transferSlot(')+slice('const COMBAT=','const MACE=')+slice('function spaceAttack(','function applyHitKnockback(')+
  ';globalThis.state={bushes:survivalBushStates,loot:survivalLoot,drops:survivalDrops};',c);
 // A real empty start reaches a usable wooden sword using two bushes, with no free resources.
@@ -23,7 +23,7 @@ c.worldTime=181;assert.equal(c.bushState(starter).hp,3,'bush regrows after three
 c.inventory=Array.from({length:41},()=>({id:'sword',count:1}));c.inventory[0]={id:'stick',count:8};assert(!c.craftWoodenSword());assert.equal(c.itemCount('stick'),8);
 const enemy={id:71,x:0,z:3,hp:0};c.dropEnemySword(enemy);c.dropEnemySword(enemy);assert.equal(c.state.loot.size,1);assert(c.claimSurvivalLoot());assert.equal(c.state.loot.get('sword:71').claimed,false);
 c.inventory[1]=null;assert(c.claimSurvivalLoot());assert(c.state.loot.get('sword:71').claimed);const total=c.itemCount('sword');assert(!c.claimSurvivalLoot());assert.equal(c.itemCount('sword'),total);
-c.dropEnemySword({id:72,x:0,z:3,guardian:'shield'});assert.equal(c.state.loot.get('sword:72').item,'steelSword');
+c.dropEnemySword({id:72,x:0,z:3,guardian:'shield'});assert.equal(c.state.loot.get('sword:72').item,'goldSword');
 // Host validates area, epoch, weapon, proximity and punch cadence. Guests receive a reward once.
 c.resetSurvival();c.worldTime=0;c.player.area=null;const peer={x:0,y:0,z:3,angle:Math.PI,area:'world',alive:true,epoch:7,weapon:null};const host={seat:'host',latestPose:peer};
 for(const patch of [{epoch:8},{area:'arena'},{alive:false},{weapon:'sword'},{x:100}]){c.receiveSurvivalEvent({...host,latestPose:{...peer,...patch}},'survivalBush',[starter.id,7]);assert.equal(c.bushState(starter).hp,3);}
@@ -50,3 +50,5 @@ c.room.latestPose.weapon='bow';clock+=1000;c.receiveRoomEvent(c.room,'hit',[77,1
 vm.runInContext(slice('function rayBounds(','function arenaLadderRay('),c);c.explorationBoxes=()=>[{x:0,z:.5,w:1,d:.1,bottom:0,top:2}];
 assert(!c.meleeSightClear({x:0,y:0,z:0,area:null},{x:0,y:0,z:1}));c.explorationBoxes=()=>[];assert(c.meleeSightClear({x:0,y:0,z:0,area:null},{x:0,y:0,z:1}));
 console.log('PASS: empty survival start → bush harvest → four-stick crafting; regrowth, full-inventory safety, once-only sword drops, host resource validation, duplicate grants, rising/falling criticals, particles and spin-free directional slashes.');
+
+module.exports={context:c,html};

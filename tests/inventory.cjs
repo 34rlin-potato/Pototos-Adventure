@@ -60,3 +60,5 @@ c.window.listeners.keydown({key:'f',code:'KeyF',preventDefault(){}});assert.equa
 const server=fs.readFileSync(require('node:path').join(__dirname,'../server/rooms.mjs'),'utf8'),relay={};vm.createContext(relay);vm.runInContext(server.slice(server.indexOf('function validPose('),server.indexOf('function validCandidates('))+';globalThis.clean=validPose;',relay);
 for(const offhand of ['windCharge','enderPearl','cobweb','spawnEgg','sword','mace'])assert.equal(relay.clean({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,offhand}).offhand,offhand);
 console.log('PASS: inventory pointer gestures and keyboard swaps, offhand stacks, top-left quick transfers, armor limits, collect/distribute/sort, safe undo, full inventory handling, and 2500 operations conserving every item.');
+
+module.exports={context:c,api:a,html};

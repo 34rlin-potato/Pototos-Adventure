@@ -196,8 +196,14 @@
 #partnerCompassLabel { text-align: center; }
 #roomHud { position: fixed; z-index: 2; left: 50%; top: 13px; transform: translateX(-50%); padding: 7px 12px; border-radius: 8px; background: #163a31ed; color: #f6e8ac; font: 700 12px ui-monospace, monospace; pointer-events: none; }
 #leaveOnlineGame { display: block; margin: 10px auto 0; }
-.mini-map-frame{display:inline-block;text-align:center;margin-bottom:10px;filter:drop-shadow(0 3px 8px #10251db3)}.mini-map-frame #wallet{position:static;display:table;margin:0 0 6px auto;font-weight:700;background:#12372fed}.mini-map-frame #map{margin-bottom:0;border:3px solid #e9f5d4}.mini-map-caption{font:700 11px sans-serif;letter-spacing:.6px;background:#12372fed;border:1px solid #d4e8c966;border-radius:6px;padding:5px 9px;margin-top:4px;color:#fff}.mini-map-frame{pointer-events:none}</style></head><body><style>#worldAtlas{z-index:45;background:#102b25eF}#worldAtlas .atlas-panel{width:min(850px,96vw);height:min(94vh,1000px);overflow:auto;padding:20px;background:#193d32;border:1px solid #a7bda0;border-radius:18px}#worldAtlas h1{margin:0 0 8px}#atlasCanvas{display:block;width:min(100%,72vh);height:auto;aspect-ratio:1;margin:12px auto;border:1px solid #89a28b;border-radius:10px;cursor:crosshair}#worldAtlas p{font-size:14px;line-height:1.5}#worldAtlas select{font:inherit;padding:8px;background:#294b3d;color:#fff3d7}#worldAtlas .atlas-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}</style><section id="worldAtlas" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlas-panel"><h1 id="atlasTitle">The Great Wildwood Atlas</h1><p id="atlasInfo"></p><div class="atlas-tools"><label>Layer <select id="atlasLayer"><option value="ground">Ground & landmarks</option><option value="sky">Sky archipelago</option></select></label><label>Zoom <select id="atlasZoom"><option value="1">Whole world</option><option value="2">2× around you</option><option value="4">4× around you</option><option value="8">8× around you</option></select></label><button id="closeAtlas">Back · F4 / Esc</button></div><canvas id="atlasCanvas" width="640" height="640" aria-label="Full world map with five crystal locations, mountain launcher, village and sky islands"></canvas><p>◆ Crystals · ▲ Mountain launcher · Peach: settlements · Rose: guarded sites · Lilac: mysteries · Cyan arrow: your view. Click to place a waypoint.<br>Enter Skywind Mountain from the south, then press G at its launcher. Sky island wind pads send you toward the direction you look. The minimap shows only nearby surroundings.</p></div></section><style>
+.mini-map-frame{display:inline-block;text-align:center;margin-bottom:10px;filter:drop-shadow(0 3px 8px #10251db3)}.mini-map-frame #wallet{position:static;display:table;margin:0 0 6px auto;font-weight:700;background:#12372fed}.mini-map-frame #map{margin-bottom:0;border:3px solid #e9f5d4}.mini-map-caption{font:700 11px sans-serif;letter-spacing:.6px;background:#12372fed;border:1px solid #d4e8c966;border-radius:6px;padding:5px 9px;margin-top:4px;color:#fff}.mini-map-frame{pointer-events:none}
+.gear-condition{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#383d34;border:1px solid #20291f}.gear-condition:after{content:"";display:block;width:calc(var(--condition)*100%);height:100%;background:var(--condition-color)}.gear-cracks{position:absolute;inset:2px;border:1px solid #d96c59;color:#aa4035;pointer-events:none;font-size:27px;line-height:1}
+</style></head><body><style>#worldAtlas{z-index:45;background:#102b25eF}#worldAtlas .atlas-panel{width:min(850px,96vw);height:min(94vh,1000px);overflow:auto;padding:20px;background:#193d32;border:1px solid #a7bda0;border-radius:18px}#worldAtlas h1{margin:0 0 8px}#atlasCanvas{display:block;width:min(100%,72vh);height:auto;aspect-ratio:1;margin:12px auto;border:1px solid #89a28b;border-radius:10px;cursor:crosshair}#worldAtlas p{font-size:14px;line-height:1.5}#worldAtlas select{font:inherit;padding:8px;background:#294b3d;color:#fff3d7}#worldAtlas .atlas-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.gear-condition{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#383d34;border:1px solid #20291f}.gear-condition:after{content:"";display:block;width:calc(var(--condition)*100%);height:100%;background:var(--condition-color)}.gear-cracks{position:absolute;inset:2px;border:1px solid #d96c59;color:#aa4035;pointer-events:none;font-size:27px;line-height:1}
+</style><section id="worldAtlas" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlas-panel"><h1 id="atlasTitle">The Great Wildwood Atlas</h1><p id="atlasInfo"></p><div class="atlas-tools"><label>Layer <select id="atlasLayer"><option value="ground">Ground & landmarks</option><option value="sky">Sky archipelago</option></select></label><label>Zoom <select id="atlasZoom"><option value="1">Whole world</option><option value="2">2× around you</option><option value="4">4× around you</option><option value="8">8× around you</option></select></label><button id="closeAtlas">Back · F4 / Esc</button></div><canvas id="atlasCanvas" width="640" height="640" aria-label="Full world map with five crystal locations, mountain launcher, village and sky islands"></canvas><p>◆ Crystals · ▲ Mountain launcher · Peach: settlements · Rose: guarded sites · Lilac: mysteries · Cyan arrow: your view. Click to place a waypoint.<br>Enter Skywind Mountain from the south, then press G at its launcher. Sky island wind pads send you toward the direction you look. The minimap shows only nearby surroundings.</p></div></section><style>
 #potatoProfile{z-index:40}#potatoBadge{pointer-events:auto}#potatoProfile .card{width:min(740px,94vw);max-height:90vh;overflow:auto;text-align:left;padding:24px}#potatoProfile h2{margin:20px 0 8px}#potatoProfile p,#potatoProfile label{font-size:15px;line-height:1.55}#potatoProfile button,#kitEditor input,#kitEditor select,#arenaExpansionOptions select{font-size:15px;padding:9px 12px}#potatoProfile progress{width:100%;accent-color:#a9df9e;height:14px}#profileStats,#potatoChallenges{white-space:pre-line}#potatoStyles,#potatoReplays{display:flex;flex-wrap:wrap;gap:8px}#potatoBadge{font-size:12px;padding:6px 10px;margin-top:6px}#potatoProfile select{font:inherit;margin:6px;padding:7px;background:#254437;color:#fff4ce}#arenaExpansionOptions{max-width:520px;margin:18px auto;display:grid;gap:12px;text-align:left;background:#172c24;padding:18px;border-radius:12px}#arenaExpansionOptions label{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}#arenaExpansionOptions select{max-width:260px;background:#2a4939;color:#fff7df}#kitEditor{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kitEditor label{display:grid;gap:5px;font-size:14px}#kitEditor input,#kitEditor select{width:100%;box-sizing:border-box;background:#2e493e;color:#fff4ce;border:1px solid #819781}#replayControls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;width:min(680px,95vw);padding:16px;background:#142e26ed;color:#fff4ce;border:1px solid #a7bfa1;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}#replayControls input{flex:1;min-width:150px}#replayControls select{padding:8px;background:#2e493e;color:#fff4ce}.inv-slot{transition:transform 90ms ease,box-shadow 90ms ease}.inv-slot.selected{transform:translateY(-3px)}.inventory-panel{animation:inventory-arrive 120ms ease-out}@keyframes inventory-arrive{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.inv-slot{transition:none}.inventory-panel{animation:none}}@media(max-width:600px){#kitEditor{grid-template-columns:1fr}#arenaExpansionOptions label{align-items:start;flex-direction:column}}
+
+.gear-condition{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#383d34;border:1px solid #20291f}.gear-condition:after{content:"";display:block;width:calc(var(--condition)*100%);height:100%;background:var(--condition-color)}.gear-cracks{position:absolute;inset:2px;border:1px solid #d96c59;color:#aa4035;pointer-events:none;font-size:27px;line-height:1}
 </style>
 <div id="potatoProfile" class="veil hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="card"><div class="tag">YOUR POTATO COLLECTION</div><h1 id="profileTitle">Beginner Potato</h1><p id="profileXP"></p><progress id="profileProgress" max="250" value="0" aria-label="XP progress"></progress><p>Progress is saved in this browser. Unlocks change your look, title, and emotes; everyone keeps equal combat stats.</p><h2>Cosmetics & varieties</h2><div id="potatoStyles"></div><label>Emote · press T <select id="potatoEmote"><option value="wave">Friendly wave</option><option value="cheer">Sparkle cheer · 250 XP</option><option value="twirl">Happy twirl · 1,000 XP</option></select></label><h2>Arena statistics</h2><p id="profileStats"></p><p>The bot circuit has Bronze, Silver, Gold, Diamond, and Potato Master ranks. Online 1v1 results count toward your local statistics, not the bot-circuit rating.</p><h2>Daily challenges</h2><p id="potatoChallenges"></p><h2>Saved match replays</h2><div id="potatoReplays"></div><p>The latest three matches are saved, up to five minutes each. Replays show recorded player movement and attacks.</p><h2>World atmosphere</h2><label>Graphics <select id="potatoGraphics"><option value="low">Low · faster</option><option value="balanced">Balanced</option><option value="high">High · water reflections</option></select></label><label>Season <select id="potatoSeason"><option value="auto">Cycle with the world</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label><label><input type="checkbox" id="adaptiveBot" checked> Adaptive bot difficulty between matches</label><p>B opens your glider in midair outside the arena. Hold W + Space against a wall to climb, or catch a nearby ledge.</p><button id="closePotatoProfile">Back</button></div></div>
 <div id="replayControls" class="hidden" role="region" aria-label="Match replay"><button id="replayPlay">Pause</button><input id="replaySeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Replay time"><span id="replayTime"></span><select id="replayAngle" aria-label="Replay camera"><option value="orbit">Orbit camera</option><option value="player">Player follow</option><option value="opponent">Opponent follow</option><option value="overhead">Overhead</option></select><button id="replayClose">Close replay</button></div>
@@ -1586,7 +1592,7 @@ function variantCanHit(enemy,target=player){
   return target.y<floor+enemy.variant.height+.38&&target.y+1.2>floor;
 }
 function fireVariantVolley(enemy,target){
-  const kind=enemy.variant,y=enemyBase(enemy)+kind.height*.55;
+  const kind={...enemy.variant,shotSpeed:7+enemyCombatSpec(enemy).level*.45},y=enemyBase(enemy)+kind.height*.55;
   const angle=Math.atan2(target.x-enemy.x,target.z-enemy.z);
   const spread=kind.shape==='hornet'?.13:kind.shape==='ray'?.23:.32;
   for(const offset of [-spread,0,spread]){
@@ -1597,12 +1603,26 @@ function fireVariantVolley(enemy,target){
       vx:dx*scale,vy:vertical*scale,vz:dz*scale,life:2,color:kind.accent});
   }
 }
+function enemyDifficulty(enemy){
+ if(Number.isInteger(enemy.level))return Math.max(1,Math.min(8,enemy.level));
+ if(enemy.id===SHRINE_BOSS_ID)return 7;if(enemy.guardian)return 5;if(enemy.variant?.name?.includes('Captain'))return 6;
+ return {sprout:1,crab:2,boar:3,mushroom:3,ray:3,golem:4,scorpion:4,hornet:5}[enemy.variant?.shape]||(enemy.marine?2:1);
+}
+function enemyCombatSpec(enemy){
+ const level=enemyDifficulty(enemy),id=level<=2?'sword':level===3?'stoneSword':level===4?'steelSword':level===5?'goldSword':'refinedSword';
+ if(!enemy.gearPrepared){enemy.gearPrepared=true;enemy.level=level;enemy.swordId=id;const base=enemy.variant?.hp||enemy.maxHP||enemy.hp||2,max=base+Math.floor((level-1)/2);
+  if(enemy.id!==SHRINE_BOSS_ID){enemy.maxHP=max;if(enemy.variant)enemy.variant={...enemy.variant,hp:max};if(Number.isFinite(enemy.hp)&&enemy.hp>0)enemy.hp=enemy.hp/base*max;}
+ }
+ return {level,id:enemy.swordId||id,damage:level<=2?1:level<=4?1.5:2,pace:1+Math.min(.35,(level-1)*.06),tell:Math.max(.4,.64-level*.035),gap:Math.max(.8,1.55-level*.1),specialCD:level>=5?3.8:5.5};
+}
+
 function updateVariant(enemy,dt){
   enemy.attackMotion=Math.max(0,(enemy.attackMotion||0)-dt);
+  enemy.secondaryCD=Math.max(0,(enemy.secondaryCD||0)-dt);
   enemy.recovery=Math.max(0,(enemy.recovery||0)-dt);
   if(enemy.recovery>0)return;
   const target=room?nearestCombatPlayer(enemy,p=>!inVillage(p.x,p.z)&&!houseAt(p.x,p.z)):variantSafeZone()?null:player;
-  const kind={...enemy.variant,attack:'claw',range:1.7,tell:.55,damage:1,pace:Math.max(2.2,enemy.variant.pace)};
+  const combat=enemyCombatSpec(enemy),kind={...enemy.variant,attack:enemy.special==='spores'?'shot':enemy.special==='charge'?'charge':'claw',range:1.7,tell:combat.tell,damage:combat.damage,chargeSpeed:7.5+combat.level*.55,pace:Math.max(2.2,enemy.variant.pace)*combat.pace};
   if(enemy.expedition&&target&&Math.abs(target.y-enemyBase(enemy))>5){enemy.windup=0;enemy.charge=0;return;}
   const dx=target?target.x-enemy.x:Infinity,dz=target?target.z-enemy.z:Infinity,distance=Math.hypot(dx,dz);
   if(distance>kind.reach+3){
@@ -1617,25 +1637,26 @@ function updateVariant(enemy,dt){
   }
   if(enemy.charge>0){
     enemy.charge=Math.max(0,enemy.charge-dt);
-    moveVariant(enemy,Math.sin(enemy.angle)*kind.chargeSpeed*dt,Math.cos(enemy.angle)*kind.chargeSpeed*dt);
+    const beforeX=enemy.x,beforeZ=enemy.z;moveVariant(enemy,Math.sin(enemy.angle)*kind.chargeSpeed*dt,Math.cos(enemy.angle)*kind.chargeSpeed*dt);
+    if(Math.hypot(enemy.x-beforeX,enemy.z-beforeZ)<dt){enemy.charge=0;enemy.recovery=.75;}
     const fromX=enemy.x-target.x,fromZ=enemy.z-target.z;
     if(Math.hypot(fromX,fromZ)<1.15&&variantCanHit(enemy,target)){
-      hitWorldPlayer(target,1,fromX,fromZ,enemy);
+      hitWorldPlayer(target,combat.damage,fromX,fromZ,enemy);
       enemy.charge=0;enemy.recovery=.65;
     }
-    if(enemy.charge===0)enemy.recovery=.65;
+    if(enemy.charge===0){enemy.recovery=.65;enemy.special=null;}
     return;
   }
   if(enemy.windup>0){
     enemy.windup=Math.max(0,enemy.windup-dt);
     if(enemy.windup>0)return;
-    enemy.cd=kind.attack==='slam'?2.1:1.45;
+    enemy.cd=kind.attack==='claw'?combat.gap:1.6;
     enemy.attackMotion=.38;
     if(kind.attack!=='charge')enemy.recovery=kind.attack==='slam'?.7:.4;
     if(kind.attack==='charge'){
       enemy.charge=.43;
     }else if(kind.attack==='shot'){
-      fireVariantVolley(enemy,target);
+      fireVariantVolley(enemy,target);enemy.special=null;enemy.recovery=.65;
     }else{
       const facing=dx*Math.sin(enemy.angle)+dz*Math.cos(enemy.angle);
       if(kind.attack==='slam')burst(enemy.x,enemyBase(enemy)+.2,enemy.z,kind.accent);
@@ -1648,6 +1669,11 @@ function updateVariant(enemy,dt){
     return;
   }
   if(distance>kind.reach||distance<.01)return;
+  if(enemy.cd<=0&&enemy.secondaryCD<=0&&Math.abs(target.y-enemyBase(enemy))<2.4&&meleeSightClear({...enemy,y:enemyBase(enemy)},target)){
+    const mushroom=kind.shape==='mushroom'&&distance>=3&&distance<=8,charge=kind.shape==='sprout'&&distance>=3&&distance<=7;
+    if(mushroom||charge){enemy.special=mushroom?'spores':'charge';enemy.angle=Math.atan2(dx,dz);enemy.windup=mushroom?.85:.8;enemy.secondaryCD=combat.specialCD;return;}
+  }
+
   enemy.angle=smoothTurn(enemy.angle,Math.atan2(dx,dz),dt);
   if(kind.attack==='shot'&&distance<2.6){
     const side=enemy.id%2?1:-1;
@@ -2640,7 +2666,7 @@ const ITEMS={
 };
 ITEMS.cobweb={name:'Cobweb',max:64,art:'<g fill="none" stroke="#e4eceb" stroke-width=".7"><path d="M1 1l14 14M15 1L1 15M8 0v16M0 8h16M3 3l5-1 5 1 1 5-1 5-5 1-5-1-1-5zM5 5l3-1 3 1 1 3-1 3-3 1-3-1-1-3z"/></g>'};
 ITEMS.sword.kind='sword';ITEMS.sword.damage=1;ITEMS.sword.name='Wooden Sword';
-ITEMS.stick={name:'Stick',kind:'material',max:64,art:'<path d="M4 14 12 2" stroke="#81562e" stroke-width="3"/><path d="m7 9-3-3m5 0 4-1" stroke="#b4844b" stroke-width="2"/>'};
+ITEMS.stick={name:'Stick',kind:'stick',max:64,art:'<path d="M4 14 12 2" stroke="#81562e" stroke-width="3"/><path d="m7 9-3-3m5 0 4-1" stroke="#b4844b" stroke-width="2"/>'};
 ITEMS.bow.kind='bow';ITEMS.bow.damage=1;ITEMS.bow.speed=41;
 for(const id of ['helmet','chest','legs','boots'])ITEMS[id].protection=1;
 ITEMS.potion={name:'Healing Potion',max:16,art:'<path fill="#d4c3a0" d="M6 1h4v3H6z"/><path fill="#a8c6ce" d="M5 4h6v3l3 3v4H2v-4l3-3z"/><path fill="#b47bcb" d="M4 9h8v4H4z"/><path fill="#eee6eb" d="M4 8h2v3H4z"/>'};
@@ -2680,6 +2706,31 @@ ITEMS.mace={name:'Mace · Wind Burst II',kind:'mace',damage:2,windBurst:2,art:"<
 ITEMS.windCharge={name:'Wind Charge',max:64,art:'<g stroke="#507b9a" stroke-width=".6" stroke-linecap="round" fill="none"><circle cx="8" cy="8" r="5.6" fill="#dcf7ff"/><path d="M4 9c-2-4 6-6 7-2 1 3-5 5-5 2 0-2 3-2 3 0M1 5h3m8 6h3M3 13h3"/><path d="m11 2 1-1m2 3 1-1" stroke="#f6ffff"/></g>'};
 const pendingMaceStrikes=new Map(),maceBursts=[];let nextMaceStrike=0,deferredMaceFall=null;
 const HOTBAR_SIZE=9,STORAGE_SIZE=36,OFFHAND=40;
+// Equipment condition belongs to an item instance, not its inventory slot.
+const SWORD_TIERS=[
+ {id:'sword',name:'Wooden Sword',level:1,damage:1,durability:120,blade:[.62,.40,.22],edge:[.80,.60,.35],material:2,price:4},
+ {id:'stoneSword',name:'Stone Sword',level:2,damage:1.5,durability:180,blade:[.46,.49,.47],edge:[.70,.72,.67],material:3,price:16},
+ {id:'steelSword',name:'Iron Sword',level:3,damage:2,durability:260,blade:[.73,.81,.84],edge:[.96,.99,1],material:7,price:48},
+ {id:'goldSword',name:'Golden Sword',level:4,damage:2.5,durability:340,blade:[.94,.65,.17],edge:[1,.92,.57],material:7,price:110},
+ {id:'refinedSword',name:'Tempered Steel Sword',level:5,damage:3,durability:420,blade:[.36,.49,.67],edge:[.83,.94,1],material:7,price:180}
+];
+function gearHex(c){return '#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');}
+for(const t of SWORD_TIERS){const b=gearHex(t.blade),e=gearHex(t.edge);ITEMS[t.id]={...ITEMS.sword,kind:'sword',name:t.name,level:t.level,damage:t.damage,maxDurability:t.durability,bladeColor:t.blade,edgeColor:t.edge,bladeMaterial:t.material,
+ art:'<path d="M6 11 11 2h3v3l-6 8Z" fill="'+b+'" stroke="#354137" stroke-width=".7"/><path d="m7 11 6-8" stroke="'+e+'" stroke-width="1"/><path d="m3 9 6 5" stroke="#a88446" stroke-width="2"/><path d="m5 12-3 3" stroke="#61462b" stroke-width="2"/>'+(t.level===2?'<path d="m9 8 2 1m-1-4 2 1" stroke="#303936" stroke-width=".6"/>':t.level>=3?'<path d="M12 1v3m-1-2h3" stroke="'+e+'" stroke-width=".6"/>':'<path d="m9 5 1 2m-3 2 1 1" stroke="#936438" stroke-width=".6"/>')};}
+for(const [id,level,maxDurability] of [['shield',1,80],['mace',3,45],['bow',1,18],['longbow',2,30]])Object.assign(ITEMS[id],{level,maxDurability});
+function equipmentCondition(item){const max=ITEMS[item?.id]?.maxDurability;if(!max)return null;
+ if(!Number.isFinite(item.durability))item.durability=max;item.durability=Math.max(0,Math.min(max,item.durability));return {value:item.durability,max,ratio:item.durability/max};
+}
+function copyItemStack(item,count=item.count){const copy={...item,count};if(ITEMS[item.id]?.maxDurability)equipmentCondition(copy);return copy;}
+function wearEquipment(index,amount=1){const item=inventory[index],condition=equipmentCondition(item);if(!condition||!Number.isFinite(amount)||amount<=0)return false;
+ item.durability=Math.max(0,condition.value-Math.ceil(amount));inventoryHistory.length=0;
+ if(item.durability===0){inventory[index]=null;if(index===OFFHAND){player.shield=false;player.shieldPose=0;}if(player.bowDraw?.slot===index)player.bowDraw=null;if(index===selectedSlot)player.attackCD=Math.max(player.attackCD||0,.25);toast(ITEMS[item.id].name+' broke');}
+ else if(condition.ratio>.2&&item.durability/condition.max<=.2)toast(ITEMS[item.id].name+' is wearing out');
+ refreshInventory();return true;
+}
+function wearHeldFromDamage(amount){if(['sword','bow','mace'].includes(itemKind(inventory[selectedSlot]?.id)))wearEquipment(selectedSlot,Math.max(1,amount));}
+function wearShield(amount=1){wearEquipment(OFFHAND,Math.max(1,amount));}
+
 const armorNames=['helmet','chest','legs','boots'];
 const inventory=Array(OFFHAND+1).fill(null),arrows=[],pearls=[],windCharges=[],windBursts=[];
 let nextWindChargeId=0;
@@ -2693,7 +2744,7 @@ const inventoryCursor=document.querySelector('#inventoryCursor');
 const inventoryHint=document.querySelector('#inventoryHint');
 const inventoryButtons=new Map(),hudButtons=new Map();
 const itemIcon=(id,ghost=false)=>'<svg '+(ghost?'class="ghost" ':'')+'viewBox="0 0 16 16" aria-hidden="true">'+ITEMS[id].art+'</svg>';
-const stack=(id,count=1)=>({id,count});
+const stack=(id,count=1,details=null)=>{const item={id,count};if(ITEMS[id]?.maxDurability)item.durability=Number.isFinite(details?.durability)?Math.max(0,Math.min(ITEMS[id].maxDurability,details.durability)):ITEMS[id].maxDurability;return item;};
 const maxStack=(id,index)=>index>=STORAGE_SIZE&&index!==OFFHAND?1:ITEMS[id].max||1;
 function slotName(index){
   if(index===OFFHAND)return 'Offhand';
@@ -2718,7 +2769,8 @@ makeSlots(document.querySelector('#hudOffhand'),[OFFHAND],hudButtons,false);
 makeSlots(document.querySelector('#hudBar'),hotbarIndices,hudButtons,false);
 makeSlots(document.querySelector('#hudArmor'),[36,37,38,39],hudButtons,false);
 function stackMarkup(item){
-  return itemIcon(item.id)+(item.count>1?'<span class="stack-count">'+item.count+'</span>':'');
+  const c=equipmentCondition(item),bar=c?'<span class="gear-condition" style="--condition:'+c.ratio+';--condition-color:'+(c.ratio<=.2?'#dd6256':c.ratio<=.5?'#deb658':'#81aa78')+'"></span>'+(c.ratio<=.2?'<span class="gear-cracks">╱</span>':''):'';
+  return itemIcon(item.id)+(item.count>1?'<span class="stack-count">'+item.count+'</span>':'')+bar;
 }
 function refreshInventory(){
   for(const buttons of [inventoryButtons,hudButtons])for(const [index,node] of buttons){
@@ -2726,7 +2778,7 @@ function refreshInventory(){
     const markup=(item?stackMarkup(item):ghost?itemIcon(ghost,true):'')+
       (index<HOTBAR_SIZE?'<span class="slot-number">'+(index+1)+'</span>':'');
     if(node.potatoMarkup!==markup){node.innerHTML=markup;node.potatoMarkup=markup;}
-    const label=slotName(index)+(item?' · '+ITEMS[item.id].name+(item.count>1?' ×'+item.count:''):' · Empty');
+    const condition=item?equipmentCondition(item):null,label=slotName(index)+(item?' · '+ITEMS[item.id].name+(item.count>1?' ×'+item.count:'')+(condition?' · '+condition.value+'/'+condition.max+' durability':''):' · Empty');
     node.title=buttons===inventoryButtons?'':label;node.setAttribute('aria-label',label);
     node.classList.toggle('selected',index===selectedSlot);
     node.classList.toggle('paint',Boolean(inventoryGesture?.moved&&inventoryGesture.slots.has(index)));
@@ -2773,7 +2825,7 @@ function placeStack(index,item,limit=item.count){
   const amount=Math.min(limit,maxStack(item.id,index)-(target?.count||0));
   if(amount<=0)return 0;
   if(target)target.count+=amount;
-  else inventory[index]=stack(item.id,amount);
+  else inventory[index]={...item,count:amount};
   return amount;
 }
 function storeStack(item,indices=Array.from({length:STORAGE_SIZE},(_,i)=>i)){
@@ -2816,7 +2868,7 @@ function clickSlot(index,split=false,quick=false){
   const item=inventory[index];
   if(!carried&&item){
     const amount=split?Math.ceil(item.count/2):item.count;
-    carried=stack(item.id,amount);carryOrigin=index;
+    carried={...item,count:amount};carryOrigin=index;
     if((item.count-=amount)===0)inventory[index]=null;
   }else if(carried&&slotAccepts(index,carried.id)){
     if(item&&item.id!==carried.id){
@@ -2842,7 +2894,7 @@ function distributeCarried(indices,single=false){
   const each=single?1:Math.max(1,Math.floor(carried.count/Math.max(1,eligible.length)));
   for(const i of eligible){carried.count-=placeStack(i,carried,Math.min(each,carried.count));if(!carried.count){carried=null;carryOrigin=-1;break;}}
 }
-function inventorySnapshot(){return {items:inventory.map(item=>item?{...item}:null),carried:carried?{...carried}:null,origin:carryOrigin};}
+function inventorySnapshot(){for(const item of inventory)if(item)equipmentCondition(item);if(carried)equipmentCondition(carried);return {items:inventory.map(item=>item?{...item}:null),carried:carried?{...carried}:null,origin:carryOrigin};}
 function inventoryFingerprint(){return JSON.stringify(inventorySnapshot());}
 function inventoryTransaction(action){
   const before=inventorySnapshot(),message=action(),after=inventoryFingerprint();
@@ -2864,10 +2916,10 @@ function undoInventory(){
 }
 function sortBackpack(){
   if(carried)return 'Put down the held stack before sorting.';
-  const totals=new Map();for(let i=HOTBAR_SIZE;i<STORAGE_SIZE;i++){const item=inventory[i];if(item)totals.set(item.id,(totals.get(item.id)||0)+item.count);}
+  const totals=new Map(),equipment=[];for(let i=HOTBAR_SIZE;i<STORAGE_SIZE;i++){const item=inventory[i];if(item&&ITEMS[item.id].maxDurability)equipment.push(copyItemStack(item));else if(item)totals.set(item.id,(totals.get(item.id)||0)+item.count);}
   const category=id=>ITEMS[id].armor!=null?1:['sword','mace','bow','shield'].includes(itemKind(id))?0:['meat','potion'].includes(id)?3:2;
   const ids=[...totals.keys()].sort((a,b)=>category(a)-category(b)||ITEMS[a].name.localeCompare(ITEMS[b].name));
-  const packed=[];for(const id of ids){let count=totals.get(id);while(count){const n=Math.min(count,maxStack(id,HOTBAR_SIZE));packed.push(stack(id,n));count-=n;}}
+  const packed=equipment.sort((a,b)=>ITEMS[a.id].name.localeCompare(ITEMS[b.id].name)||a.durability-b.durability);for(const id of ids){let count=totals.get(id);while(count){const n=Math.min(count,maxStack(id,HOTBAR_SIZE));packed.push(stack(id,n));count-=n;}}
   for(let i=HOTBAR_SIZE;i<STORAGE_SIZE;i++)inventory[i]=packed[i-HOTBAR_SIZE]||null;
   return 'Backpack stacked and sorted. Hotbar and equipment kept in place.';
 }
@@ -2891,6 +2943,7 @@ function updateInventoryTooltip(){
   inventoryTooltip.classList.toggle('hidden',!inventoryOpen||!item||Boolean(carried)||Boolean(inventoryGesture));
   if(!inventoryOpen||!item)return;
   const data=ITEMS[item.id],details=[data.name];
+  if(data.level)details.push('Level '+data.level);const condition=equipmentCondition(item);if(condition)details.push('Durability '+condition.value+' / '+condition.max);
   if(data.damage)details.push(data.damage+' base damage');if(data.windBurst)details.push('Wind Burst '+data.windBurst);
   if(data.armor!=null)details.push('Protection '+(data.protection||1));
   details.push('Stack '+item.count+' / '+maxStack(item.id,hoveredInventorySlot),'1–9: hotbar swap · F: offhand','Shift: quick move · Double-click: gather');
@@ -3007,7 +3060,7 @@ const MERCHANTS=[
     {id:'steelChest',price:16,detail:'Stronger body protection'},
     {id:'steelLegs',price:14,detail:'Stronger leg protection'},
     {id:'steelBoots',price:10,detail:'Stronger foot protection'}]},
-  {name:'Ember',trade:'Swordsmith',greeting:'Gather sticks for your first blade. Iron is a bigger investment.',color:[.73,.39,.29],offers:[{id:'stick',count:1,price:1,detail:'Craft a wooden sword with 4 sticks · E'},{id:'steelSword',price:48,detail:'Iron Sword · 2 damage per hit'}]},
+  {name:'Ember',trade:'Swordsmith',greeting:'Gather sticks for your first blade. Iron is a bigger investment.',color:[.73,.39,.29],offers:[{id:'stick',count:1,price:1,detail:'Craft a wooden sword with 4 sticks · E'},{id:'stoneSword',price:16,detail:'Level 2 · stone blade · 180 durability'},{id:'steelSword',price:48,detail:'Level 3 · iron blade · 260 durability'},{id:'goldSword',price:110,detail:'Level 4 · golden blade · 340 durability'},{id:'refinedSword',price:180,detail:'Level 5 · tempered steel · 420 durability'}]},
   {name:'Willow',trade:'Bowyer',greeting:'This longbow shoots faster and farther. Hold to draw, then release.',color:[.40,.54,.39],offers:[{id:'longbow',price:22,detail:'Longer range · 2 damage at full draw'}]}
 ];
 villageBuildings.forEach((house,i)=>{house.merchant=MERCHANTS[i];});
@@ -3252,7 +3305,7 @@ function friendlyNearby(){return FRIEND_HOMES.find(h=>{const p=residentPose(h);r
 function explorationRegion(){if(player.area||player.caveLayer)return '';const site=expeditionAt();if(site)return site.name;if(player.y>633&&player.x< -40&&player.x> -113&&player.z<35&&player.z> -2)return 'Cloudstep Isles';if(Math.hypot(player.x-60,player.z-106)<22&&player.y< -2)return 'Moonblue Ruins';return '';}
 function explorationPrompt(){
  if(typeof naturalTraversalPrompt==='function'){const prompt=naturalTraversalPrompt();if(prompt)return prompt;}
- if(typeof nearestSurvivalLoot==='function'&&!arenaMode()){const loot=nearestSurvivalLoot();if(loot)return 'G · Pick up '+ITEMS[loot.item].name;const bush=nearbySurvivalBush();if(bush&&!inventory[selectedSlot])return 'LMB · Punch bush for sticks · '+bushState(bush).hp+'/3';}
+ if(typeof nearestSurvivalLoot==='function'&&!arenaMode()){const loot=nearestSurvivalLoot();if(loot)return 'G · Pick up '+ITEMS[loot.item].name;const bush=nearbySurvivalBush();}
  const door=typeof nearestHouseDoor==='function'?nearestHouseDoor():null;if(door)return 'G · '+(houseDoorTarget(door)?'Close':'Open')+' door';
  const expedition=expeditionPrompt();if(expedition)return expedition;const vast=vastPrompt();if(vast)return vast;
  if(player.area||player.caveLayer)return '';
@@ -3917,9 +3970,9 @@ function resetExpeditions(){expeditionState={claimed:new Set(),quests:new Map(),
 const survivalBushStates=new Map(),survivalLoot=new Map(),survivalDrops=new Set(),survivalReceipts=new Set();
 const survivalBushCache=new Map();let survivalUIReady=false,survivalRequest=0,lastBushPunch=-Infinity;
 function survivalMode(){return !arenaMode();}
-function resetSurvival(){survivalBushStates.clear();survivalLoot.clear();survivalDrops.clear();survivalReceipts.clear();lastBushPunch=-Infinity;}
+function resetSurvival(){bushLeafBursts.length=0;survivalBushStates.clear();survivalLoot.clear();survivalDrops.clear();survivalReceipts.clear();lastBushPunch=-Infinity;}
 function survivalCapacity(id){let count=0;for(let i=0;i<STORAGE_SIZE;i++)if(!inventory[i])count+=ITEMS[id].max||1;else if(inventory[i].id===id)count+=(ITEMS[id].max||1)-inventory[i].count;return count;}
-function survivalGive(id,count){const item=stack(id,count);storeStack(item,id==='stick'?[...Array.from({length:STORAGE_SIZE-HOTBAR_SIZE},(_,i)=>i+HOTBAR_SIZE),...Array.from({length:HOTBAR_SIZE},(_,i)=>i)]:undefined);inventoryHistory.length=0;refreshInventory();return count-item.count;}
+function survivalGive(id,count,details=null){const item=stack(id,count,details);storeStack(item,id==='stick'?[...Array.from({length:STORAGE_SIZE-HOTBAR_SIZE},(_,i)=>i+HOTBAR_SIZE),...Array.from({length:HOTBAR_SIZE},(_,i)=>i)]:undefined);inventoryHistory.length=0;refreshInventory();return count-item.count;}
 function survivalBushes(x,z,r=24){
  const out=[];for(let a=Math.floor((x-r)/16);a<=Math.floor((x+r)/16);a++)for(let b=Math.floor((z-r)/16);b<=Math.floor((z+r)/16);b++){
   const key=a+','+b;let rows=survivalBushCache.get(key);if(!rows){const random=frontierRandom(Math.imul(a,91241)^Math.imul(b,73129)^7419);rows=[];
@@ -3933,11 +3986,18 @@ function bushState(b){let s=survivalBushStates.get(b.id);if(!s||s.ready<=worldTi
 function nearbySurvivalBush(actor=player){if(actor.area&&actor.area!=='world'||actor.caveLayer)return null;const a=actor===player?yaw+Math.PI:actor.angle;
  return survivalBushes(actor.x,actor.z,3).filter(b=>bushState(b).hp>0&&Math.abs(actor.y-b.y)<1.6&&Math.hypot(b.x-actor.x,b.z-actor.z)<2.25&&((b.x-actor.x)*Math.sin(a)+(b.z-actor.z)*Math.cos(a))>Math.hypot(b.x-actor.x,b.z-actor.z)*.45).sort((a,b)=>Math.hypot(a.x-actor.x,a.z-actor.z)-Math.hypot(b.x-actor.x,b.z-actor.z))[0]||null;
 }
+const bushLeafBursts=[];
+function bushLeafColor(b){const biome=biomeAt(b.x,b.z),leaf=biome.leaf||[.28,.43,.21],ground=biome.ground||[.39,.43,.24];return leaf.map((v,i)=>Math.max(.12,Math.min(.56,v*.68+ground[i]*.18)));}
+function shedBushLeaves(b,hp){const color=bushLeafColor(b);for(let i=0;i<(hp?10:22);i++)bushLeafBursts.push({at:worldTime+(i%5)*.06,x:b.x,y:b.y,z:b.z,color,index:i});}
+function updateBushLeaves(){for(let i=bushLeafBursts.length-1;i>=0;i--){const q=bushLeafBursts[i];if(q.at>worldTime)continue;bushLeafBursts.splice(i,1);const a=q.index*2.399,life=.5+(q.index%4)*.09;
+ particles.push({x:q.x+Math.sin(a)*.28,y:q.y+.35+(q.index%3)*.12,z:q.z+Math.cos(a)*.28,vx:Math.sin(a)*(.5+q.index%3*.22),vy:.7+(q.index%4)*.16,vz:Math.cos(a)*(.5+q.index%3*.22),life,duration:life,size:.065,floor:q.y,c:q.color,leaf:true});}
+}
+
 function harvestSurvivalBush(b,actor,session=null){
  const s=bushState(b);if(!s.hp)return false;survivalBushStates.set(b.id,s);
  if(s.hp===1&&!session&&survivalCapacity('stick')<2){toast('Make room for 2 sticks.');return false;}
  s.hp--;if(!s.hp){s.ready=worldTime+180;if(session)roomEvent('survivalGrant','bush:'+b.id+':'+s.ready,'stick',2,session.latestPose.epoch);else survivalGive('stick',2);}
- burst(b.x,b.y+.5,b.z,[.48,.72,.29]);if(!session)toast(s.hp?'Bush · '+s.hp+' punches left':'Gathered 2 sticks · E to craft');return true;
+ s.lastHit=worldTime;shedBushLeaves(b,s.hp);if(room?.seat==='host')roomEvent('bushImpact',b.id,s.hp,s.ready,b.x,b.y,b.z);return true;
 }
 function punchSurvivalBush(){if(!survivalMode()||player.attackCD>0||player.pvpStun>0)return false;const b=nearbySurvivalBush();if(!b)return false;
  const now=performance.now();if(now-lastBushPunch<350)return true;lastBushPunch=now;player.attackCD=.35;player.attackType='punch';player.swing=.28;player.angle=yaw+Math.PI;
@@ -3949,37 +4009,40 @@ function craftWoodenSword(){if(!survivalMode()||!inventoryOpen||carried)return f
  inventoryTransaction(()=>{inventory.splice(0,inventory.length,...copy);storeStack(stack('sword'));return 'Crafted Wooden Sword · select it to slash';});return true;
 }
 function updateSurvivalCraft(){if(!survivalUIReady)return;const panel=document.querySelector('#survivalCraft');if(!panel)return;panel.hidden=!survivalMode();const n=itemCount('stick');document.querySelector('#stickCount').textContent=n+' sticks · punch leafy bushes';document.querySelector('#craftSword').disabled=n<4||Boolean(carried);}
-function enemySword(enemy){return enemy.guardian||enemy.id===SHRINE_BOSS_ID||enemy.variant?.name?.includes('Captain')?'steelSword':'sword';}
-function dropEnemySword(enemy){const id='sword:'+enemy.id;if(survivalDrops.has(id))return;survivalDrops.add(id);const floor=enemyBase(enemy);survivalLoot.set(id,{id,item:enemySword(enemy),x:enemy.x,y:floor,z:enemy.z,claimed:false});}
+function enemySword(enemy){return enemyCombatSpec(enemy).id;}
+function dropEnemySword(enemy){const id='sword:'+enemy.id;if(survivalDrops.has(id))return;survivalDrops.add(id);const floor=enemyBase(enemy);const item=enemySword(enemy);survivalLoot.set(id,{id,item,x:enemy.x,y:floor,z:enemy.z,claimed:false,durability:ITEMS[item]?.maxDurability});}
 function nearestSurvivalLoot(actor=player){if(actor.area&&actor.area!=='world'||actor.caveLayer)return null;return [...survivalLoot.values()].find(l=>!l.claimed&&Math.hypot(l.x-actor.x,l.z-actor.z)<2.2&&Math.abs(l.y-actor.y)<2);}
 function claimSurvivalLoot(){if(!survivalMode())return false;const l=nearestSurvivalLoot();if(!l)return false;if(survivalCapacity(l.item)<(l.count||1)){toast('Inventory full · sword stays on the ground.');return true;}
- if(guestWorld()&&!l.private)roomEvent('survivalLoot',l.id,room.epoch);else{l.claimed=true;survivalGive(l.item,l.count||1);toast('Picked up '+ITEMS[l.item].name);}return true;
+ if(guestWorld()&&!l.private)roomEvent('survivalLoot',l.id,room.epoch);else{l.claimed=true;survivalGive(l.item,l.count||1,{durability:l.durability});toast('Picked up '+ITEMS[l.item].name);}return true;
 }
 function survivalSnapshot(){const actors=[player,...(room?.latestPose?.area==='world'?[room.latestPose]:[])],near=(x,z,r)=>actors.some(p=>Math.hypot(x-p.x,z-p.z)<r);
- return {bushes:[...survivalBushStates].filter(([id])=>{const b=actors.flatMap(p=>survivalBushes(p.x,p.z,40)).find(q=>q.id===id);return Boolean(b);}).slice(-128).map(([id,s])=>[id,s.hp,s.ready]),loot:[...survivalLoot.values()].filter(l=>near(l.x,l.z,60)).slice(-96).map(l=>[l.id,l.item,l.x,l.y,l.z,l.claimed])};
+ return {bushes:[...survivalBushStates].filter(([id])=>{const b=actors.flatMap(p=>survivalBushes(p.x,p.z,40)).find(q=>q.id===id);return Boolean(b);}).slice(-128).map(([id,s])=>[id,s.hp,s.ready]),loot:[...survivalLoot.values()].filter(l=>near(l.x,l.z,60)).slice(-96).map(l=>[l.id,l.item,l.x,l.y,l.z,l.claimed,l.durability??null])};
 }
 function receiveSurvivalSnapshot(s){if(!s)return;for(const row of (Array.isArray(s.bushes)?s.bushes:[]).slice(0,128))if(Array.isArray(row)&&typeof row[0]==='string'&&row[0].length<80&&Number.isInteger(row[1])&&row[1]>=0&&row[1]<=3&&Number.isFinite(row[2]))survivalBushStates.set(row[0],{hp:row[1],ready:row[2]});
- for(const row of (Array.isArray(s.loot)?s.loot:[]).slice(0,96))if(Array.isArray(row)&&typeof row[0]==='string'&&row[0].length<80&&['sword','steelSword'].includes(row[1])&&row.slice(2,5).every(Number.isFinite)&&typeof row[5]==='boolean'){const [id,item,x,y,z,claimed]=row;survivalLoot.set(id,{id,item,x,y,z,claimed});}
+ for(const row of (Array.isArray(s.loot)?s.loot:[]).slice(0,96))if(Array.isArray(row)&&typeof row[0]==='string'&&row[0].length<80&&['sword','stoneSword','steelSword','goldSword','refinedSword'].includes(row[1])&&row.slice(2,5).every(Number.isFinite)&&typeof row[5]==='boolean'){const [id,item,x,y,z,claimed,condition]=row,durability=Number.isFinite(condition)?Math.max(1,Math.min(ITEMS[item].maxDurability||420,condition)):ITEMS[item].maxDurability;survivalLoot.set(id,{id,item,x,y,z,claimed,durability});}
 }
-function receiveSurvivalEvent(session,type,args){if(!['survivalBush','survivalLoot','survivalGrant'].includes(type))return false;if(arenaMode())return true;
- if(type==='survivalGrant'){const [id,item,count,epoch]=args;if(session.seat!=='guest'||epoch!==session.epoch||typeof id!=='string'||id.length>120||!['stick','sword','steelSword'].includes(item)||!Number.isInteger(count)||count<1||count>2||survivalReceipts.has(id))return true;
+function receiveSurvivalEvent(session,type,args){if(type==='bushImpact'){if(session.seat==='guest'&&typeof args[0]==='string'&&Number.isInteger(args[1])&&args[1]>=0&&args[1]<=3&&args.slice(2,6).every(Number.isFinite)){survivalBushStates.set(args[0],{hp:args[1],ready:args[2],lastHit:worldTime});shedBushLeaves({x:args[3],y:args[4],z:args[5]},args[1]);}return true;}if(!['survivalBush','survivalLoot','survivalGrant'].includes(type))return false;if(arenaMode())return true;
+ if(type==='survivalGrant'){const [id,item,count,epoch,condition]=args;if(session.seat!=='guest'||epoch!==session.epoch||typeof id!=='string'||id.length>120||!['stick','sword','stoneSword','steelSword','goldSword','refinedSword'].includes(item)||!Number.isInteger(count)||count<1||count>2||survivalReceipts.has(id))return true;
   // Claims are sent only with room in the pack; preserve a late delivery until space is free.
-  const received=survivalGive(item,count);survivalReceipts.add(id);if(received<count){const l={id:'delivery:'+id,item,x:player.x,y:player.y,z:player.z,claimed:false,private:true,count:count-received};survivalLoot.set(l.id,l);}toast('Received '+count+' '+ITEMS[item].name);return true;
+  const durability=Number.isFinite(condition)?Math.max(1,Math.min(ITEMS[item].maxDurability||420,condition)):ITEMS[item].maxDurability,received=survivalGive(item,count,{durability});survivalReceipts.add(id);if(received<count){const l={id:'delivery:'+id,item,x:player.x,y:player.y,z:player.z,claimed:false,private:true,count:count-received,durability};survivalLoot.set(l.id,l);}toast('Received '+count+' '+ITEMS[item].name);return true;
  }
  if(session.seat!=='host')return true;const p=session.latestPose;if(!p?.alive||p.area!=='world'||args[1]!==p.epoch)return true;
  const now=performance.now();if(type==='survivalBush'){
-  if(p.weapon!=null||now-(session.lastBushPunch??-Infinity)<320)return true;const b=nearbySurvivalBush(p);if(b?.id!==args[0])return true;session.lastBushPunch=now;harvestSurvivalBush(b,p,session);
- }else{const l=nearestSurvivalLoot(p);if(!l||l.id!==args[0])return true;l.claimed=true;roomEvent('survivalGrant','loot:'+l.id,l.item,1,p.epoch);}return true;
+  if(p.weapon!=null&&p.weapon!=='stick'||now-(session.lastBushPunch??-Infinity)<320)return true;const b=nearbySurvivalBush(p);if(b?.id!==args[0])return true;session.lastBushPunch=now;harvestSurvivalBush(b,p,session);
+ }else{const l=nearestSurvivalLoot(p);if(!l||l.id!==args[0])return true;l.claimed=true;roomEvent('survivalGrant','loot:'+l.id,l.item,1,p.epoch,l.durability??null);}return true;
 }
 function drawSurvivalWorld(eye){if(player.area||player.caveLayer)return;
- for(const b of survivalBushes(eye[0],eye[2],software?24:40)){if(Math.abs(b.y-eye[1])>30)continue;const s=bushState(b),height=s.hp?.48:.12;draw(cube,b.x,b.y+.19,b.z,.07,.22,.07,[.43,.30,.18],0,0,2);if(s.hp)for(const side of [-1,0,1])draw(cube,b.x+side*.25,b.y+height,b.z+Math.abs(side)*.12,.34,.32,.33,s.hp<3?[.49,.65,.28]:[.32,.58,.25],0,0,5);}
+ for(const b of survivalBushes(eye[0],eye[2],software?24:40)){if(Math.abs(b.y-eye[1])>30)continue;const s=bushState(b),color=bushLeafColor(b),shake=Math.max(0,1-(worldTime-(s.lastHit??-10))/.25),clusters=s.hp===3?7:s.hp===2?4:s.hp===1?2:0;
+  draw(cube,b.x,b.y+.15,b.z,.055,.18,.055,[.33,.26,.17],0,0,2);for(let i=0;i<clusters;i++){const a=i*2.399,x=b.x+Math.sin(a)*.27+Math.sin(worldTime*35)*shake*.035,z=b.z+Math.cos(a)*.24;draw(sceneryModels.stone,x,b.y+.31+(i%3)*.10,z,.24,.21,.23,color.map(v=>v*(.86+i*.025)),a,0,5);}
+ }
+
  for(const l of survivalLoot.values())if(!l.claimed&&Math.hypot(l.x-eye[0],l.z-eye[2])<40&&Math.abs(l.y-eye[1])<30){drawEnemySword({x:l.x,z:l.z,angle:time*.6,variant:{height:1},attackMotion:0},l.y+.15,true,l.item);draw(rippleRing,l.x,l.y+.05,l.z,.48,1,.48,[.94,.80,.44],0,0,8);}
 }
 function drawEnemySword(e,floor=enemyBase(e),loot=false,id=enemySword(e)){
  const angle=e.angle||0,si=Math.sin(angle),co=Math.cos(angle),tilt=Math.sin(clamp((e.attackMotion||0)/.38,0,1)*Math.PI)*.9;
- const x=e.x+(loot?0:.53)*co+.25*si,z=e.z-(loot?0:.53)*si+.25*co,y=floor+(loot?.3:Math.min(1.1,(e.variant?.height||1.2)*.65)),wood=id==='sword';
+ const x=e.x+(loot?0:.53)*co+.25*si,z=e.z-(loot?0:.53)*si+.25*co,y=floor+(loot?.3:Math.min(1.1,(e.variant?.height||1.2)*.65)),data=ITEMS[id]||{};
  const part=(dy,w,h,d,color,material)=>draw(cube,x+si*dy*Math.sin(tilt),y+dy*Math.cos(tilt),z+co*dy*Math.sin(tilt),w,h,d,color,angle,0,material,0,tilt);
- part(0,.045,.15,.045,[.35,.24,.16],2);part(.13,.17,.035,.06,[.57,.40,.22],2);part(.49,.06,.33,.035,wood?[.67,.46,.25]:[.77,.85,.88],wood?2:7);
+ part(0,.045,.15,.045,[.35,.24,.16],2);part(.13,.17,.035,.06,[.57,.40,.22],2);part(.49,.06,.33,.035,data.bladeColor||[.77,.85,.88],data.bladeMaterial||7);part(.49,.012,.32,.04,data.edgeColor||[.96,.99,1],data.bladeMaterial||7);
 }
 // Scenery exclusion uses whole-object radii and full architectural envelopes.
 function buildingEnvelope(h){return {x:h.x,z:h.z,w:h.w+.8,d:h.d+.8,front:h.z+h.d+2.25,bottom:surfaceHeight(h.x,h.z)-.3,top:surfaceHeight(h.x,h.z)+(h.h||3)+3};}
@@ -4103,7 +4166,7 @@ function squadKnockout(victim,source){
 function handleSquadEnding(winner){if(!squadActive()||arenaExpansion.deciding)return false;return squadKnockout(winner==='host'?'guest':'host',winner);}
 function hurtSquadActor(target,source,damage,kind='jab',arrow=null){
  if(target.hp<=0||target.inv>0||target.dash>0||!arenaFighting())return false;
- const dx=source.x-target.x,dz=source.z-target.z;if(target===player){if(tryParry(dx,dz)){source.pvpStun=.9;return false;}if(shieldBlocks(dx,dz))return false;damage=armoredDamage(damage);}
+ const dx=source.x-target.x,dz=source.z-target.z;if(target===player){if(tryParry(dx,dz)){source.pvpStun=.9;return false;}if(shieldBlocks(dx,dz)){if(typeof wearShield==='function')wearShield(damage);return false;}if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(damage);damage=armoredDamage(damage);}
  target.hp=Math.max(0,target.hp-damage);target.inv=.5;applyHitKnockback(target,dx,dz,kind);burst(target.x,target.y+.8,target.z,[1,.77,.53]);if(source===player)recordPotatoHit(arrow);
  if(target===player)updateHUD();if(target===room.ai)syncPracticeBot();if(!target.hp)squadKnockout(target===player?'host':target===room.ai?'guest':target.id,source===player?'host':source===room.ai?'guest':source.id);return true;
 }
@@ -4637,7 +4700,7 @@ function meleeDamage(kind,actor=player,id=inventory[selectedSlot]?.id){
 }
 function validMeleeDamage(kind,damage,critical=false,actor=null){
  if(critical===true&&(!actor||!airborneCritical(actor)))return false;
- const bases=kind==='punch'?[COMBAT.punchDamage]:actor?.weaponId&&ITEMS[actor.weaponId]?.damage?[ITEMS[actor.weaponId].damage]:[1,2];
+ const bases=kind==='punch'?[COMBAT.punchDamage]:actor?.weaponId&&ITEMS[actor.weaponId]?.damage?[ITEMS[actor.weaponId].damage]:[1,1.5,2,2.5,3];
  return bases.some(base=>Math.abs(damage-base*(critical===true?1.5:1))<1e-9);
 }
 function criticalBurst(target,y=target.y??enemyBase(target)){
@@ -4681,6 +4744,7 @@ function attackMace(){
     const before=enemy.hp;hitEnemy(enemy,dx,dz,1.35,strike.damage);
     if(enemy.hp<before)confirmMaceStrike(strike.id,epoch);
   }
+  if(typeof wearEquipment==='function')wearEquipment(selectedSlot,1);
   return true;
 }
 function rejectMaceStrike(id,epoch){
@@ -4738,6 +4802,7 @@ function attack(type='jab'){
  if(sweep)player.sweepCD=COMBAT.sweepCooldown;else player.attackCD=punch?COMBAT.punchCooldown:COMBAT.jabCooldown;
  player.sprintStrike=type!=='backstab'&&isSprintStrike(player);player.criticalStrike=airborneCritical(player);
  player.attackType=type;player.swing=punch?.28:sweep?.45:player.sprintStrike?.24:.16;if(sweep&&inPond(player.x,player.z)&&player.y<.4){player.maxHP++;player.hp++;updateHUD();}
+ const weaponSlot=selectedSlot;
  huntWildlife(type);
  attackPartner(type);attackArenaCreatures(type);
  for(let e of [...enemies,...(boss&&boss.active?[boss]:[])]){
@@ -4746,6 +4811,7 @@ function attack(type='jab'){
    hitEnemy(e,dx,dz,(punch?.35:sweep?1.8:.8)*(player.sprintStrike?1.5:1),meleeDamage(type),false,null,player.criticalStrike);
   }
  }
+ if(!punch&&typeof wearEquipment==='function')wearEquipment(weaponSlot,1);
  return true;
 }
 function applyHitKnockback(actor,sourceDX,sourceDZ,kind='jab',sprintStrike=false){
@@ -5004,7 +5070,7 @@ function releaseBow(button){
   arrows.push({id:++nextProjectileId,x:origin[0],y:origin[1],z:origin[2],vx:velocity[0],vy:velocity[1],vz:velocity[2],
     dx:Math.sin(facing),dz:Math.cos(facing),damage,
     life:1.2+power*3.8,area:player.area,cave:player.caveLayer});
-  recordPotatoShot();return true;
+  recordPotatoShot();if(typeof wearEquipment==='function')wearEquipment(draw.slot,1);return true;
 }
 const stuckArrows=[];
 function arenaArrowImpact(from,to){
@@ -5135,6 +5201,7 @@ function useMainHand(){
   if(inventory[selectedSlot]?.id==='cobweb')return placeCobweb();
   const held=itemKind(inventory[selectedSlot]?.id);
   if(!inventory[selectedSlot]?.id){player.lastSpaceTap=-Infinity;if(typeof punchSurvivalBush==='function'&&punchSurvivalBush())return;return attack('punch');}
+  if(held==='stick')return punchSurvivalBush();
   if(held==='mace')return attackMace();
   if(held==='sword'){
     if(webCut.held&&harvestableWeb()&&!keys.q)return;
@@ -5327,7 +5394,7 @@ function startAdventure(){
     document.querySelector('#roomHud').classList.remove('hidden');
     document.querySelector('#leaveOnlineGame').classList.remove('hidden');
   }
-  if(arenaMode())resetArenaPlayer();else toast('Start with your hands · punch bushes for sticks · E to craft');
+  if(arenaMode())resetArenaPlayer();else toast('Explore and craft your first wooden sword.');
   refreshWallet();
   document.querySelector('#lockPause').classList.remove('hidden');
   lockGame();
@@ -5807,8 +5874,8 @@ function receiveArenaCreatureStrike(id,round,epoch){
     if(guestWorld())roomEvent('arenaMobParry',id,round,epoch);else{c.down=1.5;c.windup=0;}
     return;
   }
-  if(player.inv>0||player.dash>0||shieldBlocks(dx,dz))return;
-  const before=player.hp;player.hp=Math.max(0,player.hp-armoredDamage(1));player.inv=.5;
+  if(player.inv>0||player.dash>0)return;if(shieldBlocks(dx,dz)){if(typeof wearShield==='function')wearShield(1);return;}
+  const before=player.hp;player.hp=Math.max(0,player.hp-armoredDamage(1));if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(1);player.inv=.5;
   applyHitKnockback(player,dx,dz,'jab');updateHUD();
   if(before>=player.maxHP/2&&player.hp<player.maxHP/2){if(room.bot)practiceEvent('arenaSupply',[0,room.ai.epoch,arenaState.round]);else roomEvent('arenaMobSupply',id,round,epoch);}
   if(!player.hp){if(guestWorld())roomEvent('playerDefeated',room.epoch);endArena(room.seat==='host'?'guest':'host');}
@@ -6251,7 +6318,7 @@ function worldSnapshot(){
     arenaCreatures:arenaMode()?arenaCreatureSnapshot():[],
     arenaMeat:arenaMode()?arenaMeatSnapshot():[],
     webs:cobwebs,
-    enemies:enemies.filter(e=>!e.expedition||e.hp>0).map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0]),
+    enemies:enemies.filter(e=>!e.expedition||e.hp>0).map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0,e.special==='spores'?1:e.special==='charge'?2:0]),
     boss:boss?.active?[boss.x,boss.z,boss.hp,boss.angle,boss.windup,boss.slam,boss.hit,boss.attackType,boss.projectiles.map(p=>[p.id,p.x,p.y??terrainHeight(p.x,p.z)+1.1,p.z,p.vx,p.vy||0,p.vz,p.type]),boss.down||0,{aim:boss.aim,attackDuration:boss.attackDuration,rush:boss.rush||0,recovery:boss.recovery||0,strike:boss.strike||0,waves:(boss.waves||[]).map(w=>[w.x,w.z,w.radius,w.life])}]:null,
     shots:enemyShots.map(s=>[s.id,s.x,s.y,s.z,s.vx,s.vy,s.vz,s.enemy.id,s.reflected===true]),
     wildlife:wildlife.map(a=>[a.px??a.x,a.pz??a.z,a.running,Boolean(a.defeated),a.heading,a.lift,a.stride]),
@@ -6354,11 +6421,12 @@ function receivePlayerHit(session,hit){
   }
   if(player.inv>0||player.dash>0){if(hit.kind==='mace')roomEvent('maceReject',hit.mace.id,hit.epoch);return;}
   if(shieldBlocks(dx,dz)){
+    if(typeof wearShield==='function')wearShield(1);
     if(hit.kind==='mace')roomEvent('maceReject',hit.mace.id,hit.epoch);
     burst(player.x,player.y+1,player.z,[.6,.85,1]);return;
   }
   const beforeHP=player.hp;if(hit.critical===true){player.criticalFlash=worldTime+.16;criticalBurst(player,player.y);}
-  player.hp=Math.max(0,player.hp-armoredDamage(hit.damage));
+  player.hp=Math.max(0,player.hp-armoredDamage(hit.damage));if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(hit.damage);
   if(hit.kind==='mace')roomEvent('maceConfirm',hit.mace.id,hit.epoch);
   if(arenaMode()&&beforeHP>=player.maxHP/2&&player.hp<player.maxHP/2)roomEvent('arenaSupply',hit.id,hit.epoch,arenaState.round);
   player.inv=.5;
@@ -6476,7 +6544,7 @@ function receiveRoomEvent(session,type,args){
     }
   }else if(type==='hurt'&&!won&&currentRoomArea()==='world'){
     const [amount,dx,dz,breakShield,epoch,hitId]=args;
-    if(epoch!==session.epoch||(amount!==1&&amount!==2)||!Number.isFinite(dx)||!Number.isFinite(dz))return;
+    if(epoch!==session.epoch||![1,1.5,2].includes(amount)||!Number.isFinite(dx)||!Number.isFinite(dz))return;
     if(Number.isSafeInteger(hitId)&&tryParry(dx,dz))roomEvent('parry',hitId);
     else bossDamage(amount,dx,dz,breakShield===true);
   }else if(type==='reward'&&[3,8,20].includes(args[0])){
@@ -6558,11 +6626,12 @@ function receiveWorldSnapshot(session,world){
   for(let i=0;i<trialSeals.length;i++)trialSeals[i]||=Boolean(world.seals&(1<<i));
   const activeExpeditions=new Set(world.enemies.filter(Array.isArray).map(row=>row[0]));for(let i=enemies.length-1;i>=0;i--)if(enemies[i].expedition&&!activeExpeditions.has(enemies[i].id))enemies.splice(i,1);
   for(const row of world.enemies){
-    if(!Array.isArray(row)||(row.length!==9&&row.length!==10&&row.length!==11)||!row.every(Number.isFinite))continue;
-    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0]=row,enemy=enemies.find(e=>e.id===id)||ensureExpeditionEnemy(id);
+    if(!Array.isArray(row)||(row.length!==9&&row.length!==10&&row.length!==11&&row.length!==12)||!row.every(Number.isFinite))continue;
+    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0,special=0]=row,enemy=enemies.find(e=>e.id===id)||ensureExpeditionEnemy(id);
     if(!enemy)continue;
+    if(typeof enemyCombatSpec==='function')enemyCombatSpec(enemy);
     enemy.hp=(enemy.expedition?expeditionState.defeated.has(id):session.defeated&(1<<id))?0:hp;
-    enemy.windup=windup;enemy.charge=charge;enemy.hit=hit;enemy.stride=stride;enemy.down=down;enemy.attackMotion=attackMotion;
+    enemy.windup=windup;enemy.charge=charge;enemy.hit=hit;enemy.stride=stride;enemy.down=down;enemy.attackMotion=attackMotion;enemy.special=special===1?'spores':special===2?'charge':null;
     enemy.roomTarget={x,z,angle};
     if(first)Object.assign(enemy,enemy.roomTarget);
   }
@@ -6776,7 +6845,7 @@ function roomPose(){
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing),shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     climbPhase:player.climbPhase||0,climbMoving:Boolean(player.climbMoving),grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
     cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
-    weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),shield:inventory[OFFHAND]?.id==='shield',
+    weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),offhandId:inventory[OFFHAND]?.id??null,shield:inventory[OFFHAND]?.id==='shield',
     armor:armorNames.map(id=>inventory[ITEMS[id].armor]?.id??null),bowPower:bowPower()};
 }
 async function pollRoom(session){
@@ -6911,8 +6980,9 @@ function animateRoomPeer(dt,now){
   peer.grounded=pose.grounded;
   peer.swimming=pose.swimming;peer.cosmetic=pose.cosmetic;peer.gliding=pose.gliding;peer.emote=pose.emote;peer.emoteUntil=pose.emote?time+.25:0;
   advanceGait(peer,Math.hypot(peer.x-oldX,peer.z-oldZ),dt);
-  if((gear[0]?.id??null)!==pose.weapon)gear[0]=pose.weapon?{id:pose.weapon}:null;
-  const offhand=pose.offhand??(pose.shield?'shield':null);
+  const weapon=ITEMS[pose.weaponId]?.kind===pose.weapon?pose.weaponId:pose.weapon;
+  if((gear[0]?.id??null)!==weapon)gear[0]=weapon?{id:weapon}:null;
+  const offhand=ITEMS[pose.offhandId]?.kind===pose.offhand?pose.offhandId:pose.offhand??(pose.shield?'shield':null);
   if((gear[OFFHAND]?.id??null)!==offhand)gear[OFFHAND]=offhand?{id:offhand}:null;
   for(const [i,name] of armorNames.entries()){
     const slot=ITEMS[name].armor,id=pose.armor?.[i];
@@ -7084,7 +7154,7 @@ function hitFromFront(sourceDX,sourceDZ){
 function tryParry(sourceDX,sourceDZ,now=performance.now()){
   if(player.parrySpent||now-player.parryStart>=PARRY_WINDOW_MS||now<player.parryStart||
      !player.shield||player.shieldDisabled>0||itemKind(inventory[OFFHAND]?.id)!=='shield'||!hitFromFront(sourceDX,sourceDZ))return false;
-  player.parrySpent=true;
+  player.parrySpent=true;if(typeof wearShield==='function')wearShield(1);
   burst(player.x,player.y+1,player.z,[.63,.97,1]);
   toast('Perfect parry!');
   return true;
@@ -7103,7 +7173,7 @@ function tickKnockdown(enemy,dt){
   enemy.down=Math.max(0,enemy.down-dt);
   return true;
 }
-function bossDamage(amount,sourceDX,sourceDZ,breakShield=false){if(breakShield&&inventory[OFFHAND]?.id==='shield'){player.shield=false;player.shieldDisabled=3;toast('Shield broken! Dodge for 3 seconds.');}if(player.inv>0||player.dash>0)return;if(!breakShield&&shieldBlocks(sourceDX,sourceDZ)){burst(player.x,1,player.z,[.6,.85,1]);return;}player.hp=Math.max(0,player.hp-armoredDamage(amount));player.inv=1;applyHitKnockback(player,sourceDX,sourceDZ,'jab');updateHUD();if(player.hp===0)finish(false);}
+function bossDamage(amount,sourceDX,sourceDZ,breakShield=false){if(breakShield&&inventory[OFFHAND]?.id==='shield'){player.shield=false;player.shieldDisabled=3;toast('Shield broken! Dodge for 3 seconds.');}if(player.inv>0||player.dash>0)return;if(!breakShield&&shieldBlocks(sourceDX,sourceDZ)){if(typeof wearShield==='function')wearShield(amount);burst(player.x,1,player.z,[.6,.85,1]);return;}player.hp=Math.max(0,player.hp-armoredDamage(amount));if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(amount);player.inv=1;applyHitKnockback(player,sourceDX,sourceDZ,'jab');updateHUD();if(player.hp===0)finish(false);}
 function refreshBossHUD(b){
   document.querySelector('#bossHP').style.width=b.hp/b.maxHP*100+'%';
   const names={normal:'MELEE COMBO · parry or dodge',heavy:'HEAVY SLAM · leave the ring',
@@ -7349,6 +7419,7 @@ function updateWorldCombat(dt){
    e.cd=Math.max(0,e.cd-dt);
    if(e.hp<=0||tickKnockdown(e,dt))continue;
    if(e.variant){updateVariant(e,dt);continue;}
+   const combat=enemyCombatSpec(e);e.attackMotion=Math.max(0,(e.attackMotion||0)-dt);
    const target=nearestCombatPlayer(e);
    if(!target){e.windup=0;continue;}
    const dx=target.x-e.x,dz=target.z-e.z,d=Math.hypot(dx,dz);
@@ -7358,15 +7429,15 @@ function updateWorldCombat(dt){
    if(e.windup>0){
      e.windup=Math.max(0,e.windup-dt);
      if(e.windup===0){
-       e.cd=.8;
+       e.cd=combat.gap;e.attackMotion=.38;
        if(inReach){
-         const outcome=hitWorldPlayer(target,1,-dx,-dz,e);
+         const outcome=hitWorldPlayer(target,combat.damage,-dx,-dz,e);
          if(outcome==='block')move(e,-dx/Math.max(d,.01)*1.5,-dz/Math.max(d,.01)*1.5);
        }
      }
      continue;
    }
-   if(inReach&&e.cd<=0){e.windup=.36;continue;}
+   if(inReach&&e.cd<=0){e.windup=combat.tell;continue;}
    const kind=guardianKinds[e.guardian];
    const pounce=e.guardian==='bloom'&&d<6&&time%2.8<.45;
    const pace=pounce?5.8:kind?.pace||1.85,range=kind?.reach||9;
@@ -7394,7 +7465,7 @@ function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;w
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
- updateMaceBursts(dt);updateWebCut(dt);updateArrows(dt);updatePearls(dt);updateWindCharges(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-crystalFloor(g))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,crystalFloor(g)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All five! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press G to enter the final Sunstone Trial.':'Return to the shrine and press G to place the gems.';}document.querySelector('#region').textContent=explorationRegion()||player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
+ updateMaceBursts(dt);updateBushLeaves();updateWebCut(dt);updateArrows(dt);updatePearls(dt);updateWindCharges(dt);collectMeat();collectCobwebDrops();updateLandmarks();let traveled=Math.hypot(player.x-oldX,player.z-oldZ);advanceGait(player,traveled,dt);player.walkBlend+=((traveled>dt*.1?1:0)-player.walkBlend)*(1-Math.exp(-14*dt));for(let g of gems){if(!g.got&&crystalUnlocked(g)&&Math.hypot(player.x-g.x,player.z-g.z)<1.4&&Math.abs(player.y-crystalFloor(g))<1.8){g.got=true;discover(g.region+' crystal','Restored another shrine lantern.');burst(g.x,crystalFloor(g)+1.5,g.z,[.6,1,.8]);updateHUD();toast(gems.every(g=>g.got)?'All five! The Shrine Guardian has awakened!':g.region+' crystal found!')}}if(!room)updateWorldCombat(dt);if(player.area===shrineTrial){document.querySelector('#objective').textContent='Light the three Sunstone Seals · '+trialSeals.filter(Boolean).length+' / 3';}else if(gems.every(g=>g.got)&&!player.deposited){document.querySelector('#objective').textContent=boss&&boss.active?'Defeat the Shrine Guardian before placing your gems.':Math.hypot(player.x,player.z+26)<2.8?'Press G to enter the final Sunstone Trial.':'Return to the shrine and press G to place the gems.';}document.querySelector('#region').textContent=explorationRegion()||player.area?.name||visibleCave()?.name||(houseAt(player.x,player.z)?houseAt(player.x,player.z).merchant.trade+' · '+houseAt(player.x,player.z).merchant.name:inVillage(player.x,player.z)?village.name:questNear(lookout.x,lookout.z,8)?lookout.name:Math.hypot(player.x,player.z+26)<8?'The Sunstone Shrine':Math.hypot(player.x-pond.x,player.z-pond.z)<9?'Stillwater Hollow':biomeAt(player.x,player.z).name);for(let p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.size?3.8:10)*dt;if(p.size&&p.y<p.floor+.04){p.y=p.floor+.04;p.vy=0;}}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<0)particles.splice(i,1)}
 function smoothTurn(current,target,dt){let delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+delta*(1-Math.exp(-12*dt));}
 const brown=[.66,.43,.23],green=[.19,.4,.22],stone=[.55,.61,.49];
 function rockHeight(x,z){
@@ -7803,13 +7874,14 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
     // forward; draw's local +Z points back, so yaw (without PI) keeps +Y upright.
     draw(model,...point,sx,sy,sz,color,viewYaw,0,material,0,-viewPitch+lean);
   }
-  function heldItem(kind,hx,hy,hz){
-    const piece=(model,x,y,z,sx,sy,sz,color,lean=0)=>part(model,hx+x,hy+y,hz+z,sx,sy,sz,color,lean,['sword','arrow'].includes(kind)?color[0]>color[1]*1.15?2:7:kind==='mace'?7:kind==='bow'||kind==='shield'?2:kind==='potion'||kind==='enderPearl'?9:kind==='meat'?5:HERO_SURFACE);
-    if(kind==='sword'){
+  function heldItem(kind,hx,hy,hz,id=equipment[heldSlot]?.id){
+    const piece=(model,x,y,z,sx,sy,sz,color,lean=0,material=null)=>part(model,hx+x,hy+y,hz+z,sx,sy,sz,color,lean,material??(['sword','arrow'].includes(kind)?color[0]>color[1]*1.15?2:7:kind==='mace'?7:kind==='bow'||kind==='shield'?2:kind==='potion'||kind==='enderPearl'?9:kind==='meat'?5:HERO_SURFACE));
+    if(kind==='stick'){piece(cube,0,.15,.035,.025,.25,.025,[.42,.29,.17],0,2);piece(cube,.04,.20,.035,.06,.025,.025,[.57,.40,.23],0,2);}
+    else if(kind==='sword'){
       piece(cube,0,0,.035,.037,.10,.037,[.37,.28,.19]);
       piece(cube,0,-.10,.035,.048,.025,.048,[.84,.71,.35]);
       piece(cube,0,.09,.035,.145,.035,.045,[.84,.71,.35]);
-      piece(cube,0,.36,.035,.035,.25,.028,equipment[heldSlot]?.id==='sword'?[.68,.47,.26]:[.82,.89,.87]);
+      const data=ITEMS[id]||{};piece(cube,0,.36,.035,.035,.25,.028,data.bladeColor||[.82,.89,.87],0,data.bladeMaterial||7);piece(cube,-.026,.36,.004,.009,.24,.004,data.edgeColor||[.96,.99,1],0,data.bladeMaterial||7);
     }else if(kind==='mace'){
       piece(cube,0,.13,.035,.032,.23,.032,[.25,.57,.65]);
       piece(cube,0,.36,.035,.17,.115,.135,[.52,.65,.75]);
@@ -7868,7 +7940,7 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
   if(offhand){
     const shieldX=-.29+.15*player.shieldPose,shieldZ=.48+.10*player.shieldPose;
     part(sphere,shieldX,-.29,shieldZ,.09,.10,.12,skin);
-    heldItem(offhand,shieldX,-.29,shieldZ);
+    heldItem(offhand,shieldX,-.29,shieldZ,equipment[OFFHAND]?.id);
   }
 }
 function hero(p=player,equipment=inventory,heldSlot=selectedSlot,cap=[.22,.45,.29]){
@@ -7897,13 +7969,13 @@ const calm=walking&&pace<.08&&!active&&p.shieldPose<.1&&visual.hurt<.2&&visual.w
 const happyBob=visual.cheer*Math.max(0,Math.sin(time*5))*.026;
 const bank=defeat>0?0:(walking?step*.027:visual.fall*Math.sin(time*4)*.035)+(calm?Math.sin(time*1.8)*.016:0)+visual.cheer*Math.sin(time*4)*.02;
 const cp=Math.cos(tilt),sp=Math.sin(tilt),cb=Math.cos(bank),sb=Math.sin(bank),swimBob=swim?.037*Math.sin(time*4+gait):0;
-function part(m,x,y,z,sx,sy,sz,c,a=0,roll=0,extraTilt=0){
+function part(m,x,y,z,sx,sy,sz,c,a=0,roll=0,extraTilt=0,material=HERO_SURFACE){
   // Rigid transforms preserve the original potato silhouette and every item's grip.
   const side=x*cb-(y-.9)*sb,lifted=.9+x*sb+(y-.9)*cb;
   const forward=(lifted-.9)*sp+z*cp;
   const height=(lifted-.9)*cp-z*sp+.9;
   draw(m,p.x+(side*co+forward*si)*defeatScale,(height+bob+swimBob+happyBob-crouch-.45)*defeatScale+.45+p.y-defeat*.44,p.z+(-side*si+forward*co)*defeatScale,
-    sx*defeatScale,sy*defeatScale,sz*defeatScale,c,poseAngle+a,0,HERO_SURFACE,roll+bank,tilt+extraTilt);
+    sx*defeatScale,sy*defeatScale,sz*defeatScale,c,poseAngle+a,0,material,roll+bank,tilt+extraTilt);
 }
 function foot(side){
   if(swim){
@@ -7992,8 +8064,9 @@ if(equipped==='mace'){
   part(sphere,handleX+.20,handleY+.65,handleZ+.31,.022,.022,.022,[.88,.73,1]);
 }
 if(equipped==='cobweb')part(cobwebMesh,handleX,handleY-.1,handleZ+.14,.25,.25,.25,[.9,.95,.94]);
+if(equipped==='stick'){part(cube,handleX,handleY+.22,handleZ+.08,.035,.34,.035,[.44,.30,.18],0,0,0,2);part(cube,handleX+.06,handleY+.32,handleZ+.08,.09,.03,.035,[.57,.40,.23],0,0,0,2);}
 if(equipped==='sword'&&(!swim||active)){
-part(cube,handleX+bladeX*bladeCenter,handleY,handleZ+bladeZ*bladeCenter,.065,.06,bladeHalf,equipment[heldSlot]?.id==='sword'?[.68,.47,.26]:[.82,.89,.87],weaponAngle);
+const data=ITEMS[equipment[heldSlot]?.id]||{};part(cube,handleX+bladeX*bladeCenter,handleY,handleZ+bladeZ*bladeCenter,.065,.06,bladeHalf,data.bladeColor||[.82,.89,.87],weaponAngle,0,0,data.bladeMaterial||7);
 part(cube,handleX+bladeX*.17,handleY,handleZ+bladeZ*.17,.23,.08,.06,[.84,.71,.35],weaponAngle);
 }
 part(sphere,handleX,handleY,handleZ,.16,.15,.16,[.82,.63,.41]);
@@ -8021,8 +8094,10 @@ if(equipped==='windCharge'){
 }
 if(offhand==='enderPearl'||offhand==='windCharge')part(sphere,shieldX,shieldY,shieldZ+.14,.15,.15,.15,offhand==='enderPearl'?[.13,.64,.59]:[.78,.94,1]);
 if(offhand==='cobweb')part(cobwebMesh,shieldX,shieldY-.1,shieldZ+.14,.25,.25,.25,[.9,.95,.94]);
+if(offhand==='stick')part(cube,shieldX,shieldY+.18,shieldZ+.08,.035,.30,.035,[.44,.30,.18],0,0,0,2);
 if(offhand==='sword'){
-  part(cube,shieldX,shieldY+.22,shieldZ+.08,.04,.3,.035,[.82,.89,.87]);
+  const data=ITEMS[equipment[OFFHAND]?.id]||{};
+  part(cube,shieldX,shieldY+.22,shieldZ+.08,.04,.3,.035,data.bladeColor||[.82,.89,.87],0,0,0,data.bladeMaterial||7);
   part(cube,shieldX,shieldY+.02,shieldZ+.08,.16,.035,.045,[.84,.71,.35]);
 }
 if(offhand==='mace'){
@@ -8543,7 +8618,7 @@ function drawEnemyVariant(enemy){
   const kind=enemy.variant,angle=enemy.angle,co=Math.cos(angle),si=Math.sin(angle);
   const floor=enemyBase(enemy);
   const drawBody=enemyBodyDraw(enemy,floor,angle);
-  const brace=enemy.windup>0?1-enemy.windup/kind.tell:0;
+  const brace=enemy.windup>0?clamp(1-enemy.windup/(enemy.special?.length ? .85 : kind.tell),0,1):0;
   const pulse=enemy.windup>0?.18+brace*.15:0;
   const color=enemy.hit>0?[1,.22,.19]:blendColor(kind.color,[1,.66,.24],pulse);
   const accent=kind.accent,dark=[.12,.14,.13],ivory=[.87,.82,.63];
@@ -8639,6 +8714,8 @@ function drawEnemyVariant(enemy){
       break;
   }
   if(enemy.expedition){part(sphere,0,kind.height+.08,0,.25,.09,.24,accent,8);if(kind.name.includes('Captain'))for(const side of [-1,1])part(cube,side*.18,kind.height+.23,0,.05,.13,.05,[1,.84,.45],8);}
+  if(enemy.windup>0&&enemy.special==='spores')draw(sphere,enemy.x+Math.sin(angle)*.5,floor+kind.height*.7,enemy.z+Math.cos(angle)*.5,.15+brace*.12,.15+brace*.12,.15+brace*.12,[.72,.48,.75],0,0,8);
+  if(enemy.windup>0&&enemy.special==='charge')for(let i=1;i<=4;i++)draw(sphere,enemy.x+Math.sin(angle)*i*.5,floor+.08,enemy.z+Math.cos(angle)*i*.5,.10,.035,.10,[.96,.66,.30],0,0,8);
   if(enemy.windup>0){
     const radius=kind.attack==='slam'?kind.range:.86;
     draw(rippleRing,enemy.x,enemyBase(enemy)+.06,enemy.z,radius,1,radius,
@@ -8691,7 +8768,7 @@ function drawHealthBars(eye){
   }
   if(!player.area&&!player.caveLayer){
     for(const enemy of enemies){
-      const maxHP=enemy.variant?.hp||guardianKinds[enemy.guardian]?.hp||2;
+      const maxHP=enemy.maxHP||enemy.variant?.hp||guardianKinds[enemy.guardian]?.hp||2;
       drawHealthBar(enemy.x,enemyBase(enemy)+(enemy.variant?.height||1.4)+.4,enemy.z,enemy.hp,maxHP,eye);
     }
     if(boss?.active)drawHealthBar(boss.x,terrainHeight(boss.x,boss.z)+3.95,boss.z,boss.hp,boss.maxHP,eye,2.6);
@@ -8718,7 +8795,7 @@ function drawEffects(){
   for(const a of stuckArrows)if((typeof a.area==='string'?a.area:a.area===arena?'arena':a.area===well?'well':a.area===shrineTrial?'trial':'world')===currentRoomArea())drawArrowModel(a,true);
 for(let p of particles){
   const size=p.size?p.size*Math.sin(Math.PI*.9*Math.max(0,p.life/p.duration)):.065;
-  draw(sphere,p.x,Math.max(.05,p.y),p.z,size,p.size?size*.65:size,size,p.c);
+  draw(p.leaf?cube:sphere,p.x,Math.max(.05,p.y),p.z,size,p.leaf?size*.15:p.size?size*.65:size,size,p.c,p.leaf?p.life*5:0,0,p.leaf?5:null);
 }}
 const rainCanvas=document.querySelector('#weather');
 const rainContext=rainCanvas.getContext('2d');

@@ -4,11 +4,11 @@ const capture=[];let color;
 const c={Math,Float32Array,software:false,HERO_SURFACE:16,OFFHAND:40,inventory:[],selectedSlot:0,yaw:0,pitch:0,
  sphere:{name:'sphere'},cube:{name:'cube'},cobwebMesh:{name:'web'},boundMesh:null,modelMatrix:new Float32Array(16),loc:{},
  surfaceMaterial:()=>16,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),norm:v=>{const n=Math.hypot(...v);return v.map(x=>x/n)},bowPower:()=>c.power,
- itemKind:id=>({steelSword:'sword',longbow:'bow'}[id]||id),
+ itemKind:id=>({steelSword:'sword',stoneSword:'sword',goldSword:'sword',refinedSword:'sword',longbow:'bow'}[id]||id),
  player:{grounded:true,walkPhase:.7,walkBlend:1,swing:0,shieldPose:0},
  gl:{uniformMatrix4fv:(_,__,matrix)=>{c.matrix=Array.from(matrix)},uniform3fv:(_,value)=>{color=value;},uniform1f:()=>{},bindBuffer:()=>{},enableVertexAttribArray:()=>{},disableVertexAttribArray:()=>{},vertexAttribPointer:()=>{},vertexAttrib3f:()=>{},drawElements:()=>capture.push({matrix:c.matrix,color,mesh:c.boundMesh.name})}};
 c.cameraPose=()=>({eye:[10,5,-7],target:[10-Math.sin(c.yaw)*Math.cos(c.pitch),5-Math.sin(c.pitch),-7-Math.cos(c.yaw)*Math.cos(c.pitch)]});
-vm.createContext(c);
+vm.createContext(c);vm.runInContext(html.slice(html.indexOf('const ITEMS={'),html.indexOf('const armorNames=')),c);
 vm.runInContext(html.slice(html.indexOf('function draw('),html.indexOf('function filmColor('))+
  html.slice(html.indexOf('function drawFirstPersonHands('),html.indexOf('function hero('))+';globalThis.render=drawFirstPersonHands;',c);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -33,14 +33,14 @@ function cameraLocal(draws){
 const poses=[{}, {grounded:false,walkBlend:0}, {swing:.08,attackType:'jab'}, {swing:.14,attackType:'punch'}, {swing:.22,attackType:'sweep'}, {swing:.18,attackType:'jab',sprintStrike:true}, {swing:.19,attackType:'mace'}, {shieldPose:1}, {bowDraw:{started:0}}];
 for(const pose of poses){
  Object.assign(c.player,{grounded:true,walkBlend:1,swing:0,attackType:'jab',sprintStrike:false,shieldPose:0,bowDraw:null},pose);c.power=pose.bowDraw?1:0;
- for(const id of ['sword','steelSword','mace','bow','longbow','spawnEgg','cobweb','enderPearl','windCharge','meat','potion','shield','arrow',null]){
+ for(const id of ['stick','sword','stoneSword','steelSword','goldSword','refinedSword','mace','bow','longbow','spawnEgg','cobweb','enderPearl','windCharge','meat','potion','shield','arrow',null]){
   c.yaw=c.pitch=0;const baseline=cameraLocal(frameDraws(id,'shield'));
   for(const [yaw,pitch] of [[.8,-1.52],[2.4,.9],[-1.7,1.52]]){
    c.yaw=yaw;c.pitch=pitch;const actual=cameraLocal(frameDraws(id,'shield'));assert.equal(actual.length,baseline.length);
    actual.forEach((v,i)=>assert(Math.abs(v-baseline[i])<.000005,'item centers and mesh axes share one camera frame: '+id));
   }
  }
- for(const id of ['sword','mace','bow','potion','shield','arrow']){
+ for(const id of ['stick','sword','stoneSword','steelSword','goldSword','refinedSword','mace','bow','potion','shield','arrow']){
   const draws=frameDraws(id),visited=new Set([0]);
   // Every structural part must connect back to the holding hand in every pose.
   for(let pass=0;pass<draws.length;pass++)for(let j=0;j<draws.length;j++)if(!visited.has(j)&&[...visited].some(i=>touches(draws[i],draws[j])))visited.add(j);

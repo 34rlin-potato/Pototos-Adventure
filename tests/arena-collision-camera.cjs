@@ -9,7 +9,7 @@ const c={atlasOpen:false,frontierSkyNear:()=>[],inLauncherInterior:()=>false,rep
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},guestWorld:()=>false,cobwebSpeed:()=>1,burst:()=>{},jumpDust:()=>{},wouldOverlapEnemy:()=>false,webArea:()=> 'arena',
  holdingAimTool:()=>false,houseAt:()=>null,usingWellCamera:()=>false,visibleCave:()=>null,rockHeight:()=>0,pocketFloor:()=>0,
  document:{querySelector:()=>button},toast:s=>calls.push(s),window:{addEventListener:(type,fn)=>{if(type==='keydown')c.keydown=fn;}}};
-vm.createContext(c);vm.runInContext(core+movement+camera+';globalThis.api={arena,arenaObstacles,ARENA_ACTOR_HEIGHT,ARENA_ACTOR_RADIUS,arenaTerrainHeight,arenaSolidAt,arenaFloorHeight,arenaResolveOverlap,arenaVertical,updateArenaMotion,move,cameraPose,clipCameraSegment,toggleCameraPerspective,cameraCollisionBoxes,recoverCameraDistance};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT,R=a.ARENA_ACTOR_RADIUS;
+vm.createContext(c);vm.runInContext(html.slice(html.indexOf('const ITEMS={'),html.indexOf('const armorNames=')),c);vm.runInContext(core+movement+camera+';globalThis.api={arena,arenaObstacles,ARENA_ACTOR_HEIGHT,ARENA_ACTOR_RADIUS,arenaTerrainHeight,arenaSolidAt,arenaFloorHeight,arenaResolveOverlap,arenaVertical,updateArenaMotion,move,cameraPose,clipCameraSegment,toggleCameraPerspective,cameraCollisionBoxes,recoverCameraDistance};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT,R=a.ARENA_ACTOR_RADIUS;
 c.collides=(x,z,p)=>a.arenaSolidAt(x,p.y,z);
 function actor(x,y,z){return {area:a.arena,x,y,z,vy:0,vx:0,vz:0,grounded:false,jumpBuffer:0,cameraLift:y,walkBlend:0,walkPhase:0,shieldPose:0};}
 assert.equal(a.arenaObstacles.length,51,'40 percent fewer blocks');

@@ -1,0 +1,36 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {context:c,api:a,html}=require('./inventory.cjs');
+const slice=(start,end)=>{const i=html.indexOf(start),j=html.indexOf(end,i);assert(i>=0&&j>i,start);return html.slice(i,j)};
+vm.runInContext('globalThis.gear={ITEMS,SWORD_TIERS,stack,wearEquipment,equipmentCondition,stackMarkup,wearHeldFromDamage,wearShield};',c);
+const g=c.gear,items=a.inventory;c.player={hp:10,attackCD:0,shield:true,shieldPose:1};a.resetInventory();items.fill(null);a.setOpen(true);a.setHover(9);
+assert.equal(g.ITEMS.stick.kind,'stick');assert.equal(new Set(g.SWORD_TIERS.map(t=>g.ITEMS[t.id].art)).size,5);assert.equal(new Set(g.SWORD_TIERS.map(t=>JSON.stringify(g.ITEMS[t.id].bladeColor))).size,5);
+assert(g.ITEMS.sword.maxDurability>g.ITEMS.shield.maxDurability&&g.ITEMS.shield.maxDurability>g.ITEMS.mace.maxDurability&&g.ITEMS.mace.maxDurability>g.ITEMS.bow.maxDurability);
+for(const tier of g.SWORD_TIERS)assert.equal(g.stack(tier.id).durability,tier.durability);
+items[9]=g.stack('stoneSword',1,{durability:7});items[10]=g.stack('stoneSword',1,{durability:99});items[11]=g.stack('bow',1,{durability:2});
+a.inventoryTransaction(a.sortBackpack);assert.deepEqual(Array.from(items.filter(i=>i?.id==='stoneSword'),i=>i.durability).sort((x,y)=>x-y),[7,99]);a.undoInventory();assert.equal(items[9].durability,7);
+a.inventoryTransaction(()=>a.quickMove(9));assert.equal(items[0].durability,7);a.inventoryTransaction(()=>a.clickSlot(0));a.inventoryTransaction(()=>a.clickSlot(15));assert.equal(items[15].durability,7);
+a.inventoryTransaction(()=>a.swapInventorySlots(15,40));assert.equal(items[40].durability,7);a.inventoryTransaction(()=>a.swapInventorySlots(40,0));
+g.wearEquipment(0,2);assert.equal(items[0].durability,5);assert.equal(a.state().history,0);a.undoInventory();assert.equal(items[0].durability,5,'undo never repairs gear');assert(g.stackMarkup(items[0]).includes('gear-cracks'));
+c.player.bowDraw={slot:0};g.wearEquipment(0,5);assert.equal(items[0],null);assert.equal(c.player.bowDraw,null);assert(c.player.attackCD>=.25);
+items[40]=g.stack('shield',1,{durability:1});g.wearShield();assert.equal(items[40],null);assert.equal(c.player.shield,false);assert.equal(c.player.shieldPose,0);
+items[0]=g.stack('sword');Object.assign(c,{armoredDamage:x=>x,shieldBlocks:()=>false,applyHitKnockback:()=>{},updateHUD:()=>{},finish:()=>{}});Object.assign(c.player,{inv:0,dash:0,hp:10});
+vm.runInContext(slice('function bossDamage(','function updateBoss('),c);c.bossDamage(2,0,1);assert.equal(items[0].durability,118);assert.equal(c.player.hp,8);
+// Gradual particles, biome matching and authoritative loot use the production resource path.
+const {context:b}=require('./survival-progression.cjs');b.resetSurvival();b.inventory=Array(41).fill(null);b.player={x:0,y:0,z:3,area:null};b.room=null;b.worldTime=0;b.particles=[];
+const bush=b.survivalBushes(0,3,8).find(q=>q.id==='starter:0');assert(b.harvestSurvivalBush(bush,b.player));b.updateBushLeaves();assert(b.particles.length>0&&b.particles.length<10);b.worldTime=.3;b.updateBushLeaves();assert.equal(b.particles.length,10);assert(b.particles.every(p=>p.leaf&&p.c.every(v=>v>=.12&&v<=.56)));
+assert.equal(b.bushState(bush).hp,2);assert.equal(b.itemCount('stick'),0);b.harvestSurvivalBush(bush,b.player);b.harvestSurvivalBush(bush,b.player);assert.equal(b.itemCount('stick'),2);
+b.receiveSurvivalSnapshot({loot:[['test','refinedSword',0,0,3,false,19]]});assert.equal(b.state.loot.get('test').durability,19);assert.equal(b.survivalSnapshot().loot.find(row=>row[0]==='test')[6],19);
+// Receiving the same sword grant twice cannot duplicate loot or reset its condition.
+b.inventory=Array(41).fill(null);b.stack=(id,count,details)=>({...g.stack(id,count,details)});const guest={seat:'guest',epoch:3};b.receiveSurvivalEvent(guest,'survivalGrant',['condition-test','goldSword',1,3,27]);b.receiveSurvivalEvent(guest,'survivalGrant',['condition-test','goldSword',1,3,27]);assert.equal(b.itemCount('goldSword'),1);assert.equal(b.inventory.find(i=>i?.id==='goldSword').durability,27);
+// Real AI windups, projectile vectors and charge motion.
+const ai={Math,Number,SHRINE_BOSS_ID:30,room:null,player:{x:0,z:5,y:0},enemyShots:[],nextProjectileId:0,enemyBase:()=>0,variantSafeZone:()=>false,meleeSightClear:()=>true,smoothTurn:(a,b)=>b,variantCanHit:()=>true,hitWorldPlayer:()=>ai.hits++,hits:0,moveVariant:(e,x,z)=>{e.x+=x;e.z+=z}};vm.createContext(ai);vm.runInContext(slice('function fireVariantVolley(','function enemyDifficulty(')+slice('function enemyDifficulty(','const reflectedShotColor='),ai);
+function foe(shape,level=3){return {id:1,level,x:0,z:0,hp:3,angle:0,cd:0,hit:0,windup:0,charge:0,variant:{shape,hp:3,pace:2.2,reach:10,height:1,accent:[.6,.3,.8]}};}
+for(const [level,id] of [[1,'sword'],[2,'sword'],[3,'stoneSword'],[4,'steelSword'],[5,'goldSword'],[6,'refinedSword']]){const e=foe('mushroom',level);assert.equal(ai.enemyCombatSpec(e).id,id);const hp=e.hp;ai.enemyCombatSpec(e);assert.equal(e.hp,hp,'preparing gear is idempotent');}
+const mushroom=foe('mushroom');ai.updateVariant(mushroom,.01);assert.equal(mushroom.special,'spores');assert(mushroom.windup>=.8);assert.equal(ai.enemyShots.length,0);ai.updateVariant(mushroom,.9);assert.equal(ai.enemyShots.length,3);assert(mushroom.secondaryCD>0);assert(ai.enemyShots.every(s=>[s.vx,s.vy,s.vz].every(Number.isFinite)));
+mushroom.recovery=0;mushroom.cd=0;ai.updateVariant(mushroom,.1);assert(!mushroom.special,'cooldown prevents another volley');
+const cabbage=foe('sprout',1);ai.updateVariant(cabbage,.01);assert.equal(cabbage.special,'charge');assert(cabbage.windup>=.75);ai.updateVariant(cabbage,.81);assert(cabbage.charge>0);const z=cabbage.z;ai.updateVariant(cabbage,.1);assert(cabbage.z>z,'charge physically travels');ai.moveVariant=()=>{};ai.updateVariant(cabbage,.1);assert.equal(cabbage.charge,0);assert.equal(cabbage.special,null);assert(cabbage.recovery>0,'blocked charge stops with recovery');
+const close=foe('mushroom');ai.player.z=1;ai.updateVariant(close,.01);assert(close.windup>0&&!close.special,'sword attack at close range');ai.updateVariant(close,1);assert.equal(ai.hits,1);
+ai.player.z=5;ai.meleeSightClear=()=>false;const hidden=foe('mushroom');ai.updateVariant(hidden,.01);assert(!hidden.special,'secondary requires sight');
+const server=fs.readFileSync(require('node:path').join(__dirname,'../server/rooms.mjs'),'utf8'),relay={};vm.createContext(relay);vm.runInContext(server.slice(server.indexOf('function validPose('),server.indexOf('function validCandidates('))+';globalThis.clean=validPose;',relay);
+for(const t of g.SWORD_TIERS){const clean=relay.clean({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,weapon:'sword',weaponId:t.id,offhand:'sword',offhandId:t.id});assert.equal(clean.weaponId,t.id);assert.equal(clean.offhandId,t.id);}assert.equal(relay.clean({x:0,y:0,z:0,angle:0,walkPhase:0,walkBlend:0,shieldPose:0,swing:0,weapon:'stick'}).weapon,'stick');
+console.log('PASS: distinct gear tiers, condition-preserving move/carry/sort/offhand/undo/loot, damage wear and breakage, gradual biome leaves, once-only condition grants, level weapons, telegraphed spores / charges, collision recovery and relay tier visuals.');
