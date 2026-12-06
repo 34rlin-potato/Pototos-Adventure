@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 const slice=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert(start>=0&&end>start,a+' -> '+b);return html.slice(start,end);};
 let clock=10000,events=[],blocked=false,parried=false,clear=true;
-const c={Math,Map,performance:{now:()=>clock},started:true,paused:false,won:false,keys:{},webCut:{held:false},selectedSlot:0,inventory:[],player:{},room:null,peer:null,mode:'world',worldTime:100,enemies:[],boss:null,arenaCreatures:[],arenaState:{round:1},OFFHAND:40,
+const c={arena:{},Math,Map,performance:{now:()=>clock},started:true,paused:false,won:false,keys:{},webCut:{held:false},selectedSlot:0,inventory:[],player:{},room:null,peer:null,mode:'world',worldTime:100,enemies:[],boss:null,arenaCreatures:[],arenaState:{round:1},OFFHAND:40,
  ITEMS:{sword:{damage:1},meat:{}},itemKind:id=>id,arenaMode:()=>c.mode==='arena',arenaFighting:()=>true,currentRoomArea:()=>c.mode,
  combatPartner:()=>c.room?.bot?c.room.ai:c.peer,guestWorld:()=>Boolean(c.guest),enemyBase:()=>0,move:(p,x,z)=>{p.x+=x;p.z+=z},
  inPond:()=>false,huntWildlife:()=>{},attackSquad:()=>{},arenaSightClear:()=>clear,burst:()=>{},updateHUD:()=>{},recordPotatoKill:()=>{},recordPotatoHit:()=>{},

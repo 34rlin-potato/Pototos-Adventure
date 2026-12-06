@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/index.ht
 const code=html.slice(html.indexOf('const COMBAT='),html.indexOf('function hitEnemy('));
 let sent=[],pushes=[];
 const p={x:0,y:0,z:0,angle:0,sprint:true,grounded:true,swimming:false,shield:false,pvpStun:0,vx:0,vz:9,attackCD:0,sweepCD:0,inv:0,dash:0,hp:5,maxHP:5};
-const c={Math,performance,console,player:p,keys:{w:true},started:true,paused:false,won:false,room:{bot:true,eventId:0,epoch:1},inventory:[{id:'sword'}],selectedSlot:0,ITEMS:{sword:{damage:1}},boss:null,enemies:[{x:0,y:0,z:2,hp:5}],
+const c={arena:{},Math,performance,console,player:p,keys:{w:true},started:true,paused:false,won:false,room:{bot:true,eventId:0,epoch:1},inventory:[{id:'sword'}],selectedSlot:0,ITEMS:{sword:{damage:1}},boss:null,enemies:[{x:0,y:0,z:2,hp:5}],
  arenaMode:()=>true,arenaFighting:()=>true,inPond:()=>false,huntWildlife:()=>{},attackPartner:()=>sent.push({sprint:p.sprintStrike}),attackArenaCreatures:()=>{},enemyBase:()=>0,hitEnemy:(e,dx,dz,kb)=>pushes.push(kb),
  move:(a,dx,dz)=>{a.x+=dx;a.z+=dz;},updateHUD:()=>{},tryParry:()=>false,shieldBlocks:()=>false,armoredDamage:n=>n,roomEvent:()=>{},burst:()=>{},arenaSightClear:()=>true,currentRoomArea:()=> 'arena'};
 vm.createContext(c);vm.runInContext(code+';globalThis.api={attack,isSprintStrike,applyHitKnockback,updateHitKnockback};',c);const a=c.api;

@@ -4,6 +4,14 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Survival adventure update
+
+New open-world adventures start with empty hands, no equipment and zero coins; arena kits remain separate. Punch leafy bushes three times to gather two sticks. Bushes regrow after three minutes. Open inventory with E and craft a Wooden Sword from four sticks. Sticks cost 1 coin at the swordsmith; an Iron Sword costs 48. Ordinary hostile creatures now carry swords and use close melee attacks. Defeated enemies drop their equipped sword once; approach and press G to collect it. A full pack leaves the sword on the ground.
+
+Sword clicks always slash forward. Spin attacks are disabled in input, damage validation, bot choices, rendering and the relay. Rising or falling melee attacks deal 1.5× damage while clear of the ground, with a red hit flash and bright sparks. Swimming, climbing, gliding and shield use cannot produce criticals. Multiplayer validates criticals against the attacker's pose, and bush / loot rewards are awarded by the host with duplicate protection.
+
+Scenery exclusion includes whole tree crowns and boulders plus roof, porch and doorway approaches. Pruning also updates rock collision cells. The windmill has a visible extended axle and an elevated rotor beyond the porch and fully open door; tests sweep the real blade mesh through 360 degrees. Generated wall shells and their attached parts share consistent rotation and scale.
+
 ## Single-player arrow freeze fix
 
 The shared arrow hit check now safely handles single-player sessions without a multiplayer room. Previously its default seat lookup threw before the arena guard ran, stopping the animation loop as soon as a flying arrow reached the check. Bow charge, movement inheritance, damage and arena summon ownership stay intact. `tests/arrow-lifecycle.cjs` covers repeated firing through flight, drawing and landing, plus world enemy hits, pocket/co-op mode isolation and arena ownership.

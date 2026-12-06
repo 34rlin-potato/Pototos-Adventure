@@ -12,8 +12,10 @@
 
 - Keep meat in hotbar slot 5 (Z) and wind charges in slot 6 (V) in both starter and arena kits.
 
-- Dash cooldown is 0.3 seconds and can recharge midair. Projectiles inherit the shooter's movement; arrow damage uses movement speed at release. Keep the spin attack radius at 2.2 world units.
+- Dash cooldown is 0.3 seconds and can recharge midair. Projectiles inherit the shooter's movement; arrow damage uses movement speed at release. Spin attacks have been removed at the user's request. Keep swords as directional slashes with airborne critical hits.
 
 - F swaps main hand / offhand during play and the hovered slot / offhand in inventory. G uses the former eat/interact action; H still uses food/healing. Inside inventory, 1–9 swap the hovered item with that hotbar slot; Z/V/R/C/X only select their matching slots.
 
 - Round endings play a fall-over and disappearance animation, fade fully to black, then show You Win / You Lose with Play again and Return to menu. Keep online rematch waiting visible until both players are ready.
+
+- New open-world adventures start empty with zero coins. Preserve arena kits. Bushes provide sticks; four sticks craft a wooden sword. Stick price is 1 coin; iron swords cost 48. Enemy sword drops require G pickup and must be awarded only once.

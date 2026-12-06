@@ -53,8 +53,9 @@ function validPose(pose) {
   clean.dashing = Boolean(pose.dashing);
   clean.grounded = Boolean(pose.grounded);
   clean.swimming = Boolean(pose.swimming);
-  clean.attackType = ['sweep', 'backstab', 'mace', 'punch'].includes(pose.attackType) ? pose.attackType : 'jab';
+  clean.attackType = ['backstab', 'mace', 'punch'].includes(pose.attackType) ? pose.attackType : 'jab';
   clean.sprintStrike = pose.sprintStrike === true;
+  clean.weaponId = ['sword','steelSword'].includes(pose.weaponId) ? pose.weaponId : null;
   clean.weapon = ['sword', 'mace', 'bow', 'meat', 'potion', 'cobweb', 'enderPearl', 'windCharge', 'spawnEgg'].includes(pose.weapon) ? pose.weapon : null;
   clean.offhand = ['shield','sword','mace','bow','meat','potion','cobweb','enderPearl','windCharge','spawnEgg','arrow','helmet','chest','legs','boots'].includes(pose.offhand) ? pose.offhand : pose.shield ? 'shield' : null;
   clean.shield = clean.offhand === 'shield';

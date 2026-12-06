@@ -42,9 +42,9 @@ reset([10,-20,0]);a.returnPlayerArrow({id:7,damage:3});assert.equal(c.arrows[0].
 reset();c.player.y=0;c.room={seat:'host',epoch:1,latestPose:{x:0,y:0,z:0,alive:true,area:'world'}};c.enemies=[{id:1,x:0,y:0,z:3,hp:10}];
 a.receiveRoomEvent(c.room,'hit',[1,2.5,'arrow',0,.8,3,0]);assert.equal(c.enemies[0].hp,7.5);
 a.receiveRoomEvent(c.room,'hit',[1,1,'sweep',0,0,0,0]);assert.equal(c.enemies[0].hp,7.5,'remote sweep misses beyond 2.2 units');
-c.enemies[0].z=2;a.receiveRoomEvent(c.room,'hit',[1,1,'sweep',0,0,0,0]);assert.equal(c.enemies[0].hp,6.5);
-for(const facing of [0,1,3]){assert(a.swordReaches('sweep',facing,2.1,0));assert(!a.swordReaches('sweep',facing,2.3,0));}
-assert(html.includes('Math.sin(a)*COMBAT.sweepRange*.96'),'sweep visual matches its real range');
+c.enemies[0].z=2;a.receiveRoomEvent(c.room,'hit',[1,1,'sweep',0,0,0,0]);assert.equal(c.enemies[0].hp,7.5,'remote spin attacks are rejected at any radius');
+for(const facing of [0,1,3]){assert(!a.swordReaches('sweep',facing,2.1,0),'spin attacks are disabled');assert(!a.swordReaches('sweep',facing,2.3,0));}
+assert(html.includes("function spaceAttack(){return attack('jab');}"),'double clicks remain slashes');
 // Bot arrows use the same velocity and damage; a parry keeps the incoming damage.
 reset();c.room={level:'easy',remoteArrows:[],ai:{x:0,y:0,z:0,angle:0,vx:15,vy:-10,vz:0,sensed:{x:0,y:0,z:20,vx:0,vz:0}}};
 a.fireBotArrow(1);const shot=c.room.remoteArrows.at(-1);assert.equal(shot.vx,15);assert.equal(shot.damage,2);
@@ -54,4 +54,4 @@ for(const id of ['windCharge','enderPearl']){
  reset([0,0,0],'sword');c.inventory[40]={id,count:3};a.useOffhand();assert.equal(c.consumedSlot,40);assert.equal(c.inventory[0].id,'sword');assert.equal(c.selectedSlot,0);
  assert.equal(id==='windCharge'?c.windCharges.length:c.pearls.length,1);
 }
-console.log('PASS: three-axis projectile inheritance, falling pearl arrives before player, speed-based arrow damage captured at firing, capped PvP/world damage and reflection, bot parity, and 2.2-unit sweep hit/visual radius.');
+console.log('PASS: three-axis projectile inheritance, falling pearl arrives before player, speed-based arrow damage captured at firing, capped PvP/world damage and reflection, bot parity, and rejection of removed spin attacks.');
