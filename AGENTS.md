@@ -27,3 +27,5 @@
 - Do not restore rock latch / shelf geometry or invisible rock grip support. Rocks up to half the 1.55-unit body height (0.775) must remain walkable without grabbing or low clambering. Gentle slopes must not trigger climbing or mantles. Keep the nearby W + Space grab hint hidden.
 
 - Keep both player hands as simple warm tan spheres in all views and actions. Do not restore fingers, knuckles, thumbs or block arms. Item grips stay attached; climbing / slip poses and emotes move the existing two hands.
+
+- Top-of-climb transitions must use a supported, swept climb-over and finish stably grounded. Suspend walking during the move and prevent already-held W from instantly walking off the top; release / a new direction / jump resumes control. Rock support must agree with body collision, and tree tops must support feet. Preserve measured climb pitch and bounded multiplayer mantle poses; 45-degree hills stay normal walking with consistent surface travel speed.

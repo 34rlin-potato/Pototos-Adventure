@@ -28,6 +28,16 @@ Enemy levels 1–2 carry wood, 3 stone, 4 iron, 5 gold and 6+ tempered steel. He
 
 `tests/gear-bush-ai.cjs` covers item condition conservation, breakage, enemy damage wear, condition-aware loot and duplicate grants, progressive biome foliage, level gear, secondary windups / cooldowns / collision recovery and relay tier validation. The hand-model tests include sticks and every sword tier at extreme camera angles.
 
+## Surface angles and stable climb-over
+
+Vertical pairs of body contacts measure a surface normal and inclination: flat walls produce 90 degrees, while curved / sloping faces retain their measured angle. The climbing body pose follows that pitch; sphere hands and feet keep their alternating reach. A climb-over has its own pull-up and stand motion, including first-person hand placement. Multiplayer includes bounded pitch, mantle phase and progress.
+
+Top transitions search for a supported, clear landing, raise the body before moving across the lip, then finish grounded. Walking input is suspended throughout that move. Continuing to hold W does not immediately walk off the newly reached top: releasing W, choosing another direction or jumping resumes normal control. Rocks use the same rounded body-clearance surface for support and collision, and tree trunks supply actual top support. This prevents overlap correction from shoving the player away after landing. Missing or unsafe destinations do not start a blind climb-over.
+
+Uphill and downhill ground movement follows surface path length, so a 45-degree incline does not increase travel speed. Gentle slopes remain walking surfaces, and small rocks retain automatic steps without grip hints or rock latches.
+
+`tests/climb-mantle.cjs` exercises the real move / traversal / vertical update pipeline at 30/60/144 FPS, followed by continued W input on the top, plus release-to-move, 60/70/90-degree normals, 45-degree uphill / downhill speed and network pose limits.
+
 ## Climb-anywhere movement and rain slips
 
 Rock latch meshes and their invisible shelf support have been removed. Rocks up to half the 1.55-unit player body height (0.775 units) use rounded collision-aware foot support and automatic steps. They do not trigger a grip or low clamber. Ordinary steps keep their 0.5-unit limit. Climbing acquisition requires a steep face that continues above foot height; gentle ground inclines and small stones are rejected. Low clambers require a real solid obstruction instead of merely a higher terrain sample. The nearby W + Space reminder is removed, while the existing controls still work.

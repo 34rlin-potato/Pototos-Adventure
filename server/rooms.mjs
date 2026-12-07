@@ -42,6 +42,9 @@ function validPose(pose) {
   clean.inv = Number.isFinite(pose.inv) ? Math.max(0,Math.min(1,pose.inv)) : 0;
   clean.landing = Number.isFinite(pose.landing) ? Math.max(0,Math.min(1,pose.landing)) : 0;
   clean.climbing = Boolean(pose.climbing);
+  clean.climbPitch = Number.isFinite(pose.climbPitch) ? Math.max(-.3,Math.min(.7,pose.climbPitch)) : 0;
+  clean.mantling = Boolean(pose.mantling);
+  clean.mantleProgress = Number.isFinite(pose.mantleProgress) ? Math.max(0,Math.min(1,pose.mantleProgress)) : 0;
   clean.climbPhase = Number.isFinite(pose.climbPhase) ? Math.max(0, Math.min(100000, pose.climbPhase)) : 0;
   clean.climbMoving = Boolean(pose.climbMoving);
   clean.climbSlip = Number.isFinite(pose.climbSlip) ? Math.max(0,Math.min(.34,pose.climbSlip)) : 0;

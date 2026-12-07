@@ -4248,21 +4248,21 @@ function naturalRockSolid(x,y,z,height=1.55,pad=.35){
  }return false;
 }
 // Small rocks use the same rounded body clearance as collision, including the leading edge.
-function smallRockWalkSurface(r,x,z){
- if(r.s>NATURAL_CLIMB.rockStep+1e-7)return -Infinity;
+function rockBodySupport(r,x,z){
  const floor=terrainHeight(r.x,r.z),pad=.35,radius=rockClimbRadius(r,r.s*.35),inside=rad=>((x-r.x)/(rad+pad))**2+((z-r.z)/(rad*.8+pad))**2<1;
  if(!inside(radius))return -Infinity;
  let lo=0,hi=r.s;for(let i=0;i<10;i++){const y=(lo+hi)/2,rad=rockClimbRadius(r,Math.max(y+.04,Math.min(y+1.51,r.s*.35)));if(y<r.s-.035&&inside(rad))lo=y;else hi=y;}
  return floor+Math.min(r.s+.006,hi+.04);
 }
+function smallRockWalkSurface(r,x,z){return r.s<=NATURAL_CLIMB.rockStep+1e-7?rockBodySupport(r,x,z):-Infinity;}
 function naturalSmallRockSupport(x,z,actor=player){let h=-Infinity;for(const r of naturalRocksNear(x,z,1)){const y=smallRockWalkSurface(r,x,z);if(y<=actor.y+NATURAL_CLIMB.rockStep+.01)h=Math.max(h,y);}return h;}
 function naturalRockSupport(x,z,actor=player){let h=naturalSmallRockSupport(x,z,actor);
  for(const r of naturalRocksNear(x,z,1)){
   if(r.s<=NATURAL_CLIMB.rockStep)continue;
-  const d=((x-r.x)/r.s)**2+((z-r.z)/(r.s*.8))**2;if(d>=1)continue;
-  const y=terrainHeight(r.x,r.z)+r.s*(.35+.65*Math.sqrt(1-d));if(y<=actor.y+.5)h=Math.max(h,y);
+  const y=rockBodySupport(r,x,z);if(y<=actor.y+.5)h=Math.max(h,y);
  }return h;
 }
+function naturalTreeTopSupport(x,z,feet){let h=-Infinity;for(const t of naturalTreesNear(x,z,1)){const y=terrainHeight(t.x,t.z)+treeTrunkHeight(t);if(y<=feet+.1&&Math.hypot(x-t.x,z-t.z)<t.s*.3+.2)h=Math.max(h,y);}return h;}
 function naturalGripSupport(x,z,feet){let h=-Infinity;
  for(const [list,kind] of [[naturalTreesNear(x,z,2),'tree']])for(const source of list)for(const g of naturalGrips(source,kind)){
   const top=g.y+.08;if(top<=feet+.09&&Math.abs(x-g.x)<g.w+.22&&Math.abs(z-g.z)<g.d+.22)h=Math.max(h,top);
@@ -4288,7 +4288,8 @@ function climbSurfaceContact(origin,angle,limit=1.1,estimate=true){
  // Neighboring rays estimate the surface normal, including curved rocks and round trunks.
  const tx=-dz,tz=dx,side=.12,left=climbSurfaceRay({...origin,x:origin.x-tx*side,z:origin.z-tz*side},dx,dz,limit),right=climbSurfaceRay({...origin,x:origin.x+tx*side,z:origin.z+tz*side},dx,dz,limit);
  let nx=-dx,nz=-dz;if(left&&right){const ax=right.x-left.x,az=right.z-left.z,n=Math.hypot(ax,az);if(n>.02){nx=-az/n;nz=ax/n;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz;}if(nx*dx+nz*dz>-.3){nx=-dx;nz=-dz;}}}
- return {...center,nx,nz,angle:Math.atan2(nx,nz)};
+ const outside={...origin,x:origin.x+nx*.35,z:origin.z+nz*.35},base=climbSurfaceRay(outside,-nx,-nz,1.95),above=climbSurfaceRay({...outside,y:origin.y+.18},-nx,-nz,1.95),gradient=base&&above?(above.distance-base.distance)/.18:0,normalScale=1/Math.hypot(1,gradient),incline=Math.atan2(1,gradient);
+ return {...center,nx,nz,ny:gradient*normalScale,normal:[nx*normalScale,gradient*normalScale,nz*normalScale],incline,angle:Math.atan2(nx,nz)};
 }
 function naturalClimbCandidate(precise=false){
  if(player.swimming||player.gliding||player.shield||player.pvpStun>0||(player.climbDetach||0)>0||typeof skyFlight!=='undefined'&&skyFlight||player.area===arena&&typeof arenaFighting==='function'&&!arenaFighting())return null;
@@ -4300,7 +4301,7 @@ function naturalClimbCandidate(precise=false){
  return {kind:'surface',angle:contact.angle,contact,area:player.area,cave:player.caveLayer,reach:contact.distance};
 }
 function startNaturalClimb(){const c=naturalClimbCandidate(true);if(!c)return false;
- player.climbing={...c,natural:true,blocked:0,attaching:true,rainClock:0,slips:0};player.climbPhase=0;player.climbMoving=false;player.climbSlip=0;player.climbSlipStyle=0;player.grounded=false;player.gliding=false;player.mantle=null;player.bowDraw=null;player.shield=false;player.swing=0;player.dash=0;player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.fallPeak=player.y;player.angle=c.angle+Math.PI;
+ player.climbing={...c,natural:true,blocked:0,attaching:true,rainClock:0,slips:0};player.climbPhase=0;player.climbPitch=Math.max(-.3,Math.min(.7,Math.PI/2-(c.contact.incline??Math.PI/2)));player.climbMoving=false;player.climbSlip=0;player.climbSlipStyle=0;player.grounded=false;player.gliding=false;player.mantle=null;player.bowDraw=null;player.shield=false;player.swing=0;player.dash=0;player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.fallPeak=player.y;player.angle=c.angle+Math.PI;
  return true;
 }
 function detachNaturalClimb(jump=false){const c=player.climbing;if(!c?.natural)return false;
@@ -4320,13 +4321,17 @@ function climbSupportRay(origin,limit=1.3){
  return null;
 }
 function surfaceClimbLanding(state){
- const nx=Math.sin(state.angle),nz=Math.cos(state.angle);
- for(const advance of [.48,.72,.96]){const x=player.x-nx*advance,z=player.z-nz*advance,y=climbSupportRay({...player,x,z,y:player.y+.62},1.0);
-  if(y===null||y<player.y-.18||y>player.y+.65||climbBodyBlocked({...player,x,y,z}))continue;
-  // Headroom at the take-off position is checked too, not only at the destination.
-  if(!sweepNaturalBody(player,{x:player.x,y:Math.max(player.y,y),z:player.z}))continue;
-  player.mantle={x,y,z,sx:player.x,sy:player.y,sz:player.z,t:0,duration:.68};detachNaturalClimb(false);return true;
- }return false;
+ const nx=Math.sin(state.angle),nz=Math.cos(state.angle),choices=[];
+ for(const advance of [.48,.72,.96,1.2]){const x=player.x-nx*advance,z=player.z-nz*advance,ray=climbSupportRay({...player,x,z,y:player.y+1.1},1.65);if(ray===null)continue;
+  const support=typeof supportHeight==='function'?supportHeight(x,z,{...player,y:Math.max(ray,player.y)+.4}):ray-.04;
+  if(!Number.isFinite(support)||Math.abs(support-ray)>.4)continue;const y=support+.04;
+  if(y<player.y-.2||y>player.y+1.1||climbBodyBlocked({...player,x,y,z})||!sweepNaturalBody(player,{x:player.x,y:Math.max(player.y,y),z:player.z}))continue;
+  choices.push({x,y,z,advance});
+ }
+ if(!choices.length)return false;
+ // Prefer a position fully over the lip, while narrow poles still have a valid center landing.
+ const landing=choices.reduce((best,q)=>Math.abs(q.advance-.72)<Math.abs(best.advance-.72)?q:best);
+ player.mantle={...landing,sx:player.x,sy:player.y,sz:player.z,t:0,duration:Math.max(.8,landing.advance*1.25),surface:true,grip:{...state}};detachNaturalClimb(false);player.vx=player.vz=player.vy=0;player.jumpBuffer=0;return true;
 }
 function climbRainExposed(){
  if(typeof weather==='undefined'||weather!=='Rain'||player.area||player.caveLayer)return false;
@@ -4343,7 +4348,7 @@ function naturalClimbStep(dt){const state=player.climbing;if(!state?.natural)ret
  state.exposureAge=(state.exposureAge||0)-dt;if(state.exposureAge<=0){state.exposed=climbRainExposed();state.exposureAge=.15;}
  const wet=typeof weather!=='undefined'&&weather==='Rain'&&state.exposed;if(wet){state.rainClock+=dt;if(state.rainClock>=2){state.rainClock-=2;player.climbSlip=.34;player.climbSlipStyle=state.slips++%3;climbSlipSplash();}}
  else{state.rainClock=0;player.climbSlip=0;}
- const slipTime=Math.min(dt,player.climbSlip||0),input=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),rise=input*NATURAL_CLIMB.speed*(dt-slipTime)-2.8*slipTime;
+ const slipTime=Math.min(dt,player.climbSlip||0),input=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),rise=(input*NATURAL_CLIMB.speed*(dt-slipTime)-2.8*slipTime)*Math.cos(player.climbPitch||0);
  player.climbSlip=Math.max(0,(player.climbSlip||0)-dt);
  const old={x:player.x,y:player.y,z:player.z},normal={x:Math.sin(state.angle),z:Math.cos(state.angle)},y=old.y+(state.attaching?0:rise);
  const origin={...player,x:old.x+normal.x*.38,y,z:old.z+normal.z*.38};
@@ -4351,13 +4356,16 @@ function naturalClimbStep(dt){const state=player.climbing;if(!state?.natural)ret
  let contact=climbSurfaceContact(origin,state.angle,1.75,estimate);
  if(!contact){
   if(input>0&&surfaceClimbLanding(state))return true;
+  const previousContact=climbSurfaceContact({...player,x:old.x+normal.x*.38,z:old.z+normal.z*.38},state.angle,1.75,false);
+  if(previousContact&&input>=0){state.edgeHold=true;player.climbMoving=false;player.vx=player.vy=player.vz=0;player.jumpBuffer=0;return true;}
   detachNaturalClimb(false);return false;
  }
+ state.edgeHold=false;
  const anchor={x:contact.x+contact.nx*.045,z:contact.z+contact.nz*.045},distance=Math.hypot(anchor.x-old.x,anchor.z-old.z),blend=distance?Math.min(1,NATURAL_CLIMB.sideSpeed*dt/distance):1,next={x:old.x+(anchor.x-old.x)*blend,y,z:old.z+(anchor.z-old.z)*blend};
  // Settle into contact smoothly before climbing across an initial reach gap.
  if(state.attaching&&distance<=.10)state.attaching=false;
  if(!sweepNaturalBody(old,next)){state.blocked+=dt;player.climbMoving=false;if(state.blocked>.22)detachNaturalClimb(false);return true;}
- state.blocked=0;state.reach=Math.hypot(anchor.x-next.x,anchor.z-next.z);state.angle=contact.angle;state.contact=contact;
+ state.blocked=0;state.reach=Math.hypot(anchor.x-next.x,anchor.z-next.z);state.angle=contact.angle;state.contact=contact;if(estimate){const pitch=Math.max(-.3,Math.min(.7,Math.PI/2-(contact.incline??Math.PI/2)));player.climbPitch=(player.climbPitch||0)+(pitch-(player.climbPitch||0))*(1-Math.exp(-12*dt));}
  player.climbPhase=(player.climbPhase||0)+Math.abs(next.y-old.y)*5;player.climbMoving=Math.abs(next.y-old.y)>.00001;player.x=next.x;player.z=next.z;player.y=next.y;player.vy=player.vx=player.vz=0;player.jumpBuffer=0;player.grounded=false;player.angle=state.angle+Math.PI;player.cameraLift+=(player.y-player.cameraLift)*(1-Math.exp(-10*dt));player.fallPeak=player.y;
  if(rise<0&&typeof supportHeight==='function'){const floor=supportHeight(player.x,player.z,{...player,y:old.y});if(Number.isFinite(floor)&&floor>=player.y-.06&&floor<=old.y+.04&&!climbBodyBlocked({...player,y:floor+.04})){player.y=Math.max(player.y,floor);detachNaturalClimb(false);player.grounded=true;}}
  return true;
@@ -4375,7 +4383,8 @@ function drawNaturalTreeGrips(t,floor){
 }
 function updatePotatoTraversal(dt){
  player.climbDetach=Math.max(0,(player.climbDetach||0)-dt);
- if(player.climbing?.natural)return;
+ if(player.mantleLanding&&(!keys.w||keys.a||keys.s||keys.d||player.jumpBuffer>0))player.mantleLanding=false;
+ if(player.climbing?.natural||player.mantle)return;
  if(!player.mantle&&keys.w&&keys[' ']&&startNaturalClimb())return;
  if(player.grounded&&player.jumpBuffer>0&&!player.climbing)recordPotatoJump();
  if(player.grounded){player.coyote=.11;player.climbEnergy=1.8;player.gliding=false;}else player.coyote=Math.max(0,(player.coyote||0)-dt);
@@ -4394,10 +4403,19 @@ function updatePotatoTraversal(dt){
  }
 }
 function potatoMantleStep(dt){
- const m=player.mantle;if(!m)return false;const nextT=Math.min(1,m.t+dt/(m.duration||.7)),rise=smoothEdge(0,.7,nextT),forward=smoothEdge(.55,1,nextT),next={x:m.sx+(m.x-m.sx)*forward,y:m.sy+(m.y-m.sy)*rise,z:m.sz+(m.z-m.sz)*forward};
- if(!sweepNaturalBody(player,next)){player.mantle=null;player.grounded=false;player.vy=0;player.climbDetach=.28;return false;}
- m.t=nextT;player.x=next.x;player.y=next.y;player.z=next.z;player.vx=player.vz=player.vy=0;player.cameraLift+=(player.y-player.cameraLift)*(1-Math.exp(-10*dt));player.fallPeak=player.y;player.grounded=false;
- if(m.t>=1){player.mantle=null;player.grounded=true;player.landing=.4;}return true;
+ const m=player.mantle;if(!m)return false;
+ const nextT=Math.min(1,m.t+dt/(m.duration||.7)),rise=smoothEdge(0,.62,nextT),forward=smoothEdge(.52,1,nextT),next={x:m.sx+(m.x-m.sx)*forward,y:m.sy+(m.y-m.sy)*rise,z:m.sz+(m.z-m.sz)*forward};
+ if(player.pvpStun>0||!sweepNaturalBody(player,next)){
+  player.mantle=null;player.grounded=false;player.vx=player.vz=player.vy=0;player.climbDetach=.28;
+  if(m.surface&&player.pvpStun<=0&&m.grip&&!climbBodyBlocked(player)){player.climbing={...m.grip,natural:true,attaching:false,edgeHold:true};player.climbDetach=0;return true;}
+  return false;
+ }
+ m.t=nextT;player.x=next.x;player.y=next.y;player.z=next.z;player.vx=player.vz=player.vy=0;player.jumpBuffer=0;player.cameraLift+=(player.y-player.cameraLift)*(1-Math.exp(-10*dt));player.fallPeak=player.y;player.grounded=false;
+ if(m.t>=1){
+  const floor=typeof supportHeight==='function'?supportHeight(player.x,player.z,{...player,y:player.y+.12}):m.y-.04;
+  if(m.surface&&(!Number.isFinite(floor)||Math.abs(floor-player.y)>.2||climbBodyBlocked({...player,y:floor+.025}))){player.mantle=null;player.climbing=m.grip?{...m.grip,natural:true,attaching:false}:null;return true;}
+  player.mantle=null;player.grounded=true;player.y=m.surface?floor+.025:player.y;player.fallPeak=player.y;player.landing=.4;player.mantleLanding=Boolean(m.surface);
+ }return true;
 }
 function drawPotatoEquipment(p){
  if(p.gliding){const a=p.angle,co=Math.cos(a),si=Math.sin(a);for(const side of [-1,1]){draw(cube,p.x+side*.55*co,p.y+1.85,p.z-side*.55*si,.65,.035,.5,[.70,.86,.70],a,0,5,side*.16);draw(cube,p.x+side*.28*co,p.y+1.44,p.z-side*.28*si,.024,.4,.024,[.69,.49,.29],a);}draw(sphere,p.x,p.y+1.86,p.z,.18,.06,.52,[.96,.85,.56],a);}
@@ -4698,7 +4716,9 @@ function wouldOverlapEnemy(actor,x,z){
   return Boolean((actor.variant||actor.guardian||actor===boss)&&actor.hp>0&&blocks(player,actor));
 }
 function move(o,dx,dz){
-  if(o===player&&o.climbing?.natural)return;
+  if(o===player&&(o.climbing?.natural||o.mantle))return;
+  if(o===player&&o.mantleLanding&&keys.w&&!keys.a&&!keys.s&&!keys.d&&!(o.jumpBuffer>0)){o.vx=o.vz=0;return;}
+  if(o===player&&typeof groundTravelScale==='function'){const scale=groundTravelScale(o,dx,dz);dx*=scale;dz*=scale;}
   if(o===player&&!o.area)resolveWorldOverlap(o);
   if(o.area===arena){if(o.climbing)return;arenaResolveOverlap(o);}
   const area=webArea(o),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));
@@ -4712,6 +4732,12 @@ function move(o,dx,dz){
   const cave=walkCaveAt(o.x,o.z);
   if(o.caveLayer){if(!cave)o.caveLayer=null;}
   else if(cave&&caveMouth(cave,o.x,o.z)&&o.y<exteriorHeight(o.x,o.z)+.8)o.caveLayer=cave;
+}
+function groundTravelScale(actor,dx,dz){
+ const distance=Math.hypot(dx,dz);if(!distance||!actor.grounded||actor.area||actor.caveLayer||typeof terrainHeight!=='function')return 1;
+ const floor=terrainHeight(actor.x,actor.z);if(Math.abs(actor.y-floor)>.15)return 1;
+ const rise=terrainHeight(actor.x+dx,actor.z+dz)-floor;if(Math.abs(rise)>.35)return 1;
+ return distance/Math.hypot(distance,rise);
 }
 function worldStepTo(actor,x,z){
  if(actor!==player||actor.area||actor.swimming||!actor.grounded||actor.climbing||actor.mantle)return false;
@@ -6900,7 +6926,7 @@ function roomPose(){
   return {x:player.x,y:player.y,z:player.z,angle:player.angle%(Math.PI*2),
     walkPhase:player.walkPhase%(Math.PI*2),walkBlend:player.walkBlend,
     vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-260,Math.min(260,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
-    inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing),shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
+    inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing||player.mantle),climbPitch:player.climbPitch||0,mantling:Boolean(player.mantle),mantleProgress:player.mantle?.t??0,shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     climbPhase:player.climbPhase||0,climbMoving:Boolean(player.climbMoving),climbSlip:player.climbSlip||0,climbSlipStyle:player.climbSlipStyle||0,grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
     cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
     weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),offhandId:inventory[OFFHAND]?.id??null,shield:inventory[OFFHAND]?.id==='shield',
@@ -7030,7 +7056,7 @@ function animateRoomPeer(dt,now){
   peer.hp=pose.hp??5;peer.maxHP=pose.maxHP??5;
   const visualAge=Math.max(0,playback-pose.time)/1000;
   peer.inv=Math.max(0,(pose.inv||0)-visualAge);peer.landing=Math.max(0,(pose.landing||0)-visualAge*5);
-  peer.dashing=Boolean(pose.dashing);peer.climbing=Boolean(pose.climbing);peer.climbPhase=pose.climbPhase||0;peer.climbMoving=Boolean(pose.climbMoving);peer.climbSlip=pose.climbing?Math.max(0,(pose.climbSlip||0)-visualAge):0;peer.climbSlipStyle=pose.climbSlipStyle||0;
+  peer.dashing=Boolean(pose.dashing);peer.climbing=Boolean(pose.climbing);peer.climbPhase=pose.climbPhase||0;peer.climbMoving=Boolean(pose.climbMoving);peer.climbPitch=pose.climbPitch||0;peer.mantling=Boolean(pose.mantling);peer.mantleProgress=pose.mantleProgress||0;peer.climbSlip=pose.climbing?Math.max(0,(pose.climbSlip||0)-visualAge):0;peer.climbSlipStyle=pose.climbSlipStyle||0;
   peer.pvpStun=Math.max(0,(pose.pvpStun||0)-Math.max(0,playback-pose.time)/1000);
   peer.attackType=pose.attackType;
   peer.swing=Math.max(0,pose.swing-Math.max(0,playback-pose.time)/1000);
@@ -7545,7 +7571,7 @@ function supportHeight(x,z,actor=player){
   // Cave entrances choose the ground surface, but must not hide platforms above them.
   const ground=!actor.caveLayer&&walkCaveAt(x,z)?exteriorHeight(x,z):Math.max(terrainHeight(x,z),typeof naturalRockSupport==='function'?naturalRockSupport(x,z,actor):rockHeight(x,z),platformSurface(x,z));
   let h=Math.max(ground,!actor.caveLayer?explorationFloor(x,z,actor.y??0):-Infinity);
-  if(typeof naturalGripSupport==='function'&&!actor.caveLayer)h=Math.max(h,naturalGripSupport(x,z,actor.y??0));
+  if(typeof naturalGripSupport==='function'&&!actor.caveLayer)h=Math.max(h,naturalGripSupport(x,z,actor.y??0),naturalTreeTopSupport(x,z,actor.y??0));
   const house=houseAt(x,z);
   if(house)h=Math.max(h,surfaceHeight(house.x,house.z)+.25);
   return h;
@@ -7849,13 +7875,13 @@ function potatoScene(p){
     joy:p.endingVictory===true,sleepy:p.endingActor||p===player&&Boolean(sleep),gems:p===player?gems.filter(g=>g.got).length:0};
 }
 function potatoPoseTargets(p,scene={}){
-  const vy=scene.velocity??p.netVY??p.vy??0,air=!p.grounded&&!p.swimming&&!p.climbing;
+  const vy=scene.velocity??p.netVY??p.vy??0,air=!p.grounded&&!p.swimming&&!p.climbing&&!p.mantle&&!p.mantling;
   const jump=air?clamp((vy+.6)/5,0,1):0,fall=air?clamp((-vy-.8)/7,0,1):0;
   const dash=p.dash>0||p.dashing?1:0,hurt=scene.hurt?1:0,stun=p.pvpStun>0?1:0;
   const worried=(p.maxHP>0&&p.hp/p.maxHP<=.3)?1:0;
   const happy=scene.joy||scene.cozy?1:0;
   const focus=(p.swing>0||p.shieldPose>.4||p.bowDraw||p.bowPower>.1||dash||scene.danger)?1:0;
-  return {jump,fall,dash,hurt,stun,climb:p.climbing?1:0,land:clamp(p.landing||scene.land||0,0,1),
+  return {jump,fall,dash,hurt,stun,climb:p.climbing||p.mantle||p.mantling?1:0,climbPitch:clamp(p.climbPitch||0,-.3,.7),mantle:p.mantle||p.mantling?Math.sin(Math.PI*clamp(p.mantle?.t??p.mantleProgress??0,0,1)):0,land:clamp(p.landing||scene.land||0,0,1),
     happy,curious:scene.curious||scene.underwater?1:0,cold:scene.cold?1:0,swim:p.swimming?1:0,
     smile:scene.sleepy?0:clamp(.7+happy*.3+jump*.2-focus*.22-worried*.55-hurt*.75-fall*.5,0,1),
     open:clamp(fall*.9+jump*.45+(p.swimming?(scene.underwater?.5:.2):0)+stun*.5,0,1),
@@ -7985,9 +8011,9 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
   }
   const x=.29-(punch?.16*thrust:sweep?.28*thrust:0),y=-.27+(punch?.12*thrust:0)+(mace?.30*Math.sin(progress*Math.PI*2):rush?.20*Math.sin(progress*Math.PI*2):0),z=.48+thrust*(punch?.28:rush?.30:.15);
   const climbBlend=typeof potatoVisualPose==='function'&&typeof potatoScene==='function'?potatoVisualPose(player,potatoScene(player)).climb:Number(Boolean(player.climbing));
-  if(player.climbing||climbBlend>.01){
-    const phase=player.climbPhase??time*6,slip=Math.sin(Math.PI*clamp((player.climbSlip||0)/.34,0,1)),style=player.climbSlipStyle||0;
-    for(const side of [-1,1]){const reach=Math.sin(phase+(side===1?Math.PI:0)),scramble=slip*(style===2?.16:side===(style===0?1:-1)?.23:-.12),grabX=side*(.23+slip*.08),grabY=-.08+reach*.12+scramble,grabZ=.48-slip*.06;
+  if(player.climbing||player.mantle||climbBlend>.01){
+    const phase=player.climbPhase??time*6,slip=Math.sin(Math.PI*clamp((player.climbSlip||0)/.34,0,1)),style=player.climbSlipStyle||0,pull=player.mantle?Math.sin(Math.PI*player.mantle.t):0;
+    for(const side of [-1,1]){const reach=Math.sin(phase+(side===1?Math.PI:0)),scramble=slip*(style===2?.16:side===(style===0?1:-1)?.23:-.12),grabX=side*(.23+slip*.08),grabY=-.08+reach*.12+scramble-pull*.2,grabZ=.48-slip*.06+pull*.08;
       const rest=side===1?[x,y,z]:[-.29+.15*player.shieldPose,-.29,.48+.10*player.shieldPose];
       part(sphere,rest[0]+(grabX-rest[0])*climbBlend,rest[1]+(grabY-rest[1])*climbBlend,rest[2]+(grabZ-rest[2])*climbBlend,.11,.11,.11,[.82,.63,.41]);
     }return;
@@ -8022,7 +8048,7 @@ const airborne=!p.grounded&&!swim;
 const climbSlip=p.climbing?Math.sin(Math.PI*clamp((p.climbSlip||0)/.34,0,1)):0,slipSide=(p.climbSlipStyle||0)===1?-1:1;
 const crouch=visual.land*.07+climbSlip*.08;
 const lean=(sweep?.12*Math.sin(progress*Math.PI):walking?.12*pace+.08*running:0)+rush*.25+(mace?.18*Math.sin(progress*Math.PI):0);
-const tilt=defeat>0?defeat*Math.PI*.48:visual.stun*.50+(swim?(active||p.shieldPose>.6?.55:.86+.18*pace):lean-visual.jump*.13+visual.fall*.13+visual.dash*.42-visual.hurt*.23+visual.climb*.08+climbSlip*.20);
+const tilt=defeat>0?defeat*Math.PI*.48:visual.stun*.50+(swim?(active||p.shieldPose>.6?.55:.86+.18*pace):lean-visual.jump*.13+visual.fall*.13+visual.dash*.42-visual.hurt*.23+(visual.climbPitch||0)*visual.climb+(visual.mantle||0)*.30+climbSlip*.20);
 const calm=walking&&pace<.08&&!active&&p.shieldPose<.1&&visual.hurt<.2&&visual.worried<.3&&visual.brow<.2;
 const happyBob=visual.cheer*Math.max(0,Math.sin(time*5))*.026;
 const bank=defeat>0?0:(walking?step*.027:visual.fall*Math.sin(time*4)*.035)+(calm?Math.sin(time*1.8)*.016:0)+visual.cheer*Math.sin(time*4)*.02+climbSlip*.14*slipSide;
@@ -8040,7 +8066,7 @@ function foot(side){
     const kick=side*Math.sin(gait*2)*pace;
     return [.16+kick*.10,kick*.23,.26*kick];
   }
-  if(visual.climb>.2){const lift=Math.sin((p.climbPhase??time*6)+(side===1?Math.PI:0));return [.2+Math.max(0,lift)*.26-climbSlip*.12,.17+climbSlip*.1,-.18*lift];}
+  if(visual.climb>.2){const lift=Math.sin((p.climbPhase??time*6)+(side===1?Math.PI:0));return [.2+Math.max(0,lift)*.26-climbSlip*.12+(visual.mantle||0)*.15,.17+climbSlip*.1,-.18*lift+(visual.mantle||0)*.12];}
   if(airborne){
     const tuck=visual.jump*.17,flutter=visual.fall*Math.sin(time*5+side)*.025;
     return [.19+tuck+side*.025+flutter,visual.jump*.24-visual.dash*.29+side*.07*visual.fall,-visual.jump*.22+visual.fall*.31];
@@ -8295,7 +8321,7 @@ const sailMesh=(()=>{
 })();
 function treeVisibleFrom(t,eye,target){
   return Math.hypot(t.x-eye[0],t.z-eye[2])<=(software?35:65)&&
-    (!(treeBlocksView(t,eye,target))||player.climbing?.natural||typeof cameraMode!=='undefined'&&cameraMode==='first'||t.special&&player.y<=5);
+    (!(treeBlocksView(t,eye,target))||player.climbing?.natural||player.mantle?.surface||player.y>=(t.floor??terrainHeight(t.x,t.z))+treeTrunkHeight(t)-.1&&Math.hypot(player.x-t.x,player.z-t.z)<t.s*.3+.7||typeof cameraMode!=='undefined'&&cameraMode==='first'||t.special&&player.y<=5);
 }
 function drawForestTree(t,eye,target){
   if(!treeVisibleFrom(t,eye,target)||structureSceneryBlocked(t.x,t.z,t.s*2))return;

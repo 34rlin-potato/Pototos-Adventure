@@ -69,3 +69,7 @@ assert(!draws.some(d=>d[4]===.04&&d[5]===.04&&d[6]===.08),'no blade trail for fi
 for(const d of draws)for(const v of d.slice(1,7))assert(Number.isFinite(v));
 
 for(const gear of [[{id:'bow'}],[]]){draws=[];a.hero({...p,bowDraw:gear.length?{slot:0,id:'bow'}:null,emote:gear.length?null:'wave',emoteUntil:5},gear,0);const hands=draws.filter(d=>Array.isArray(d[7])&&d[7].join(',')==='0.82,0.63,0.41');assert.equal(hands.length,2,'bow drawing and emotes retain exactly two hands');for(const h of hands){assert.equal(h[0],'sphere');assert.equal(h[4],h[5]);assert.equal(h[5],h[6]);}}
+
+// A wall climb is upright; a sloping climb and the pull-up have distinct measured poses.
+for(const pitch of [0,.5]){draws=[];a.hero({...p,grounded:false,climbing:true,climbPitch:pitch,walkBlend:0,inv:0,vy:0},[],0);const body=draws.find(d=>d[0]==='sphere'&&d[4]===.55&&d[5]===.73&&d[6]===.43);assert(Math.abs(body[12]-pitch)<1e-8,'body matches the surface pitch');}
+draws=[];a.hero({...p,grounded:false,climbing:null,mantle:{t:.5},vy:0,walkBlend:0},equipment,0);assert(!draws.some(d=>d[0]==='cube'&&d[4]===.23&&d[5]===.08),'items remain stored through the pull-up');assert.equal(draws.filter(d=>Array.isArray(d[7])&&d[7].join(',')==='0.82,0.63,0.41').length,2);
