@@ -33,6 +33,43 @@ Return from flight|Volver del vuelo|Revenir du vol|Vom Flug zurück|结束飞行
 Toggle playtest flight|Alternar vuelo de prueba|Activer le vol d’essai|Testflug umschalten|切换测试飞行|テスト飛行の切り替え
 Playtest mode · E: last backpack slot · F8: test flight|Modo de prueba · E: última casilla de mochila · F8: vuelo|Mode test · E : dernière case du sac · F8 : vol|Testmodus · E: letzter Rucksackplatz · F8: Flug|测试模式 · E：背包最后一格 · F8：飞行|テストモード · E：バッグの最後の枠 · F8：飛行
 Flight test · WASD + mouse · Space up · Shift down · F8 return · Progress paused|Vuelo de prueba · WASD + ratón · Space subir · Shift bajar · F8 volver · Progreso en pausa|Vol d’essai · WASD + souris · Space monter · Shift descendre · F8 retour · Progression en pause|Testflug · WASD + Maus · Space hoch · Shift runter · F8 zurück · Fortschritt pausiert|测试飞行 · WASD＋鼠标 · Space上升 · Shift下降 · F8返回 · 进度已暂停|テスト飛行 · WASD＋マウス · Space上昇 · Shift下降 · F8で戻る · 進行は一時停止`);
+addLanguageRows(`Low|Baja|Basse|Niedrig|低|低
+High|Alta|Haute|Hoch|高|高
+Audio settings|Ajustes de audio|Réglages audio|Audioeinstellungen|音频设置|オーディオ設定
+Master volume|Volumen general|Volume général|Gesamtlautstärke|总音量|全体音量
+Music volume|Volumen de música|Volume de la musique|Musiklautstärke|音乐音量|音楽の音量
+Sound effects|Efectos de sonido|Effets sonores|Soundeffekte|音效|効果音
+Voice volume|Volumen de voz|Volume des voix|Stimmenlautstärke|语音音量|声の音量
+Background music|Música de fondo|Musique de fond|Hintergrundmusik|背景音乐|背景音楽
+Villager dialogue|Diálogos de aldeanos|Dialogues des villageois|Dorfbewohnerdialoge|村民对话|村人の会話
+3D directional audio|Audio direccional 3D|Audio directionnel 3D|3D-Richtungsklang|3D方向音效|3D立体音響
+Sound quality|Calidad de sonido|Qualité sonore|Klangqualität|音质|音質
+Medium|Media|Moyenne|Mittel|中|中
+Mute all|Silenciar todo|Tout couper|Alles stummschalten|全部静音|すべてミュート
+Unmute all|Activar todo el sonido|Rétablir le son|Stummschaltung aufheben|取消全部静音|ミュート解除
+Test sound|Probar sonido|Tester le son|Testton|测试声音|音のテスト
+Back · Esc|Volver · Esc|Retour · Esc|Zurück · Esc|返回 · Esc|戻る · Esc
+Stamina|Resistencia|Endurance|Ausdauer|体力|スタミナ
+Stamina exhausted · Recover to 20%|Sin resistencia · Recupera hasta el 20%|Endurance épuisée · Récupérez à 20%|Ausdauer erschöpft · Bis 20% erholen|体力耗尽 · 恢复至20%|スタミナ切れ · 20%まで回復
+Glide remaining|Planeo restante|Vol plané restant|Verbleibender Gleitflug|剩余滑翔时间|滑空の残り時間
+Hold to sprint|Mantén para correr|Maintenir pour sprinter|Zum Sprinten halten|按住冲刺|長押しでダッシュ
+Hold to swim|Mantén para nadar|Maintenir pour nager|Zum Schwimmen halten|按住游泳|長押しで泳ぐ
+Ground / air dash|Impulso en suelo / aire|Ruée au sol / en l’air|Boden- / Luftstoß|地面／空中冲刺|地上／空中ダッシュ
+Hello!|¡Hola!|Bonjour !|Hallo!|你好！|こんにちは！
+Welcome!|¡Bienvenido!|Bienvenue !|Willkommen!|欢迎！|ようこそ！
+That is a good deal!|¡Es un buen trato!|C’est une bonne affaire !|Das ist ein guter Handel!|这笔交易真不错！|いい取引だね！
+Thank you for trading.|Gracias por comerciar.|Merci pour cet échange.|Danke für den Handel.|谢谢惠顾。|取引ありがとう。
+Be careful!|¡Ten cuidado!|Faites attention !|Sei vorsichtig!|小心！|気をつけて！
+There is danger nearby.|Hay peligro cerca.|Il y a un danger tout près.|In der Nähe lauert Gefahr.|附近有危险。|近くに危険があるよ。
+It is raining outside.|Está lloviendo afuera.|Il pleut dehors.|Draußen regnet es.|外面在下雨。|外は雨だよ。
+Mind the slippery rocks.|Cuidado con las rocas resbaladizas.|Attention aux rochers glissants.|Vorsicht auf rutschigen Felsen.|小心湿滑的岩石。|滑る岩に気をつけて。
+The stars are bright tonight.|Las estrellas brillan esta noche.|Les étoiles brillent ce soir.|Die Sterne leuchten heute Nacht.|今晚星星很亮。|今夜は星が明るいね。
+The sun is shining today.|Hoy brilla el sol.|Le soleil brille aujourd’hui.|Heute scheint die Sonne.|今天阳光明媚。|今日はいい天気だね。
+A fine day for exploring.|Un buen día para explorar.|Une belle journée pour explorer.|Ein schöner Tag zum Erkunden.|真是探索的好日子。|探検日和だね。
+I will give you|Te daré|Je vous donne|Ich gebe dir|我给你|こちらは
+for|por|pour|für|换取|交換で
+Villager|Aldeano|Villageois|Dorfbewohner|村民|村人
+Keeper|Guardián|Gardien|Hüter|守护者|管理人`);
 function setupGameLanguages(){
  const style=document.createElement('style');style.textContent='.actions{flex-wrap:wrap;max-width:420px;justify-content:flex-end}.actions button{white-space:nowrap;word-break:keep-all;flex-shrink:0;font-size:14px;padding:9px 12px}.bottom>.right{flex-shrink:0;min-width:220px}.bottom>.controls{min-width:0}#hudArmor::before{content:attr(data-armor-label)}@media(max-width:900px){.bottom{flex-wrap:wrap}.bottom>.right{margin-left:auto}.actions{max-width:100%}.bottom>.controls{max-width:100%}}#languagePicker{z-index:100;background:radial-gradient(ellipse at 50% 30%,#214d3b,#091d18 80%)}#languagePicker .card{width:min(620px,94vw);max-width:620px;border:1px solid #9caf80;border-radius:20px;background:#16382eed;padding:28px;max-height:94vh;overflow:auto}#languagePicker h1{font-size:clamp(30px,6vw,48px);margin:12px 0 16px}#languageChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}#languageChoices button{font-size:19px;min-height:64px;background:#294c3c;color:#fff8e2;border:2px solid #7b9462;border-radius:10px}#languageChoices button[aria-pressed="true"]{background:#d9e9b4;color:#173f2b;border-color:#edfacf}#languagePicker p{font-size:16px}#languageButton{font-size:16px}#languageContinue{font-size:18px;width:100%}';document.head.append(style);
  const panel=document.createElement('section');panel.id='languagePicker';panel.className='veil';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','languageHeading');panel.innerHTML='<div class="card"><div class="tag" data-language-native>Potato’s Adventures</div><h1 id="languageHeading">Choose your language</h1><p>Your choice is saved on this device.</p><div id="languageChoices" data-language-native></div><button id="languageContinue">Continue</button></div>';document.body.append(panel);

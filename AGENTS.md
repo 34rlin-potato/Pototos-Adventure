@@ -14,6 +14,8 @@
 
 - Dash cooldown is 0.3 seconds and can recharge midair. Projectiles inherit the shooter's movement; arrow damage uses movement speed at release. Spin attacks have been removed at the user's request. Keep swords as directional slashes with airborne critical hits.
 
+- Single Potato now overrides the dash rule: hold LEFT SHIFT for 7.6-unit sprinting, without double-W sprinting or Shift dashes. Sprint, gliding (B) and climbing share saved 0–100 stamina; regeneration is the last drain rate divided by 1.2. Preserve exhaustion / safe detach, the HUD and sphere-hand strain. Arena and Multi-Potatoes retain the 0.3-second dash / double-W rules. Audio settings are device preferences outside world deletion; keep the single shared audio context, bounded voices, reusable procedural buffers, distance culling and optional local villager speech.
+
 - F swaps main hand / offhand during play and the hovered slot / offhand in inventory. G uses the former eat/interact action; H still uses food/healing. Inside inventory, 1–9 swap the hovered item with that hotbar slot; Z/V/R/C/X only select their matching slots.
 
 - Round endings play a fall-over and disappearance animation, fade fully to black, then show You Win / You Lose with Play again and Return to menu. Keep online rematch waiting visible until both players are ready.

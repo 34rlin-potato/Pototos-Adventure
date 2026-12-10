@@ -21,7 +21,7 @@ function worldLoadArea(name){if(name===null||name===undefined)return null;const 
 function worldSaveNumbers(object,keys){const out={};for(const key of keys)if(Number.isFinite(object?.[key]))out[key]=object[key];return out;}
 function captureSingleWorld(){
  if(typeof potatoPlaytest!=='undefined'&&potatoPlaytest?.flying&&potatoPlaytest.snapshot)return worldSaveCopy(potatoPlaytest.snapshot);
- const numeric=['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch'],p={...worldSaveNumbers(player,numeric),grounded:Boolean(player.grounded),swimming:Boolean(player.swimming),gliding:Boolean(player.gliding),deposited:Boolean(player.deposited),area:worldSaveArea(player.area),cave:worldSaveArea(player.caveLayer)};
+ const numeric=['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch','stamina','staminaRate'],p={...worldSaveNumbers(player,numeric),staminaExhausted:Boolean(player.staminaExhausted),grounded:Boolean(player.grounded),swimming:Boolean(player.swimming),gliding:Boolean(player.gliding),deposited:Boolean(player.deposited),area:worldSaveArea(player.area),cave:worldSaveArea(player.caveLayer)};
  const climb=player.climbing?.natural?{...worldSaveNumbers(player.climbing,['angle','rainClock','slips']),natural:true,kind:'surface',attaching:false}:null;
  const mantle=player.mantle?{...worldSaveNumbers(player.mantle,['x','y','z','sx','sy','sz','t','duration']),surface:Boolean(player.mantle.surface),gripAngle:player.mantle.grip?.angle??0}:null;
  const flight=skyFlight?{...worldSaveNumbers(skyFlight,['vy','duration','hold','t']),start:{...skyFlight.start},target:skyFlight.target.id}:null;
@@ -35,7 +35,7 @@ function captureSingleWorld(){
 function validateSingleWorld(input){
  const s=worldSaveCopy(input);if(!s||s.schema!==WORLD_SAVE_SCHEMA||s.generator!=='wildwood-v132')throw new Error('This save version is not supported. The world has been kept.');
  if(!Number.isInteger(s.rng)||s.rng<0||s.rng>4294967295)throw new Error('This world has invalid save data. The saved copy has been kept.');
- const p=s.player;if(!p||!['x','y','z','hp','maxHP','coins','angle'].every(k=>Number.isFinite(p[k]))||Math.abs(p.x)>1800||Math.abs(p.z)>1800||p.y< -200||p.y>1800||p.maxHP<1||p.maxHP>1000||p.hp<0||p.hp>p.maxHP||!Number.isSafeInteger(p.coins)||p.coins<0)throw new Error('This world has invalid player data.');
+ const p=s.player;if(p&&p.stamina!==undefined&&(!Number.isFinite(p.stamina)||p.stamina<0||p.stamina>100))throw new Error('This world has invalid player data.');if(!p||!['x','y','z','hp','maxHP','coins','angle'].every(k=>Number.isFinite(p[k]))||Math.abs(p.x)>1800||Math.abs(p.z)>1800||p.y< -200||p.y>1800||p.maxHP<1||p.maxHP>1000||p.hp<0||p.hp>p.maxHP||!Number.isSafeInteger(p.coins)||p.coins<0)throw new Error('This world has invalid player data.');
  worldLoadArea(p.area);worldLoadArea(p.cave);
  const item=(v,i)=>{if(v===null)return null;if(!v||!Object.hasOwn(ITEMS,v.id)||!Number.isInteger(v.count)||v.count<1||v.count>(ITEMS[v.id].max||1))throw new Error('This world has invalid inventory data.');const out={id:v.id,count:v.count};if(ITEMS[v.id].maxDurability){if(!Number.isFinite(v.durability)||v.durability<=0||v.durability>ITEMS[v.id].maxDurability)throw new Error('This world has invalid equipment condition.');out.durability=v.durability;}if(Number.isInteger(i)&&typeof slotAccepts==='function'&&!slotAccepts(i,v.id))throw new Error('This world has invalid inventory data.');return out;};
  if(!Array.isArray(s.inventory)||s.inventory.length!==OFFHAND+1)throw new Error('This world has invalid inventory data.');s.inventory=s.inventory.map(item);s.carried=s.carried?item(s.carried):null;if(!Number.isInteger(s.selectedSlot)||s.selectedSlot<0||s.selectedSlot>=HOTBAR_SIZE)throw new Error('This world has an invalid hotbar.');
@@ -61,14 +61,14 @@ function validateSingleWorld(input){
  for(const row of s.wildlife)if(!finite(row,['px','pz','heading','lift','stride'])||typeof row.defeated!=='boolean')throw new Error('This world has invalid save data. The saved copy has been kept.');
  if(s.waypoint&&!finite(s.waypoint,['x','z']))throw new Error('This world has invalid save data. The saved copy has been kept.');
  // Copy only authored scalar fields into live objects; stored data cannot replace prototypes or functions.
- s.player={...worldSaveNumbers(p,['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch']),grounded:Boolean(p.grounded),swimming:Boolean(p.swimming),gliding:Boolean(p.gliding),deposited:Boolean(p.deposited),area:p.area,cave:p.cave};
+ s.player={...worldSaveNumbers(p,['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch','stamina','staminaRate']),staminaExhausted:Boolean(p.staminaExhausted),grounded:Boolean(p.grounded),swimming:Boolean(p.swimming),gliding:Boolean(p.gliding),deposited:Boolean(p.deposited),area:p.area,cave:p.cave};
  s.enemies=s.enemies.map(e=>({id:e.id,...worldSaveNumbers(e,['x','y','z','homeX','homeY','homeZ','hp','angle','cd'])}));
  return s;
 }
 function restoreWorldMap(target,rows){target.clear();for(const [key,value] of rows)target.set(key,value);}
 function restoreWorldSet(target,values){target.clear();for(const value of values)target.add(value);}
 function applySingleWorld(input){const s=validateSingleWorld(input);discoveries.clear();reset(true);discoveries.clear();
- Object.assign(player,s.player,{area:worldLoadArea(s.player.area),caveLayer:worldLoadArea(s.player.cave),cameraLift:s.player.y,inv:1,attackCD:0,swing:0,shield:false,climbing:null,mantle:null,endingHidden:false});
+ Object.assign(player,s.player,{stamina:s.player.stamina??100,staminaRate:s.player.staminaRate??14,staminaExhausted:Boolean(s.player.staminaExhausted)||(s.player.stamina??100)===0,area:worldLoadArea(s.player.area),caveLayer:worldLoadArea(s.player.cave),cameraLift:s.player.y,inv:1,attackCD:0,swing:0,shield:false,climbing:null,mantle:null,endingHidden:false});
  inventory.splice(0,inventory.length,...s.inventory);carried=s.carried;selectedSlot=s.selectedSlot;inventoryHistory.length=0;
  seed=s.rng;({worldTime,time,daylightOffset,nextRainCheck,rainUntil,weather,cloudCover}=s.clock);yaw=s.camera.yaw;pitch=s.camera.pitch;cameraMode=s.camera.mode;
  s.gems.forEach((v,i)=>gems[i].got=v);s.treasure.forEach((v,i)=>treasure[i].opened=v);canopyChest.opened=s.canopyChest;runeProgress=s.runes;s.seals.forEach((v,i)=>trialSeals[i]=v);s.sideQuests.forEach((q,i)=>Object.assign(sideQuests[i],{state:q.state,found:[...q.found]}));
