@@ -4,6 +4,14 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Light and dark interface themes
+
+The sun / moon button in the top-right corner reads **Dark mode : ON / OFF**. Click it to switch themes; Escape unlocks the mouse during play so HUD controls can be clicked. The choice is saved on this device, outside individual world saves. Without a manual choice, the interface follows the operating system's light / dark preference and responds when it changes. To restore automatic behavior, open **Appearance** on the title screen and enable **Follow system theme**. Other open tabs follow changes to the saved choice.
+
+`src/themes.js` defines shared CSS color tokens for menus, world management dialogs, HUD panels, buttons, text, inventory slots, health / stamina backgrounds, map labels and compass framing. UI colors transition over 220 ms; reduced-motion preference removes the transitions. Foreground / background palette pairs have at least 4.5:1 contrast for normal text. Semantic hearts, stamina fill and item artwork keep their identity. The toggle hides during sleep / defeat transitions so the existing full-black ending remains intact. The world renderer and day / night cycle are independent of the UI theme. Theme storage failures fall back to an in-session choice without affecting world saves.
+
+Edit the theme module, run `node scripts/embed-world-modules.mjs`, then rebuild the Worker. `tests/themes.cjs` checks system detection, manual persistence, cross-tab changes, blocked storage, accessibility labels, reduced-motion handling, ending visibility and contrast.
+
 ## Audio and Single Potato stamina
 
 Open **Audio settings** from the title screen, game HUD or pause card. Master / Music / SFX / Voice sliders, background music and villager dialogue toggles, mute, directional audio, Low / Medium / High quality and a test sound are saved on this device. Audio starts only after a user gesture. Original procedural sound buffers are cached and reused; a single Web Audio context feeds separate category buses through a master gain and limiter. Quality caps active effect voices at 12 / 24 / 40, changes buffer sample rate and distance culling, and uses inexpensive equal-power panning on Low. Ended sources disconnect; snapshots do not replay unchanged door sounds. No sound assets or game state are fetched from an audio service.
