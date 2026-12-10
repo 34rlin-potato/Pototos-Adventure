@@ -18,6 +18,8 @@
 
 - F swaps main hand / offhand during play and the hovered slot / offhand in inventory. G uses the former eat/interact action; H still uses food/healing. Inside inventory, 1–9 swap the hovered item with that hotbar slot; Z/V/R/C/X only select their matching slots.
 
+- Q now drops one item per press from the selected hand / hovered inventory slot; Ctrl + LMB replaces the old Q backstab modifier. Preserve item condition, immediate counts, original-slot-first pickup, full-pack retention, optional auto-return and once-only multiplayer grants. Drop changes must clear inventory Undo. Edit src/item-drops.js and embed it before building. Existing saves without itemDrops load with an empty drop list; never discard saved dropped items on reload.
+
 - Round endings play a fall-over and disappearance animation, fade fully to black, then show You Win / You Lose with Play again and Return to menu. Keep online rematch waiting visible until both players are ready.
 
 - New open-world adventures start empty with zero coins. Preserve arena kits. Bushes provide sticks; four sticks craft a wooden sword. Stick price is 1 coin; iron swords cost 48. Enemy sword drops require G pickup and must be awarded only once.

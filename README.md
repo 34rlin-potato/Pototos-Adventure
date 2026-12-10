@@ -4,6 +4,16 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Dropping items
+
+**Q** drops one item from the selected hand; in inventory it uses the hovered slot. Holding the key does not repeat, and typing in a field cannot drop an item. **G** picks up a nearby dropped item. **Ctrl + left-click** now performs the former Q backstab. Open **Item controls** on the title screen to rebind the drop key or enable **Auto-return after landing**. Both preferences are remembered on this device. Existing movement and hotbar keys are reserved.
+
+Drops inherit movement, tumble with gravity, bounce once, collide with scenery and play launch particles / a surface landing sound. Inventory counts update immediately. Picking up or auto-returning restores the original slot first, then available backpack storage, preserving individual durability and clearing inventory Undo. A full pack leaves the item on the ground. Returned slots briefly glow. Single Potato saves include dropped items; older saves without drops still load. Drops do not expire, with a limit of 256 active items per player to bound physics / save work.
+
+Multi-Potatoes and Arena send bounded nearby drop snapshots. The dropping player validates pickup range and grants each item once; duplicate claims or deliveries cannot award it twice. A delivery received after the recipient fills their pack becomes a recoverable ground item. These transfers belong to the current online session, rather than persistent server storage; disconnecting during a transfer can interrupt delivery.
+
+Maintain `src/item-drops.js`, run `node scripts/embed-world-modules.mjs`, then rebuild the Worker. `tests/item-drops.cjs` checks all item models, counts, landing, durability, full packs, save serialization, key conflicts and duplicate network messages. `tests/world-saves.cjs` also checks dropped-item round trips and older-save compatibility.
+
 ## Light and dark interface themes
 
 The sun / moon button in the top-right corner reads **Dark mode : ON / OFF**. Click it to switch themes; Escape unlocks the mouse during play so HUD controls can be clicked. The choice is saved on this device, outside individual world saves. Without a manual choice, the interface follows the operating system's light / dark preference and responds when it changes. To restore automatic behavior, open **Appearance** on the title screen and enable **Follow system theme**. Other open tabs follow changes to the saved choice.
