@@ -20,6 +20,7 @@ function worldSaveArea(area){if(!area)return null;return area.name;}
 function worldLoadArea(name){if(name===null||name===undefined)return null;const area=[well,shrineTrial,...secretAreas,...walkCaves].find(a=>a.name===name);if(!area)throw new Error('This world uses an unknown location.');return area;}
 function worldSaveNumbers(object,keys){const out={};for(const key of keys)if(Number.isFinite(object?.[key]))out[key]=object[key];return out;}
 function captureSingleWorld(){
+ if(typeof potatoPlaytest!=='undefined'&&potatoPlaytest?.flying&&potatoPlaytest.snapshot)return worldSaveCopy(potatoPlaytest.snapshot);
  const numeric=['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch'],p={...worldSaveNumbers(player,numeric),grounded:Boolean(player.grounded),swimming:Boolean(player.swimming),gliding:Boolean(player.gliding),deposited:Boolean(player.deposited),area:worldSaveArea(player.area),cave:worldSaveArea(player.caveLayer)};
  const climb=player.climbing?.natural?{...worldSaveNumbers(player.climbing,['angle','rainClock','slips']),natural:true,kind:'surface',attaching:false}:null;
  const mantle=player.mantle?{...worldSaveNumbers(player.mantle,['x','y','z','sx','sy','sz','t','duration']),surface:Boolean(player.mantle.surface),gripAngle:player.mantle.grip?.angle??0}:null;
@@ -75,7 +76,7 @@ function applySingleWorld(input){const s=validateSingleWorld(input);discoveries.
  expeditionState={claimed:new Set(s.expeditions.claimed),quests:new Map(s.expeditions.quests),petals:new Map(s.expeditions.petals),runes:new Map(s.expeditions.runes),defeated:new Set(s.expeditions.defeated)};restoreWorldMap(expeditionEnemyMemory,s.expeditions.enemyMemory);
  restoreWorldMap(survivalBushStates,s.survival.bushes);restoreWorldMap(survivalLoot,s.survival.loot);restoreWorldSet(survivalDrops,s.survival.drops);restoreWorldSet(survivalReceipts,s.survival.receipts);restoreWorldMap(houseDoorStates,s.doors);houseDoorMotion.clear();explorationBoxCache=null;
  cobwebs.splice(0,cobwebs.length,...s.webs);cobwebDrops.splice(0,cobwebDrops.length,...s.webDrops);nextCobwebId=Math.max(s.nextWeb||0,...s.webs.map(w=>Number(String(w.id).split('-').pop())||0));
- for(const row of s.enemies){const e=enemies.find(e=>e.id===row.id)||(row.id>=1000?ensureExpeditionEnemy(row.id):null);if(e)Object.assign(e,row,{windup:0,charge:0,hit:0,special:null});}
+ for(const row of s.enemies){const e=enemies.find(e=>e.id===row.id)||(typeof ensurePlainsEnemy==='function'&&row.id>=1000000?ensurePlainsEnemy(row.id):row.id>=1000?ensureExpeditionEnemy(row.id):null);if(e)Object.assign(e,row,{windup:0,charge:0,hit:0,special:null});}
  boss=s.boss?{id:SHRINE_BOSS_ID,...s.boss,cd:1.2,windup:0,slam:0,hit:0,attackType:'normal',projectiles:[],waves:[]}:null;document.querySelector('#bossHUD').classList.toggle('hidden',!boss?.active);
  s.wildlife.forEach((a,i)=>Object.assign(wildlife[i],a));meatDrops.splice(0,meatDrops.length,...s.meat.map(d=>({...d,area:worldLoadArea(d.area)})));mapWaypoint=s.waypoint;
  const grip=value=>({...value,natural:true,kind:'surface',area:player.area,cave:player.caveLayer,blocked:0,attaching:false,rainClock:value.rainClock||0,slips:value.slips||0});

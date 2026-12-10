@@ -1,0 +1,78 @@
+// Single Potato roaming patrols. Stable cell IDs reuse the world's defeat / HP journal.
+const PLAINS_CELL=80,PLAINS_GRID=40,PLAINS_ID=1000000,plainsSpecCache=new Map();
+var plainsSpawnClock=0;
+function plainsEnemySpec(id){
+ if(!Number.isInteger(id)||id<PLAINS_ID||id>=PLAINS_ID+PLAINS_GRID*PLAINS_GRID)return null;
+ if(plainsSpecCache.has(id))return plainsSpecCache.get(id);
+ const cell=id-PLAINS_ID,cx=cell%PLAINS_GRID-20,cz=Math.floor(cell/PLAINS_GRID)-20,rng=frontierRandom(cell^0x731ed5);
+ let result=null;
+ for(let attempt=0;attempt<12;attempt++){
+  const x=(cx+.15+rng()*.7)*PLAINS_CELL,z=(cz+.15+rng()*.7)*PLAINS_CELL,biome=biomeAt(x,z);
+  if(![meadow,pasture,bloomfield].includes(biome)||Math.hypot(x,z)<35||inVillage(x,z)||walkCaveAt(x,z)||houseAt(x,z)||inOcean(x,z)||expeditionSitesNear(x,z,24).length||collides(x,z,{x,z,y:rockHeight(x,z),area:null,caveLayer:null}))continue;
+  const shape=biome===bloomfield||rng()<.3?'mushroom':'sprout',variant=[...enemyVariants.values()].find(v=>v.shape===shape);
+  if(!variant)continue;
+  result={id,x,z,homeX:x,homeZ:z,hp:variant.hp,hit:0,cd:.8,region:biome.name,variant,angle:rng()*Math.PI*2,windup:0,charge:0,plains:true};break;
+ }
+ plainsSpecCache.set(id,result);return result;
+}
+function ensurePlainsEnemy(id){
+ const existing=enemies.find(e=>e.id===id);if(existing)return existing;
+ const spec=plainsEnemySpec(id);if(!spec)return null;
+ const e={...spec};enemyCombatSpec(e);e.hp=expeditionState.defeated.has(id)?0:expeditionEnemyMemory.get(id)??e.hp;enemies.push(e);return e;
+}
+function updatePlainsSpawns(dt){
+ if(room||arenaMode())return;plainsSpawnClock-=dt;if(plainsSpawnClock>0)return;plainsSpawnClock=.8;
+ const surface=!player.area&&!player.caveLayer&&Math.abs(player.y-rockHeight(player.x,player.z))<12,cx=Math.floor(player.x/PLAINS_CELL),cz=Math.floor(player.z/PLAINS_CELL);
+ if(surface)for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){
+  if(x< -20||x>=20||z< -20||z>=20)continue;const id=PLAINS_ID+(z+20)*PLAINS_GRID+x+20,spec=plainsEnemySpec(id);
+  if(spec&&!expeditionState.defeated.has(id)&&Math.hypot(spec.x-player.x,spec.z-player.z)<130)ensurePlainsEnemy(id);
+ }
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e.plains)continue;
+  if(e.hp<=0){expeditionState.defeated.add(e.id);expeditionEnemyMemory.delete(e.id);enemies.splice(i,1);}
+  else if(!surface||Math.hypot(player.x-e.homeX,player.z-e.homeZ)>165){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}
+ }
+}
+function patrolPlainsEnemy(e,dt){
+ if(!e.plains||e.hit>0||e.windup>0||e.charge>0||e.recovery>0)return;
+ const phase=worldTime*.12+e.id*2.399,tx=e.homeX+Math.sin(phase)*5,tz=e.homeZ+Math.cos(phase*.83)*5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
+ if(d>.3){e.angle=smoothTurn(e.angle,Math.atan2(dx,dz),dt);moveVariant(e,dx/d*dt*.75,dz/d*dt*.75);}
+}
+
+// Explicit opt-in playtesting; never an inventory item, multiplayer ability or saved flag.
+var potatoPlaytest={enabled:false,flying:false,snapshot:null};
+function playtestFlying(){return Boolean(potatoPlaytest?.flying&&!room);}
+function syncPlaytestUI(){
+ const allowed=potatoPlaytest.enabled&&started&&!room&&!arenaMode();
+ const button=document.querySelector('#playtestFlight');if(button){button.hidden=!allowed;button.textContent=potatoPlaytest.flying?'Return from flight':'Test flight';button.setAttribute('aria-pressed',String(potatoPlaytest.flying));}
+ const hud=document.querySelector('#playtestHud');if(hud){hud.hidden=!allowed;hud.textContent=potatoPlaytest.flying?'Flight test · WASD + mouse · Space up · Shift down · F8 return · Progress paused':'Playtest mode · E: last backpack slot · F8: test flight';}
+}
+function stopPlaytestFlight(){
+ if(!potatoPlaytest?.flying)return;
+ const snapshot=potatoPlaytest.snapshot,enabled=potatoPlaytest.enabled,wasPaused=paused,hadInventory=inventoryOpen;
+ potatoPlaytest.flying=false;potatoPlaytest.snapshot=null;applySingleWorld(snapshot);started=true;paused=wasPaused;potatoPlaytest.enabled=enabled;
+ if(hadInventory)showInventory();else if(wasPaused)document.querySelector('#lockPause')?.classList.remove('hidden');syncPlaytestUI();
+}
+function togglePlaytestFlight(){
+ if(!potatoPlaytest.enabled||!started||room||arenaMode()||won||sleep||!singleWorldActive())return;
+ if(potatoPlaytest.flying){stopPlaytestFlight();return;}
+ if(inventoryOpen&&!stowCarried())return;
+ potatoPlaytest.snapshot=captureSingleWorld();potatoPlaytest.flying=true;skyFlight=null;player.area=null;player.caveLayer=null;player.climbing=null;player.mantle=null;player.gliding=false;player.swimming=false;player.grounded=false;player.shield=false;player.swing=0;player.bowDraw=null;clearInput();syncPlaytestUI();
+}
+function updatePlaytestFlight(dt){
+ const forward=(keys.w?1:0)-(keys.s?1:0),right=(keys.d?1:0)-(keys.a?1:0),vertical=(keys[' ']?1:0)-(keys.shift?1:0),cp=Math.cos(pitch);
+ let dx=-Math.sin(yaw)*cp*forward+Math.cos(yaw)*right,dy=-Math.sin(pitch)*forward+vertical,dz=-Math.cos(yaw)*cp*forward-Math.sin(yaw)*right;
+ const length=Math.max(1,Math.hypot(dx,dy,dz)),speed=keys.control?180:65;
+ player.x=clamp(player.x+dx/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);player.y=clamp(player.y+dy/length*speed*dt,-100,1750);player.z=clamp(player.z+dz/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);
+ player.cameraLift=player.y;player.angle=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));player.vx=player.vy=player.vz=0;player.fallPeak=player.y;player.walkBlend=0;player.gliding=true;
+}
+function setupPlaytesting(){
+ const style=document.createElement('style');style.textContent='#inventoryGrid{position:relative}#playtestFlight{position:absolute;right:0;bottom:0;width:calc(100% / 9);height:100%;max-height:var(--slot);z-index:8;font-size:14px;padding:3px;background:#183d5e;color:white;border:2px solid #80d4f5;border-radius:6px}#playtestFlight[hidden],#playtestHud[hidden]{display:none}#playtestHud{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:52;max-width:90vw;padding:10px 16px;background:#102c48ed;color:#fff;border:1px solid #80d4f5;border-radius:8px;font-size:14px;pointer-events:none}';document.head.append(style);
+ const button=document.createElement('button');button.id='playtestFlight';button.type='button';button.hidden=true;button.textContent='Test flight';button.setAttribute('aria-label','Toggle playtest flight');button.addEventListener('pointerdown',e=>e.stopPropagation());button.onclick=e=>{e.stopPropagation();togglePlaytestFlight();};document.querySelector('#inventoryGrid').append(button);
+ const hud=document.createElement('div');hud.id='playtestHud';hud.hidden=true;hud.setAttribute('role','status');document.body.append(hud);
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='F8'||!started||room||arenaMode()||!singleWorldActive()||worldMenuOpen||languageOpen||activeShop||journalOpen||won)return;
+  if(e.ctrlKey&&e.altKey){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;stopPlaytestFlight();potatoPlaytest.enabled=!potatoPlaytest.enabled;syncPlaytestUI();}
+  else if(potatoPlaytest.enabled){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)togglePlaytestFlight();}
+ },true);
+ for(const event of ['mousedown','mouseup'])canvas.addEventListener(event,e=>{if(playtestFlying()){e.preventDefault();e.stopImmediatePropagation();}},true);
+}

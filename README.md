@@ -4,6 +4,14 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Gliding, plains patrols and playtesting
+
+Gliding has a calm face instead of the falling expression; blinking keeps the eye size bounded. Face, body and equipment use matching rigid rotation order. Trees retain tapered natural limbs and foliage, with the old wooden grip platforms, gold markers and their foot support removed. Unmarked surface climbing still works.
+
+Single Potato loads deterministic sprout / mushroom patrols in suitable meadow, pasture and flower terrain. One jittered candidate per 80-unit cell provides sparse exploration encounters, with settlement, cave, water, obstruction and starting-area exclusions. Patrols wander locally, use the existing difficulty / sword / secondary attacks, load within 130 units and unload beyond 165. Damage and defeats reuse the per-world journal; existing saves remain compatible. Multiplayer and arena populations are unchanged.
+
+For an open Single Potato world, **Ctrl+Alt+F8** toggles playtest mode for the current session. **E** reveals a **Test flight** button over the last backpack cell; the cell's item remains intact. **F8** also toggles flight once playtest mode is enabled. Flight uses mouse look and WASD, **Space** up, **Shift** down, and **Ctrl** for faster travel (65 / 180 units per second). Collision, gravity and combat are suspended. The world and autosave use the snapshot taken before flight, and stopping restores that snapshot and position. The HUD clearly marks paused progress. No flight flag or test position is saved, and exiting / loading a world disables playtest mode. Edit `src/plains-playtest.js` and re-embed before building.
+
 ## Single Potato saved worlds
 
 Choose **Single Potato**, then **Create New Game** or **Enter Game** on a saved world. Names accept 1–64 Unicode characters. The list shows twenty metadata records per page with previous / next navigation; there is no application-imposed world-count cap. Device storage is the practical limit. Rename and confirmed Delete controls live beside each world. In a running adventure, Escape opens **Save & return to worlds** and **Save now / retry**.
