@@ -97,3 +97,5 @@ function setupGameLanguages(){
  let hasSaved=false;try{hasSaved=Boolean(GAME_LANGUAGES[localStorage.getItem('potato-language')]);}catch{}if(hasSaved)closeLanguagePicker();else openLanguagePicker();
  window.addEventListener('keydown',e=>{if(!languageOpen)return;if(!['Tab','Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}},true);
 }
+
+addLanguageRows("B opens your glider while airborne.|B abre el planeador en el aire.|B ouvre le planeur en vol.|B öffnet den Gleiter in der Luft.|在空中按B打开滑翔伞。|空中でBを押すとグライダーが開きます。");

@@ -1,24 +1,33 @@
-// Single Potato uses hold-to-sprint. Online / arena retain their existing dash rules.
+// One movement budget for Single Potato, co-op, PvP and practice opponents.
 const POTATO_STAMINA={max:100,sprint:14,glide:22,climb:18,recoveryRatio:1.2,restart:20,speed:7.6};
-function singleStaminaMode(){return !room&&!arenaMode();}
 function ensureStamina(p=player){p.stamina=Number.isFinite(p.stamina)?clamp(p.stamina,0,100):100;p.staminaRate=Number.isFinite(p.staminaRate)&&p.staminaRate>=14&&p.staminaRate<=24?p.staminaRate:14;return p.stamina;}
-function staminaAvailable(){return !singleStaminaMode()||ensureStamina()>0&&!player.staminaExhausted;}
-function staminaStrain(p){return p===player&&singleStaminaMode()&&p.climbing?clamp((25-ensureStamina(p))/25,0,1):0;}
-function updateSingleStamina(dt){
- if(!singleStaminaMode())return;ensureStamina();player.dash=0;
- const moving=Boolean(keys.w||keys.a||keys.s||keys.d),climbing=Boolean(player.climbing||player.mantle),gliding=player.gliding&&!player.grounded;
- player.sprint=player.swimming?Boolean(player.swimSprint&&keys.w):Boolean(keys.singleSprint&&moving&&player.grounded&&!climbing&&!gliding&&!player.swimming&&!player.shield&&player.pvpStun<=0&&staminaAvailable());
- let drain=climbing?POTATO_STAMINA.climb+4*Math.cos(player.climbPitch||0):gliding?POTATO_STAMINA.glide:player.sprint&&!player.swimming?POTATO_STAMINA.sprint:0;
- if(drain&&staminaAvailable()){player.staminaRate=drain;player.stamina=Math.max(0,player.stamina-drain*dt);}
- else if(!climbing&&!gliding&&(!player.sprint||player.swimming))player.stamina=Math.min(100,player.stamina+player.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
- if(player.stamina<=0){player.stamina=0;player.staminaExhausted=true;player.sprint=false;player.gliding=false;
-  if(player.climbing)detachNaturalClimb(false);if(player.mantle){player.mantle=null;player.grounded=false;}player.climbDetach=Math.max(.4,player.climbDetach||0);
+function staminaAvailable(p=player){return ensureStamina(p)>0&&!p.staminaExhausted;}
+function staminaStrain(p){return p.climbing?clamp((25-ensureStamina(p))/25,0,1):0;}
+function updateActorStamina(p,dt,wantsSprint=false){
+ ensureStamina(p);p.dash=0;
+ const climbing=Boolean(p.climbing||p.mantle),gliding=p.gliding&&!p.grounded;
+ p.sprint=Boolean(wantsSprint&&p.grounded&&!climbing&&!gliding&&!p.swimming&&!p.shield&&!(p.pvpStun>0)&&staminaAvailable(p));
+ const drain=climbing?POTATO_STAMINA.climb+4*Math.cos(p.climbPitch||0):gliding?POTATO_STAMINA.glide:p.sprint?POTATO_STAMINA.sprint:0;
+ if(drain&&staminaAvailable(p)){p.staminaRate=drain;p.stamina=Math.max(0,p.stamina-drain*dt);}
+ else if(!climbing&&!gliding&&!p.sprint)p.stamina=Math.min(100,p.stamina+p.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
+ if(p.stamina<=0){p.stamina=0;p.staminaExhausted=true;p.sprint=false;p.gliding=false;
+  if(p===player&&p.climbing?.natural)detachNaturalClimb(false);
+  if(p.climbing||p.mantle){p.climbing=null;p.mantle=null;p.navLadder=null;p.grounded=false;}
+  p.climbDetach=Math.max(.4,p.climbDetach||0);p.ladderDetach=Math.max(.4,p.ladderDetach||0);
  }
- if(player.staminaExhausted&&player.stamina>=POTATO_STAMINA.restart)player.staminaExhausted=false;
+ if(p.staminaExhausted&&p.stamina>=POTATO_STAMINA.restart)p.staminaExhausted=false;
 }
+function updateStamina(dt){
+ if(player.respawnAt||player.hp<=0)return;
+ const moving=Boolean(keys.w||keys.a||keys.s||keys.d),fighting=!arenaMode()||arenaFighting();
+ if(!fighting){player.sprint=false;player.gliding=false;player.dash=0;return;}
+ updateActorStamina(player,dt,Boolean(keys.singleSprint&&moving));
+ if(player.swimming)player.sprint=Boolean(player.swimSprint&&keys.w);
+}
+function gliderLocationAllowed(p=player){return !p.caveLayer&&(!p.area||p.area===arena&&arenaFighting());}
 function syncStaminaHUD(){
- const mode=singleStaminaMode(),control=document.querySelector('#shiftMoveLabel'),tap=document.querySelector('#sprintTapLabel');if(control&&control.potatoMode!==mode){control.potatoMode=mode;control.textContent=mode?'Hold to sprint':'Ground / air dash';if(tap)tap.textContent=mode?'Hold to swim':'Hold to sprint / swim';}
- const hud=document.querySelector('#staminaHUD');if(!hud)return;const visible=started&&singleStaminaMode()&&!won;hud.hidden=!visible;if(!visible){document.querySelector('#sprintFeedback')?.classList.remove('active');return;}
+ const control=document.querySelector('#shiftMoveLabel'),tap=document.querySelector('#sprintTapLabel');if(control&&!control.potatoShared){control.potatoShared=true;control.textContent='Hold to sprint';if(tap)tap.textContent='Hold to swim';}
+ const hud=document.querySelector('#staminaHUD');if(!hud)return;const visible=started&&!won;hud.hidden=!visible;if(!visible){document.querySelector('#sprintFeedback')?.classList.remove('active');return;}
  const value=ensureStamina(),critical=value<12,low=value<25,fill=document.querySelector('#staminaFill'),bar=document.querySelector('#staminaMeter');
  fill.style.width=value+'%';fill.style.background=critical?'#f17d72':low?'#edd46e':'#8dd7a2';bar.setAttribute('aria-valuenow',String(Math.round(value)));hud.classList.toggle('stamina-low',low);
  const text=player.staminaExhausted?'Stamina exhausted · Recover to 20%':player.gliding?'Glide remaining: '+(value/POTATO_STAMINA.glide).toFixed(1)+' s':'Stamina: '+Math.round(value)+'%';

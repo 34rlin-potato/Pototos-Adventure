@@ -1,4 +1,4 @@
-// Single Potato roaming patrols. Stable cell IDs reuse the world's defeat / HP journal.
+// Host-owned roaming patrols for Single Potato and Multi-Potatoes. Stable cell IDs reuse the world's defeat / HP journal.
 const PLAINS_CELL=80,PLAINS_GRID=40,PLAINS_ID=1000000,plainsSpecCache=new Map();
 var plainsSpawnClock=0;
 function plainsEnemySpec(id){
@@ -21,17 +21,22 @@ function ensurePlainsEnemy(id){
  const e={...spec};enemyCombatSpec(e);e.hp=expeditionState.defeated.has(id)?0:expeditionEnemyMemory.get(id)??e.hp;enemies.push(e);return e;
 }
 function updatePlainsSpawns(dt){
- if(room||arenaMode())return;plainsSpawnClock-=dt;if(plainsSpawnClock>0)return;plainsSpawnClock=.8;
- const surface=!player.area&&!player.caveLayer&&Math.abs(player.y-rockHeight(player.x,player.z))<12,cx=Math.floor(player.x/PLAINS_CELL),cz=Math.floor(player.z/PLAINS_CELL);
- if(surface)for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){
-  if(x< -20||x>=20||z< -20||z>=20)continue;const id=PLAINS_ID+(z+20)*PLAINS_GRID+x+20,spec=plainsEnemySpec(id);
-  if(spec&&!expeditionState.defeated.has(id)&&Math.hypot(spec.x-player.x,spec.z-player.z)<130)ensurePlainsEnemy(id);
+ if(arenaMode()||room&&room.seat!=='host')return;plainsSpawnClock-=dt;if(plainsSpawnClock>0)return;plainsSpawnClock=.8;
+ const points=worldPlayers().filter(p=>(!p.area||p.area==='world')&&!p.caveLayer&&Math.abs(p.y-rockHeight(p.x,p.z))<12);
+ for(const p of points){const cx=Math.floor(p.x/PLAINS_CELL),cz=Math.floor(p.z/PLAINS_CELL);
+  for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){
+   if(x< -20||x>=20||z< -20||z>=20)continue;const id=PLAINS_ID+(z+20)*PLAINS_GRID+x+20,spec=plainsEnemySpec(id);
+   if(spec&&!expeditionState.defeated.has(id)&&Math.hypot(spec.x-p.x,spec.z-p.z)<130)ensurePlainsEnemy(id);
+  }
  }
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e.plains)continue;
   if(e.hp<=0){expeditionState.defeated.add(e.id);expeditionEnemyMemory.delete(e.id);enemies.splice(i,1);}
-  else if(!surface||Math.hypot(player.x-e.homeX,player.z-e.homeZ)>165){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}
+  else if(points.every(p=>Math.hypot(p.x-e.homeX,p.z-e.homeZ)>165)){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}
  }
 }
+// A fixed 400-character bitset keeps all 1,600 patrol deaths within the room packet budget.
+function plainsDefeatSnapshot(){let bits='';for(let cell=0;cell<PLAINS_GRID*PLAINS_GRID;cell+=4){let n=0;for(let k=0;k<4;k++)if(expeditionState.defeated.has(PLAINS_ID+cell+k))n|=1<<k;bits+=n.toString(16);}return bits;}
+function receivePlainsDefeats(bits){if(typeof bits!=='string'||bits.length!==400||!/^[0-9a-f]+$/.test(bits))return;for(let i=0;i<bits.length;i++){const n=parseInt(bits[i],16);for(let k=0;k<4;k++)if(n&(1<<k))expeditionState.defeated.add(PLAINS_ID+i*4+k);}for(const e of enemies)if(e.plains&&expeditionState.defeated.has(e.id))e.hp=0;}
 function patrolPlainsEnemy(e,dt){
  if(!e.plains||e.hit>0||e.windup>0||e.charge>0||e.recovery>0)return;
  const phase=worldTime*.12+e.id*2.399,tx=e.homeX+Math.sin(phase)*5,tz=e.homeZ+Math.cos(phase*.83)*5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);

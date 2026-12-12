@@ -12,21 +12,9 @@ const c={updatePotatoTraversal:()=>{},Math,performance,console,player:{},keys:{}
 vm.createContext(c);vm.runInContext(core+collision+movement+dash+';function frame(dt){'+html.slice(start,end)+'};globalThis.api={arena,arenaObstacles,ARENA_ACTOR_RADIUS,arenaSolidAt,arenaVertical,startPlayerDash,frame};',c);const a=c.api;
 c.updateVertical=dt=>a.arenaVertical(c.player,dt);
 function reset(extra={}){c.keys={};c.yaw=0;slow=1;c.player={area:a.arena,x:300,y:4,z:-25,angle:0,vx:0,vz:0,vy:5,grounded:false,pvpStun:0,dash:0,dashCD:0,bowCD:0,sprint:false,shield:false,swimming:false,jumpBuffer:0,cameraLift:4,...extra};}
-// The actual update loop gives full horizontal impulse on the first airborne frame.
-reset();c.keys={w:true,dash:true};a.frame(.02);assert.equal(c.player.vz,-15);assert(Math.abs(c.player.z+25.3)<1e-8);assert(c.player.y>4);assert.equal(c.player.vy,4.6);assert.equal(c.player.dashCD,.3);
-assert(!a.startPlayerDash(),'shared cooldown stops immediate repeat');assert.equal(bursts.at(-1)[1],4.3,'air burst is emitted at the player height');
-// Releasing movement during a dash keeps the captured direction and does not brake it.
-c.keys={};a.frame(.02);assert.equal(c.player.vz,-15);assert(Math.abs(c.player.z+25.6)<1e-8);
-// No movement input still dashes forward in the camera direction, in either view.
-for(const mode of ['first','third']){reset({vy:-3});c.cameraMode=mode;c.yaw=Math.PI/2;assert(a.startPlayerDash());assert.equal(c.player.vy,-3);assert.equal(c.player.vx,-15);a.frame(.02);assert(Math.abs(c.player.x-299.7)<1e-8);assert(c.player.vy< -3);}
-// Diagonal air dashes have the same speed, and landing does not bypass the cooldown.
-reset();c.keys={w:true,d:true};assert(a.startPlayerDash());assert(Math.abs(Math.hypot(c.player.vx,c.player.vz)-15)<1e-8);c.player.grounded=true;assert(!a.startPlayerDash());
-for(const extra of [{swimming:true},{shield:true},{climbing:{}},{pvpStun:.5},{dashCD:.2}]){reset(extra);assert(!a.startPlayerDash(),'respects '+Object.keys(extra));}
-// Dashes continue to use real arena collision and cobweb slowing.
-const wall=a.arenaObstacles.find(b=>b.kind==='wall');reset({x:wall.x,y:0,z:wall.z-wall.d-a.ARENA_ACTOR_RADIUS-.1,vy:0,grounded:true});c.yaw=Math.PI;assert(a.startPlayerDash());for(let i=0;i<8;i++)a.frame(.02);assert(!a.arenaSolidAt(c.player.x,c.player.y,c.player.z));assert(c.player.z<wall.z-wall.d-a.ARENA_ACTOR_RADIUS+.001);
-reset();slow=.25;c.keys={w:true,dash:true};a.frame(.02);assert(Math.abs(c.player.z+25.075)<1e-8,'web still removes 75 percent of dash movement');
-// The real cooldown expires in the air, permitting another dash before landing.
-reset({y:20,vy:0});c.keys={w:true,dash:true};const before=bursts.length;
-for(let i=0;i<17;i++)a.frame(.02);
-assert(bursts.length>=before+2,'second dash starts after 0.3 seconds');assert(!c.player.grounded);assert(c.player.y<20,'repeated dashes do not reset vertical fall');
-console.log('PASS: immediate full-speed air dash in the real movement loop, captured direction, no-input camera dash in both views, unchanged vertical momentum, shared cooldown, walls and web slowing.');
+// The current shared controls never invoke the old instant dash, including in midair.
+for(const mode of ['first','third']){reset();c.cameraMode=mode;c.keys={w:true,dash:true};assert(!a.startPlayerDash());a.frame(.02);assert(Math.abs(c.player.vz)<7.6);assert.equal(c.player.dashCD,0);assert.equal(bursts.length,0);assert(c.player.vy<5,'vertical momentum continues');}
+reset();c.keys={w:true};a.frame(.02);const walking=Math.abs(c.player.vz);reset({sprint:true});c.keys={w:true,singleSprint:true};a.frame(.02);assert(Math.abs(c.player.vz)>walking,'sprint drives the real movement loop');assert(Math.abs(c.player.vz)<7.6,'sprint accelerates rather than instantly dashing');
+const wall=a.arenaObstacles.find(b=>b.kind==='wall');reset({x:wall.x,y:0,z:wall.z-wall.d-a.ARENA_ACTOR_RADIUS-.1,vy:0,grounded:true,sprint:true});c.yaw=Math.PI;c.keys={w:true};for(let i=0;i<12;i++)a.frame(.02);assert(!a.arenaSolidAt(c.player.x,c.player.y,c.player.z));assert(c.player.z<wall.z-wall.d-a.ARENA_ACTOR_RADIUS+.001);
+reset({sprint:true});c.keys={w:true};a.frame(.02);const dry=Math.abs(c.player.z+25);reset({sprint:true});slow=.25;c.keys={w:true};a.frame(.02);assert(Math.abs(Math.abs(c.player.z+25)/dry-.25)<1e-8,'web still slows shared sprint');
+console.log('PASS: shared sprint in the real arena movement loop, gradual acceleration, no legacy air dashes, preserved vertical momentum, solid walls and web slowing.');

@@ -377,6 +377,7 @@ function arenaGroundRay(eye,direction,limit){
   return Infinity;
 }
 function arenaClimb(actor,dt){
+  if(typeof staminaAvailable==='function'&&!staminaAvailable(actor)){actor.climbing=null;actor.navLadder=null;return false;}
   actor.ladderDetach=Math.max(0,(actor.ladderDetach||0)-dt);
   const input=actor===player?(((keys.w||keys[' '])?1:0)-(keys.s?1:0)):(actor.climbing||actor.navLadder?1:0);
   if(actor.climbing&&(actor===player&&(keys.a||keys.d))){
@@ -1621,7 +1622,7 @@ function updateVariant(enemy,dt){
   enemy.secondaryCD=Math.max(0,(enemy.secondaryCD||0)-dt);
   enemy.recovery=Math.max(0,(enemy.recovery||0)-dt);
   if(enemy.recovery>0)return;
-  const target=room?nearestCombatPlayer(enemy,p=>!inVillage(p.x,p.z)&&!houseAt(p.x,p.z)):variantSafeZone()?null:player;
+  const target=room?nearestCombatPlayer(enemy,p=>!inVillage(p.x,p.z)&&!houseAt(p.x,p.z)&&(!enemy.plains||Math.abs(p.y-enemyBase(enemy))<5)):variantSafeZone()?null:player;
   const combat=enemyCombatSpec(enemy),kind={...enemy.variant,attack:enemy.special==='spores'?'shot':enemy.special==='charge'?'charge':'claw',range:1.7,tell:combat.tell,damage:combat.damage,chargeSpeed:7.5+combat.level*.55,pace:Math.max(2.2,enemy.variant.pace)*combat.pace};
   if(enemy.expedition&&target&&Math.abs(target.y-enemyBase(enemy))>5){enemy.windup=0;enemy.charge=0;return;}
   const dx=target?target.x-enemy.x:Infinity,dz=target?target.z-enemy.z:Infinity,distance=Math.hypot(dx,dz);
@@ -3970,7 +3971,7 @@ function expeditionMapMarks(ctx,pos,local,zoom,pending=[]){
  for(const p of near){if(p.fragment)continue;if(local&&Math.abs(player.y-expeditionFloor(p))>18)continue;const [x,z]=pos(p.x,p.z);if(local?Math.hypot(x-80,z-80)>62:x<6||z<6||x>width-6||z>width-6)continue;const type=expeditionKind(p),color=expeditionSafe(p)?'#eec18b':expeditionHostile(p)?'#ee978c':'#d4b8f2';mapSymbol(ctx,x,z,type==='village'?'village':type==='castle'||type==='fortress'?'launcher':'point',color,local?3:zoom>1?4:2);if(!local&&zoom>=4)pending.push({label:p.name,a:x,b:z});}
  if((!local&&atlasLayer==='sky')||local&&player.y>20){ctx.strokeStyle='#ad854e';ctx.lineWidth=local?2:zoom>1?2:1;for(const b of local?expeditionBridgesNear(player.x,player.z):skyBridges){ctx.beginPath();b.points.forEach(([x,z],i)=>{const [a,b]=pos(x,z);i?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.stroke();}}
 }
-function expeditionSnapshot(){return {defeated:[...expeditionState.defeated]};}
+function expeditionSnapshot(){return {defeated:[...expeditionState.defeated].filter(id=>id<1000000)};}
 function receiveExpeditionSnapshot(data){if(!data||!Array.isArray(data.defeated))return;for(const id of data.defeated.slice(0,2400))if(Number.isInteger(id)&&id>=1000&&expeditionSiteByEnemyId(id))expeditionState.defeated.add(id);for(const e of enemies)if(e.expedition&&expeditionState.defeated.has(e.id))e.hp=0;}
 function resetExpeditions(){expeditionState={claimed:new Set(),quests:new Map(),petals:new Map(),runes:new Map(),defeated:new Set()};expeditionEnemyMemory.clear();expeditionSpawnClock=0;}
 
@@ -4184,14 +4185,14 @@ function attackSquad(kind){
 function arrowHitsSquad(arrow){if(!squadActive())return false;for(const b of arenaExpansion.actors){if(arenaExpansion.format==='teams'&&b.team==='host'||b.hp<=0||Math.hypot(arrow.x-b.x,arrow.z-b.z)>.65||arrow.y<b.y||arrow.y>b.y+1.75)continue;hurtSquadActor(b,player,arrow.damage,'arrow',arrow);return true;}return false;}
 function updateSquads(dt){
  if(!squadActive()||!arenaFighting()||paused||won)return;const a=arenaExpansion;a.clock+=dt;
- const list=squadParticipants();for(const entry of list){const b=entry.actor;if(b.respawnAt&&a.clock>=b.respawnAt){const x=entry.id==='host'?arena.cx-2:entry.id==='guest'?arena.cx+2:b.homeX,z=entry.id==='host'?-19:entry.id==='guest'?19:b.homeZ;Object.assign(b,{x,z,y:arenaFloorHeight(x,z,20),hp:b.maxHP,alive:true,inv:1.3,respawnAt:0,endingHidden:false,vy:0,grounded:true,fallPeak:0,action:null});if(b===player)updateHUD();}}
+ const list=squadParticipants();for(const entry of list){const b=entry.actor;if(b.respawnAt&&a.clock>=b.respawnAt){const x=entry.id==='host'?arena.cx-2:entry.id==='guest'?arena.cx+2:b.homeX,z=entry.id==='host'?-19:entry.id==='guest'?19:b.homeZ;Object.assign(b,{x,z,y:arenaFloorHeight(x,z,20),hp:b.maxHP,alive:true,inv:1.3,respawnAt:0,endingHidden:false,vy:0,grounded:true,fallPeak:0,action:null,stamina:100,staminaRate:14,staminaExhausted:false,climbing:null,mantle:null,gliding:false});if(b===player)updateHUD();}}
  for(const b of a.actors){
   b.inv=Math.max(0,b.inv-dt);b.swing=Math.max(0,b.swing-dt);b.attackCD=Math.max(0,b.attackCD-dt);b.pvpStun=Math.max(0,b.pvpStun-dt);if(b.hp<=0){b.defeatPose=Math.min(1,(b.defeatPose||0)+dt*3);continue;}b.defeatPose=0;
   const me=list.find(e=>e.actor===b),enemies=list.filter(e=>e.actor.hp>0&&squadHostile(me,e));enemies.sort((a,c)=>Math.hypot(a.actor.x-b.x,a.actor.z-b.z)-Math.hypot(c.actor.x-b.x,c.actor.z-b.z));const t=enemies[0]?.actor;if(!t)continue;b.sensed={x:t.x,y:t.y,z:t.z};b.angle=smoothTurn(b.angle,Math.atan2(t.x-b.x,t.z-b.z),dt);
   const dx=t.x-b.x,dz=t.z-b.z,d=Math.hypot(dx,dz)||1,oldX=b.x,oldZ=b.z;
-  if(!b.pvpStun){const route=arenaBotRouteMove(b,dt);let dir=route||steerArenaBot(b,dx/d*(d>2.8?1:d<1.8?-.6:0)+dz/d*b.side*.28,-dx/d*b.side*.28+dz/d*(d>2.8?1:d<1.8?-.6:0),dt);b.vx+=(dir[0]*5.8-b.vx)*(1-Math.exp(-12*dt));b.vz+=(dir[1]*5.8-b.vz)*(1-Math.exp(-12*dt));move(b,b.vx*dt,b.vz*dt);
+  if(!b.pvpStun){const route=arenaBotRouteMove(b,dt);let dir=route||steerArenaBot(b,dx/d*(d>2.8?1:d<1.8?-.6:0)+dz/d*b.side*.28,-dx/d*b.side*.28+dz/d*(d>2.8?1:d<1.8?-.6:0),dt);updateActorStamina(b,dt,d>8&&Math.hypot(...dir)>.1);const speed=b.sprint?7.6:5.2;b.vx+=(dir[0]*speed-b.vx)*(1-Math.exp(-12*dt));b.vz+=(dir[1]*speed-b.vz)*(1-Math.exp(-12*dt));move(b,b.vx*dt,b.vz*dt);
    if(d<3.3&&Math.abs(b.y-t.y)<2.4&&arenaSightClear(b,t)&&b.attackCD<=0){b.attackCD=.65+Math.random()*.35;b.swing=.16;hurtSquadActor(t,b,1);}
-  }updateHitKnockback(b,dt);arenaVertical(b,dt);b.netVX=(b.x-oldX)/dt;b.netVZ=(b.z-oldZ)/dt;b.netVY=b.vy;const dist=Math.hypot(b.x-oldX,b.z-oldZ);advanceGait(b,dist,dt);b.walkBlend+=((dist>dt*.1?1:0)-b.walkBlend)*(1-Math.exp(-14*dt));
+  }else updateActorStamina(b,dt,false);updateHitKnockback(b,dt);arenaVertical(b,dt);b.netVX=(b.x-oldX)/dt;b.netVZ=(b.z-oldZ)/dt;b.netVY=b.vy;const dist=Math.hypot(b.x-oldX,b.z-oldZ);advanceGait(b,dist,dt);b.walkBlend+=((dist>dt*.1?1:0)-b.walkBlend)*(1-Math.exp(-14*dt));
  }
  if(player.respawnAt){player.bowDraw=null;player.shield=false;player.swing=0;player.vx=player.vz=0;}
  document.querySelector('#count').textContent=(a.format==='teams'?'2v2 teams':'Free-for-all')+' · First to 5 · '+Object.entries(a.scores).filter(([key])=>a.format!=='teams'||['host','guest'].includes(key)).map(([key,value])=>({host:a.format==='teams'?'Your team':'You',guest:a.format==='teams'?'Rivals':'Bot',leaf:'Leaf',sun:'Sunny'}[key])+' '+value).join(' / ');
@@ -4223,7 +4224,7 @@ function updateExpansion(dt){
   const cycle=Math.floor((arenaState.motionTime||0)/30);if(cycle!==arenaExpansion.eventCycle){arenaExpansion.eventCycle=cycle;if(cycle>0&&arenaOptions.events)toast('Arena shift! The moving platforms are rising.');}
  }
 }
-function togglePotatoGlider(){if(typeof staminaAvailable==='function'&&!staminaAvailable()&&!player.gliding){toast('Stamina exhausted · Recover to 20%');return;}if(!started||paused||won||player.area||player.caveLayer||player.grounded||player.swimming||player.climbing||player.mantle){toast('B opens your glider while airborne in the open world.');return;}player.gliding=!player.gliding;if(typeof potatoSound==='function')potatoSound('swing',null,.55,'glider');player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
+function togglePotatoGlider(){if(typeof staminaAvailable==='function'&&!staminaAvailable()&&!player.gliding){toast('Stamina exhausted · Recover to 20%');return;}if(!started||paused||won||!gliderLocationAllowed()||player.grounded||player.swimming||player.climbing||player.mantle){toast('B opens your glider while airborne.');return;}player.gliding=!player.gliding;if(typeof potatoSound==='function')potatoSound('swing',null,.55,'glider');player.vy=Math.max(-3,player.vy);player.bowDraw=null;toast(player.gliding?'Glider open · WASD steers · B folds':'Glider folded');}
 function performPotatoEmote(){if(!started||paused||won)return;player.emote=potatoProfile.xp>=({wave:0,cheer:250,twirl:1000}[potatoProfile.emote])?potatoProfile.emote:'wave';player.emoteUntil=time+2.2;burst(player.x,player.y+1.8,player.z,potatoProfile.emote==='cheer'?[1,.79,.55]:[.91,.73,.87]);}
 // Natural traversal uses the same branch / ledge anchors for drawing and foot support.
 const NATURAL_CLIMB={speed:1.65,sideSpeed:2.8,detach:.28,step:.5,rockStep:.775,lowMantle:1};
@@ -4386,7 +4387,7 @@ function updatePotatoTraversal(dt){
  if(!player.mantle&&keys.w&&keys[' ']&&startNaturalClimb())return;
  if(player.grounded&&player.jumpBuffer>0&&!player.climbing)recordPotatoJump();
  if(player.grounded){player.coyote=.11;player.climbEnergy=1.8;player.gliding=false;}else player.coyote=Math.max(0,(player.coyote||0)-dt);
- if(player.gliding&&(player.swimming||player.area||player.caveLayer||player.shield||player.swing>0))player.gliding=false;
+ if(player.gliding&&(player.swimming||!gliderLocationAllowed()||player.shield||player.swing>0))player.gliding=false;
  if(!player.grounded&&player.jumpBuffer>0&&player.coyote>0){player.vy=7.5;player.jumpBuffer=0;player.coyote=0;recordPotatoJump();}
  if(player.grounded&&!player.area&&!player.swimming&&!player.mantle&&keys.w&&player.pvpStun<=0){
   const dx=-Math.sin(yaw),dz=-Math.cos(yaw),x=player.x+dx*.65,z=player.z+dz*.65,floor=supportHeight(x,z,{...player,y:player.y+1});
@@ -4933,7 +4934,7 @@ function hitEnemy(enemy,dx,dz,knockback,damage=1,remote=false,arrow=null,critica
   }
   const oldHP=enemy.hp;enemy.hp=Math.max(0,enemy.hp-damage);if(oldHP>enemy.hp&&typeof audioEnemyImpact==='function')audioEnemyImpact(enemy,enemy.hp===0);enemy.hit=critical?.16:.12;if(critical){criticalBurst(enemy);if(room?.seat==='host')roomEvent('criticalImpact',enemy.id);}if(oldHP>enemy.hp&&arrow)recordPotatoHit(arrow);if(oldHP>0&&enemy.hp===0)recordPotatoKill(enemy.id);
   if(enemy.hp===0&&(enemy.expedition||enemy.plains))expeditionState.defeated.add(enemy.id);
-  if(enemy.hp===0&&room&&!enemy.expedition)room.defeated|=1<<enemy.id;
+  if(enemy.hp===0&&room&&!enemy.expedition&&!enemy.plains)room.defeated|=1<<enemy.id;
   if(enemy.hp===0){
     if(typeof dropEnemySword==='function')dropEnemySword(enemy);
     const coins=enemy===boss?20:enemy.guardian?8:3;
@@ -5420,8 +5421,8 @@ window.addEventListener('keydown',e=>{
   if(inventoryOpen)closeInventory();else showInventory();
   return;
 }if(inventoryOpen){if(k==='escape')closeInventory();else handleInventoryKey(e);return;}
-if(k==='j'&&!e.repeat&&started&&!won){e.preventDefault();if(journalOpen)closeJournal();else showJournal();return;}if(journalOpen){if(k==='escape')closeJournal();return;}if(k==='escape'){toggleEscapePause();return;}if((document.pointerLockElement!==canvas&&!conversationLook)||paused){if(k==='p'&&!liveRoom()&&!e.repeat&&started&&!won)lockGame();return;}keys[k]=true;if(typeof playtestFlying==='function'&&playtestFlying())return;if(e.code==='ShiftLeft'){keys.singleSprint=true;keys.dash=!(typeof singleStaminaMode==='function'&&singleStaminaMode());}if(e.repeat)return;if(/^[1-9]$/.test(k))selectSlot(Number(k)-1);if(k==='z')selectSlot(4);if(k==='v')selectSlot(5);if(k==='x')selectSlot(8);if(k==='r')selectSlot(6);if(k==='c')selectSlot(7);
-if(k==='w'&&(!(typeof singleStaminaMode==='function'&&singleStaminaMode())||player.swimming)){
+if(k==='j'&&!e.repeat&&started&&!won){e.preventDefault();if(journalOpen)closeJournal();else showJournal();return;}if(journalOpen){if(k==='escape')closeJournal();return;}if(k==='escape'){toggleEscapePause();return;}if((document.pointerLockElement!==canvas&&!conversationLook)||paused){if(k==='p'&&!liveRoom()&&!e.repeat&&started&&!won)lockGame();return;}keys[k]=true;if(typeof playtestFlying==='function'&&playtestFlying())return;if(e.code==='ShiftLeft'){keys.singleSprint=true;keys.dash=false;}if(e.repeat)return;if(/^[1-9]$/.test(k))selectSlot(Number(k)-1);if(k==='z')selectSlot(4);if(k==='v')selectSlot(5);if(k==='x')selectSlot(8);if(k==='r')selectSlot(6);if(k==='c')selectSlot(7);
+if(k==='w'&&player.swimming){
   const now=performance.now()/1000;
   player.sprint=now-player.lastWTap<=.32;
   player.lastWTap=player.sprint?-Infinity:now;player.swimSprint=Boolean(player.swimming&&player.sprint);
@@ -5553,7 +5554,7 @@ function resetPracticeBot(){
     parryStart:-Infinity,parrySpent:true,guardUntil:0,guardCD:0,inv:0,pvpStun:0,swing:0,attackType:'jab',
     attackCD:.6,sweepCD:0,bowPower:0,bowDraw:null,action:null,healCD:0,webCD:1,dash:0,dashCD:0,
     grounded:true,swimming:false,vx:0,vz:0,netVX:0,netVY:0,netVZ:0,walkPhase:0,walkBlend:0,landing:0,
-    think:0,sensed:{x:player.x,y:player.y,z:player.z,vx:0,vz:0,shield:false,attacking:false,bowPower:0},side:Math.random()<.5?-1:1};
+    stamina:100,staminaRate:14,staminaExhausted:false,think:0,sensed:{x:player.x,y:player.y,z:player.z,vx:0,vz:0,shield:false,attacking:false,bowPower:0},side:Math.random()<.5?-1:1};
   room.remoteArrows=[];syncPracticeBot();
 }
 function syncPracticeBot(){
@@ -5669,9 +5670,7 @@ function botDecision(b,cfg,d){
     if(worldTime-b.parryStart>=PARRY_REPEAT_MS/1000&&Math.random()<cfg.parry){b.parryStart=worldTime;b.parrySpent=false;b.parryAnimation=PARRY_ANIMATION_SECONDS;}
     return;
   }
-  if(!b.navPath?.length&&!b.climbing&&!b.action&&!b.shield&&target.bowPower>.6&&b.dashCD<=0&&room.level!=='easy'){
-    b.dash=.28;b.dashCD=.3;b.dashX=Math.cos(b.angle)*b.side;b.dashZ=-Math.sin(b.angle)*b.side;
-  }
+  if(!b.navPath?.length&&!b.climbing&&!b.action&&!b.shield&&target.bowPower>.6&&room.level!=='easy')b.side*=-1;
   if(b.action||b.shield)return;
   if(d<26&&botItemCount('spawnEgg')&&!arenaCreatures.some(c=>c.kind==='monster'&&c.owner==='guest'&&c.hp>0)&&worldTime>=(b.nextEggAt||0)){const point=arenaSpawnPoint(b);if(point&&spawnArenaMonster('guest',point)){botRemoveItem('spawnEgg');b.nextEggAt=worldTime+12;return;}}
   if(room.level!=='easy'&&b.pearlCD<=0&&b.hp<=2&&d<6&&botItemCount('enderPearl')){botThrowPearl();return;}
@@ -5742,11 +5741,11 @@ function updatePracticeBot(dt){
     }
     const route=arenaBotRouteMove(b,dt);
     if(route){[mx,mz]=route;}else [mx,mz]=steerArenaBot(b,mx,mz,dt);
-    let speed=b.shield?2.8:route?5.8:room.level!=='easy'&&d>8&&!b.action?9.1:WALK_SPEED;
-    if(b.dash>0){mx=b.dashX||0;mz=b.dashZ||0;speed=15;}
+    updateActorStamina(b,dt,room.level!=='easy'&&d>8&&!b.action&&Math.hypot(mx,mz)>.1);
+    let speed=b.shield?2.8:b.sprint?7.6:route?5.2:WALK_SPEED;
     b.vx+=(mx*speed-b.vx)*(1-Math.exp(-14*dt));b.vz+=(mz*speed-b.vz)*(1-Math.exp(-14*dt));
     move(b,b.vx*dt,b.vz*dt);
-  }else b.vx=b.vz=0;
+  }else{b.vx=b.vz=0;updateActorStamina(b,dt,false);}
   updateHitKnockback(b,dt);arenaVertical(b,dt);
   b.netVX=(b.x-oldX)/Math.max(.001,dt);b.netVZ=(b.z-oldZ)/Math.max(.001,dt);
   const distance=Math.hypot(b.x-oldX,b.z-oldZ);advanceGait(b,distance,dt);
@@ -6194,7 +6193,7 @@ function drawArenaCreatures(eye=null){
 function arenaMode(){return room?.mode==='arena';}
 function arenaFighting(){return arenaMode()&&arenaState.stage==='fight';}
 function resetArenaPlayer(){
-  clearInput();resetPlayer();won=false;paused=false;room.epoch++;
+  clearInput();resetPlayer();if(typeof resetItemDrops==='function')resetItemDrops();room.remoteItemDrops=[];won=false;paused=false;room.epoch++;
   player.area=arena;player.x=arena.cx;player.z=room.seat==='host'?-26*arena.scale:26*arena.scale;
   player.angle=room.seat==='host'?0:Math.PI;yaw=player.angle-Math.PI;pitch=.30;
   player.y=0;player.cameraLift=0;player.coins=0;
@@ -6404,11 +6403,11 @@ function roomCrystals(){
 }
 function worldSnapshot(){
   return {
-    exploration:{...exploration.shared},expeditions:expeditionSnapshot(),doors:houseDoorSnapshot(),survival:survivalSnapshot(),
+    exploration:{...exploration.shared},expeditions:expeditionSnapshot(),plains:plainsDefeatSnapshot(),doors:houseDoorSnapshot(),survival:survivalSnapshot(),
     arenaCreatures:arenaMode()?arenaCreatureSnapshot():[],
     arenaMeat:arenaMode()?arenaMeatSnapshot():[],
     webs:cobwebs,
-    enemies:enemies.filter(e=>!e.expedition||e.hp>0).map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0,e.special==='spores'?1:e.special==='charge'?2:0]),
+    enemies:enemies.filter(e=>!(e.expedition||e.plains)||e.hp>0).map(e=>[e.id,e.x,e.z,e.hp,e.angle,e.windup||0,e.charge||0,e.hit||0,e.stride||0,e.down||0,e.attackMotion||0,e.special==='spores'?1:e.special==='charge'?2:0]),
     boss:boss?.active?[boss.x,boss.z,boss.hp,boss.angle,boss.windup,boss.slam,boss.hit,boss.attackType,boss.projectiles.map(p=>[p.id,p.x,p.y??terrainHeight(p.x,p.z)+1.1,p.z,p.vx,p.vy||0,p.vz,p.type]),boss.down||0,{aim:boss.aim,attackDuration:boss.attackDuration,rush:boss.rush||0,recovery:boss.recovery||0,strike:boss.strike||0,waves:(boss.waves||[]).map(w=>[w.x,w.z,w.radius,w.life])}]:null,
     shots:enemyShots.map(s=>[s.id,s.x,s.y,s.z,s.vx,s.vy,s.vz,s.enemy.id,s.reflected===true]),
     wildlife:wildlife.map(a=>[a.px??a.x,a.pz??a.z,a.running,Boolean(a.defeated),a.heading,a.lift,a.stride]),
@@ -6705,7 +6704,7 @@ function receiveWorldSnapshot(session,world){
   receiveHouseDoorSnapshot(world.doors);if(typeof receiveSurvivalSnapshot==='function')receiveSurvivalSnapshot(world.survival);
   if(arenaMode()){receiveArenaCreatures(world.arenaCreatures);receiveArenaMeat(world.arenaMeat);}
   if(!Array.isArray(world.enemies)||!Array.isArray(world.wildlife)||!Number.isFinite(world.sky))return;
-  receiveExplorationSnapshot(world.exploration);receiveExpeditionSnapshot(world.expeditions);
+  receiveExplorationSnapshot(world.exploration);receiveExpeditionSnapshot(world.expeditions);if(typeof receivePlainsDefeats==='function')receivePlainsDefeats(world.plains);
   if(Array.isArray(world.webs)){
     const valid=world.webs.filter(web=>web&&typeof web.id==='string'&&web.id.length<=80&&
       [web.x,web.y,web.z].every(Number.isFinite)&&['world','well','trial','bramble','waterfall','arena'].includes(web.area)).slice(-128);
@@ -6717,13 +6716,13 @@ function receiveWorldSnapshot(session,world){
   if(Number.isFinite(world.platformX))session.platform=world.platformX;
   if(Number.isInteger(world.runes)&&world.runes>=0&&world.runes<=3)runeProgress=world.runes;
   for(let i=0;i<trialSeals.length;i++)trialSeals[i]||=Boolean(world.seals&(1<<i));
-  const activeExpeditions=new Set(world.enemies.filter(Array.isArray).map(row=>row[0]));for(let i=enemies.length-1;i>=0;i--)if(enemies[i].expedition&&!activeExpeditions.has(enemies[i].id))enemies.splice(i,1);
+  const activeExpeditions=new Set(world.enemies.filter(Array.isArray).map(row=>row[0]));for(let i=enemies.length-1;i>=0;i--)if((enemies[i].expedition||enemies[i].plains)&&!activeExpeditions.has(enemies[i].id))enemies.splice(i,1);
   for(const row of world.enemies){
     if(!Array.isArray(row)||(row.length!==9&&row.length!==10&&row.length!==11&&row.length!==12)||!row.every(Number.isFinite))continue;
-    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0,special=0]=row,enemy=enemies.find(e=>e.id===id)||ensureExpeditionEnemy(id);
+    const [id,x,z,hp,angle,windup,charge,hit,stride,down=0,attackMotion=0,special=0]=row,enemy=enemies.find(e=>e.id===id)||(id>=1000000?ensurePlainsEnemy(id):ensureExpeditionEnemy(id));
     if(!enemy)continue;
     if(typeof enemyCombatSpec==='function')enemyCombatSpec(enemy);
-    enemy.hp=(enemy.expedition?expeditionState.defeated.has(id):session.defeated&(1<<id))?0:hp;
+    enemy.hp=(enemy.expedition||enemy.plains?expeditionState.defeated.has(id):session.defeated&(1<<id))?0:hp;
     enemy.windup=windup;enemy.charge=charge;enemy.hit=hit;enemy.stride=stride;enemy.down=down;enemy.attackMotion=attackMotion;enemy.special=special===1?'spores':special===2?'charge':null;
     enemy.roomTarget={x,z,angle};
     if(first)Object.assign(enemy,enemy.roomTarget);
@@ -6884,7 +6883,7 @@ function applyRoomCrystals(mask){
 }
 function applyRoomDefeats(mask){
   if(!started||!room||!mask)return;
-  for(const enemy of enemies)if(!enemy.expedition&&mask&(1<<enemy.id))enemy.hp=0;
+  for(const enemy of enemies)if(!enemy.expedition&&!enemy.plains&&mask&(1<<enemy.id))enemy.hp=0;
   if(boss?.active&&(mask&(1<<SHRINE_BOSS_ID))){
     boss.hp=0;boss.active=false;boss.projectiles.length=0;
     document.querySelector('#bossHUD').classList.add('hidden');
@@ -6937,7 +6936,7 @@ function roomPose(){
     vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-260,Math.min(260,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing||player.mantle),climbPitch:player.climbPitch||0,mantling:Boolean(player.mantle),mantleProgress:player.mantle?.t??0,shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     climbPhase:player.climbPhase||0,climbMoving:Boolean(player.climbMoving),climbSlip:player.climbSlip||0,climbSlipStyle:player.climbSlipStyle||0,grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
-    cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
+    stamina:ensureStamina(),staminaExhausted:Boolean(player.staminaExhausted),sprinting:Boolean(player.sprint),cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
     weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),offhandId:inventory[OFFHAND]?.id??null,shield:inventory[OFFHAND]?.id==='shield',
     armor:armorNames.map(id=>inventory[ITEMS[id].armor]?.id??null),bowPower:bowPower()};
 }
@@ -7071,7 +7070,7 @@ function animateRoomPeer(dt,now){
   peer.swing=Math.max(0,pose.swing-Math.max(0,playback-pose.time)/1000);
   peer.alive=pose.alive;
   peer.grounded=pose.grounded;
-  peer.swimming=pose.swimming;peer.cosmetic=pose.cosmetic;peer.gliding=pose.gliding;peer.emote=pose.emote;peer.emoteUntil=pose.emote?time+.25:0;
+  peer.stamina=Number.isFinite(pose.stamina)?clamp(pose.stamina,0,100):100;peer.staminaExhausted=Boolean(pose.staminaExhausted);peer.sprint=Boolean(pose.sprinting);peer.swimming=pose.swimming;peer.cosmetic=pose.cosmetic;peer.gliding=pose.gliding;peer.emote=pose.emote;peer.emoteUntil=pose.emote?time+.25:0;
   advanceGait(peer,Math.hypot(peer.x-oldX,peer.z-oldZ),dt);
   const weapon=ITEMS[pose.weaponId]?.kind===pose.weapon?pose.weaponId:pose.weapon;
   if((gear[0]?.id??null)!==weapon)gear[0]=weapon?{id:weapon}:null;
@@ -7542,21 +7541,9 @@ function updateWorldCombat(dt){
  }
  ensureBoss();updateBoss(dt);
 }
-function startPlayerDash(){
-  if(typeof singleStaminaMode==='function'&&singleStaminaMode())return false;
-  if(!started||paused||won||player.swimming||player.shield||player.climbing||player.pvpStun>0||player.dashCD>0||player.dash>0)return false;
-  let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),length=Math.hypot(x,z);
-  // With no movement key held, dash forward in the direction the camera looks.
-  if(length){x/=length;z/=length;}else{x=0;z=-1;}
-  player.dashX=x*Math.cos(yaw)+z*Math.sin(yaw);
-  player.dashZ=-x*Math.sin(yaw)+z*Math.cos(yaw);
-  player.dash=.28;player.dashCD=.3;
-  player.vx=player.dashX*15;player.vz=player.dashZ*15;
-  // Leave vertical velocity alone: an air dash does not reset a jump or fall.
-  burst(player.x,player.y+.3,player.z,[.85,.85,.65]);
-  return true;
-}
-function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;if(typeof playtestFlying==='function'&&playtestFlying()){updatePlaytestFlight(dt);return;}if(typeof updatePlainsSpawns==='function')updatePlainsSpawns(dt);if(typeof updateSingleStamina==='function')updateSingleStamina(dt);worldTime+=elapsed;time+=dt;updateExploration(dt);updateExpeditions(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?15:player.sprint&&(keys.w||typeof singleStaminaMode==='function'&&singleStaminaMode())?(typeof singleStaminaMode==='function'&&singleStaminaMode()?7.6:9.1):WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}let response=movementResponse(player,l,dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;if(typeof updateItemDrops==='function')updateItemDrops(dt);move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
+// Kept for old input callers; Shift now sprints in every mode.
+function startPlayerDash(){return false;}
+function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;if(typeof playtestFlying==='function'&&playtestFlying()){updatePlaytestFlight(dt);return;}if(typeof updatePlainsSpawns==='function')updatePlainsSpawns(dt);if(typeof updateStamina==='function')updateStamina(dt);worldTime+=elapsed;time+=dt;updateExploration(dt);updateExpeditions(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(keys.dash)startPlayerDash();if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?15:player.sprint?7.6:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*15;targetVZ=player.dashZ*15;player.vx=targetVX;player.vz=targetVZ;}let response=movementResponse(player,l,dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;if(typeof updateItemDrops==='function')updateItemDrops(dt);move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
@@ -9340,6 +9327,8 @@ function setupGameLanguages(){
  window.addEventListener('keydown',e=>{if(!languageOpen)return;if(!['Tab','Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}},true);
 }
 
+addLanguageRows("B opens your glider while airborne.|B abre el planeador en el aire.|B ouvre le planeur en vol.|B öffnet den Gleiter in der Luft.|在空中按B打开滑翔伞。|空中でBを押すとグライダーが開きます。");
+
 // END LANGUAGE MODULE
 // BEGIN WORLD_SAVE MODULE
 // Single Potato world library. Immutable scenery is regenerated; adventure changes are stored per world.
@@ -9496,7 +9485,7 @@ initializeCivilizations();setupCivilizationUI();
 survivalUIReady=true;updateSurvivalCraft();pruneStructureScenery();setupPotatoExpansionUI();setupVastWorld();setupGameLanguages();setupSingleWorldSaves();
 requestAnimationFrame(loop);
 // BEGIN PLAINS_PLAYTEST MODULE
-// Single Potato roaming patrols. Stable cell IDs reuse the world's defeat / HP journal.
+// Host-owned roaming patrols for Single Potato and Multi-Potatoes. Stable cell IDs reuse the world's defeat / HP journal.
 const PLAINS_CELL=80,PLAINS_GRID=40,PLAINS_ID=1000000,plainsSpecCache=new Map();
 var plainsSpawnClock=0;
 function plainsEnemySpec(id){
@@ -9519,17 +9508,22 @@ function ensurePlainsEnemy(id){
  const e={...spec};enemyCombatSpec(e);e.hp=expeditionState.defeated.has(id)?0:expeditionEnemyMemory.get(id)??e.hp;enemies.push(e);return e;
 }
 function updatePlainsSpawns(dt){
- if(room||arenaMode())return;plainsSpawnClock-=dt;if(plainsSpawnClock>0)return;plainsSpawnClock=.8;
- const surface=!player.area&&!player.caveLayer&&Math.abs(player.y-rockHeight(player.x,player.z))<12,cx=Math.floor(player.x/PLAINS_CELL),cz=Math.floor(player.z/PLAINS_CELL);
- if(surface)for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){
-  if(x< -20||x>=20||z< -20||z>=20)continue;const id=PLAINS_ID+(z+20)*PLAINS_GRID+x+20,spec=plainsEnemySpec(id);
-  if(spec&&!expeditionState.defeated.has(id)&&Math.hypot(spec.x-player.x,spec.z-player.z)<130)ensurePlainsEnemy(id);
+ if(arenaMode()||room&&room.seat!=='host')return;plainsSpawnClock-=dt;if(plainsSpawnClock>0)return;plainsSpawnClock=.8;
+ const points=worldPlayers().filter(p=>(!p.area||p.area==='world')&&!p.caveLayer&&Math.abs(p.y-rockHeight(p.x,p.z))<12);
+ for(const p of points){const cx=Math.floor(p.x/PLAINS_CELL),cz=Math.floor(p.z/PLAINS_CELL);
+  for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){
+   if(x< -20||x>=20||z< -20||z>=20)continue;const id=PLAINS_ID+(z+20)*PLAINS_GRID+x+20,spec=plainsEnemySpec(id);
+   if(spec&&!expeditionState.defeated.has(id)&&Math.hypot(spec.x-p.x,spec.z-p.z)<130)ensurePlainsEnemy(id);
+  }
  }
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e.plains)continue;
   if(e.hp<=0){expeditionState.defeated.add(e.id);expeditionEnemyMemory.delete(e.id);enemies.splice(i,1);}
-  else if(!surface||Math.hypot(player.x-e.homeX,player.z-e.homeZ)>165){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}
+  else if(points.every(p=>Math.hypot(p.x-e.homeX,p.z-e.homeZ)>165)){expeditionEnemyMemory.set(e.id,e.hp);enemies.splice(i,1);}
  }
 }
+// A fixed 400-character bitset keeps all 1,600 patrol deaths within the room packet budget.
+function plainsDefeatSnapshot(){let bits='';for(let cell=0;cell<PLAINS_GRID*PLAINS_GRID;cell+=4){let n=0;for(let k=0;k<4;k++)if(expeditionState.defeated.has(PLAINS_ID+cell+k))n|=1<<k;bits+=n.toString(16);}return bits;}
+function receivePlainsDefeats(bits){if(typeof bits!=='string'||bits.length!==400||!/^[0-9a-f]+$/.test(bits))return;for(let i=0;i<bits.length;i++){const n=parseInt(bits[i],16);for(let k=0;k<4;k++)if(n&(1<<k))expeditionState.defeated.add(PLAINS_ID+i*4+k);}for(const e of enemies)if(e.plains&&expeditionState.defeated.has(e.id))e.hp=0;}
 function patrolPlainsEnemy(e,dt){
  if(!e.plains||e.hit>0||e.windup>0||e.charge>0||e.recovery>0)return;
  const phase=worldTime*.12+e.id*2.399,tx=e.homeX+Math.sin(phase)*5,tz=e.homeZ+Math.cos(phase*.83)*5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
@@ -9577,27 +9571,36 @@ function setupPlaytesting(){
 
 // END PLAINS_PLAYTEST MODULE
 // BEGIN STAMINA MODULE
-// Single Potato uses hold-to-sprint. Online / arena retain their existing dash rules.
+// One movement budget for Single Potato, co-op, PvP and practice opponents.
 const POTATO_STAMINA={max:100,sprint:14,glide:22,climb:18,recoveryRatio:1.2,restart:20,speed:7.6};
-function singleStaminaMode(){return !room&&!arenaMode();}
 function ensureStamina(p=player){p.stamina=Number.isFinite(p.stamina)?clamp(p.stamina,0,100):100;p.staminaRate=Number.isFinite(p.staminaRate)&&p.staminaRate>=14&&p.staminaRate<=24?p.staminaRate:14;return p.stamina;}
-function staminaAvailable(){return !singleStaminaMode()||ensureStamina()>0&&!player.staminaExhausted;}
-function staminaStrain(p){return p===player&&singleStaminaMode()&&p.climbing?clamp((25-ensureStamina(p))/25,0,1):0;}
-function updateSingleStamina(dt){
- if(!singleStaminaMode())return;ensureStamina();player.dash=0;
- const moving=Boolean(keys.w||keys.a||keys.s||keys.d),climbing=Boolean(player.climbing||player.mantle),gliding=player.gliding&&!player.grounded;
- player.sprint=player.swimming?Boolean(player.swimSprint&&keys.w):Boolean(keys.singleSprint&&moving&&player.grounded&&!climbing&&!gliding&&!player.swimming&&!player.shield&&player.pvpStun<=0&&staminaAvailable());
- let drain=climbing?POTATO_STAMINA.climb+4*Math.cos(player.climbPitch||0):gliding?POTATO_STAMINA.glide:player.sprint&&!player.swimming?POTATO_STAMINA.sprint:0;
- if(drain&&staminaAvailable()){player.staminaRate=drain;player.stamina=Math.max(0,player.stamina-drain*dt);}
- else if(!climbing&&!gliding&&(!player.sprint||player.swimming))player.stamina=Math.min(100,player.stamina+player.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
- if(player.stamina<=0){player.stamina=0;player.staminaExhausted=true;player.sprint=false;player.gliding=false;
-  if(player.climbing)detachNaturalClimb(false);if(player.mantle){player.mantle=null;player.grounded=false;}player.climbDetach=Math.max(.4,player.climbDetach||0);
+function staminaAvailable(p=player){return ensureStamina(p)>0&&!p.staminaExhausted;}
+function staminaStrain(p){return p.climbing?clamp((25-ensureStamina(p))/25,0,1):0;}
+function updateActorStamina(p,dt,wantsSprint=false){
+ ensureStamina(p);p.dash=0;
+ const climbing=Boolean(p.climbing||p.mantle),gliding=p.gliding&&!p.grounded;
+ p.sprint=Boolean(wantsSprint&&p.grounded&&!climbing&&!gliding&&!p.swimming&&!p.shield&&!(p.pvpStun>0)&&staminaAvailable(p));
+ const drain=climbing?POTATO_STAMINA.climb+4*Math.cos(p.climbPitch||0):gliding?POTATO_STAMINA.glide:p.sprint?POTATO_STAMINA.sprint:0;
+ if(drain&&staminaAvailable(p)){p.staminaRate=drain;p.stamina=Math.max(0,p.stamina-drain*dt);}
+ else if(!climbing&&!gliding&&!p.sprint)p.stamina=Math.min(100,p.stamina+p.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
+ if(p.stamina<=0){p.stamina=0;p.staminaExhausted=true;p.sprint=false;p.gliding=false;
+  if(p===player&&p.climbing?.natural)detachNaturalClimb(false);
+  if(p.climbing||p.mantle){p.climbing=null;p.mantle=null;p.navLadder=null;p.grounded=false;}
+  p.climbDetach=Math.max(.4,p.climbDetach||0);p.ladderDetach=Math.max(.4,p.ladderDetach||0);
  }
- if(player.staminaExhausted&&player.stamina>=POTATO_STAMINA.restart)player.staminaExhausted=false;
+ if(p.staminaExhausted&&p.stamina>=POTATO_STAMINA.restart)p.staminaExhausted=false;
 }
+function updateStamina(dt){
+ if(player.respawnAt||player.hp<=0)return;
+ const moving=Boolean(keys.w||keys.a||keys.s||keys.d),fighting=!arenaMode()||arenaFighting();
+ if(!fighting){player.sprint=false;player.gliding=false;player.dash=0;return;}
+ updateActorStamina(player,dt,Boolean(keys.singleSprint&&moving));
+ if(player.swimming)player.sprint=Boolean(player.swimSprint&&keys.w);
+}
+function gliderLocationAllowed(p=player){return !p.caveLayer&&(!p.area||p.area===arena&&arenaFighting());}
 function syncStaminaHUD(){
- const mode=singleStaminaMode(),control=document.querySelector('#shiftMoveLabel'),tap=document.querySelector('#sprintTapLabel');if(control&&control.potatoMode!==mode){control.potatoMode=mode;control.textContent=mode?'Hold to sprint':'Ground / air dash';if(tap)tap.textContent=mode?'Hold to swim':'Hold to sprint / swim';}
- const hud=document.querySelector('#staminaHUD');if(!hud)return;const visible=started&&singleStaminaMode()&&!won;hud.hidden=!visible;if(!visible){document.querySelector('#sprintFeedback')?.classList.remove('active');return;}
+ const control=document.querySelector('#shiftMoveLabel'),tap=document.querySelector('#sprintTapLabel');if(control&&!control.potatoShared){control.potatoShared=true;control.textContent='Hold to sprint';if(tap)tap.textContent='Hold to swim';}
+ const hud=document.querySelector('#staminaHUD');if(!hud)return;const visible=started&&!won;hud.hidden=!visible;if(!visible){document.querySelector('#sprintFeedback')?.classList.remove('active');return;}
  const value=ensureStamina(),critical=value<12,low=value<25,fill=document.querySelector('#staminaFill'),bar=document.querySelector('#staminaMeter');
  fill.style.width=value+'%';fill.style.background=critical?'#f17d72':low?'#edd46e':'#8dd7a2';bar.setAttribute('aria-valuenow',String(Math.round(value)));hud.classList.toggle('stamina-low',low);
  const text=player.staminaExhausted?'Stamina exhausted · Recover to 20%':player.gliding?'Glide remaining: '+(value/POTATO_STAMINA.glide).toFixed(1)+' s':'Stamina: '+Math.round(value)+'%';
