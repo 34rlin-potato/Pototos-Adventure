@@ -99,3 +99,14 @@ function setupGameLanguages(){
 }
 
 addLanguageRows("B opens your glider while airborne.|B abre el planeador en el aire.|B ouvre le planeur en vol.|B öffnet den Gleiter in der Luft.|在空中按B打开滑翔伞。|空中でBを押すとグライダーが開きます。");
+
+addLanguageRows(`Your next adventure starts here.|Tu próxima aventura empieza aquí.|Votre prochaine aventure commence ici.|Dein nächstes Abenteuer beginnt hier.|你的下一段冒险从这里开始。|次の冒険はここから。
+Explore at your own pace.|Explora a tu ritmo.|Explorez à votre rythme.|Erkunde in deinem Tempo.|按照自己的节奏探索。|自分のペースで探索しよう。
+Share the adventure with a friend.|Comparte la aventura con un amigo.|Partagez l’aventure avec un ami.|Teile das Abenteuer mit einem Freund.|和朋友一起冒险。|友だちと冒険しよう。
+Step into the arena.|Entra en la arena.|Entrez dans l’arène.|Betritt die Arena.|踏入竞技场。|アリーナへ行こう。
+Settings|Ajustes|Paramètres|Einstellungen|设置|設定
+WASD to move · Left Shift to sprint · Double-tap W to swim|WASD: moverte · Shift izquierdo: correr · Doble W: nadar|WASD : déplacement · Maj gauche : sprint · Double W : nage|WASD: Bewegen · Linke Umschalttaste: Sprint · Zweimal W: Schwimmen|WASD移动 · 左Shift疾跑 · 连按两次W游泳|WASDで移動 · 左Shiftでダッシュ · Wを2回押すと泳ぐ
+Sword · Left-click to slash · Ctrl + left-click to backstab · Jump attacks are critical|Espada · Clic izquierdo: cortar · Ctrl + clic: atacar hacia atrás · Ataques en salto: críticos|Épée · Clic gauche : frapper · Ctrl + clic : frapper derrière · Attaques sautées : critiques|Schwert · Linksklick: Hieb · Ctrl + Linksklick: Rückstich · Sprungangriffe sind kritisch|剑 · 左键挥砍 · Ctrl加左键背刺 · 跳跃攻击造成暴击|剣 · 左クリックで斬る · Ctrl＋左クリックで背後攻撃 · ジャンプ攻撃はクリティカル
+Sprint, climb, and glide use stamina · Q drops one held item · G picks it up|Correr, trepar y planear gastan energía · Q suelta un objeto · G lo recoge|Sprint, escalade et vol utilisent l’endurance · Q lâche un objet · G le ramasse|Sprint, Klettern und Gleiten kosten Ausdauer · Q lässt ein Objekt fallen · G hebt es auf|疾跑、攀爬和滑翔消耗体力 · Q丢出一个手持物品 · G拾取|走る・登る・滑空でスタミナを使う · Qでアイテムを1つ落とす · Gで拾う
+B: glider · W/S: climb · Space: jump off · A/D: let go · T: emote|B: planeador · W/S: trepar · Espacio: saltar · A/D: soltar · T: gesto|B : planeur · W/S : escalade · Espace : sauter · A/D : lâcher · T : emote|B: Gleiter · W/S: Klettern · Leertaste: Absprung · A/D: Loslassen · T: Geste|B滑翔伞 · W/S攀爬 · 空格蹬跳 · A/D松手 · T表情|B：グライダー · W/S：登る · Space：飛び降りる · A/D：放す · T：エモート
+Click to lock your cursor · Esc unlocks your mouse|Clic para capturar el cursor · Esc para liberarlo|Cliquez pour verrouiller le curseur · Échap libère la souris|Klicken zum Sperren des Cursors · Esc gibt die Maus frei|点击锁定光标 · Esc释放鼠标|クリックでカーソルを固定 · Escでマウスを解放`);

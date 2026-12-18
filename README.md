@@ -4,6 +4,12 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Modern menus
+
+The title screen uses three clear mode cards with line icons, a compact Potato mark and a soft accent for Single Potato. Collection and civilization links sit below them; Settings groups audio, language, music, controls, appearance and item controls. The world picker, multiplayer lobby, practice choices and pause / settings panels use matching rounded surfaces and readable buttons. Cards stack on narrow screens, reduced motion removes hover travel, and all colors follow the existing light / dark preference. Existing buttons and their handlers are reused. The Controls disclosure now describes current Shift sprinting, Ctrl backstab and Q drop controls.
+
+Edit `src/menus.js`, re-embed with `node scripts/embed-world-modules.mjs`, and rebuild the Worker. New menu copy must be added to all six language packs.
+
 ## Shared mode updates
 
 Single Potato, Multi-Potatoes and Arena PvP now use **Left Shift** sprinting at 7.6 units/second and the same stamina pool for sprinting, gliding and climbing. **B** gliding also works while airborne during an arena fight. Recovery is the last activity drain rate divided by 1.2; zero stamina ends those activities until recovery reaches 20%. Ordinary walking remains available. Practice and squad opponents have the same stamina costs, cannot dash, and respawn with full energy. Rematches reset energy and all player-dropped items. Online poses sanitize and carry energy / sprint state so the other player's climbing hands and movement match.
