@@ -8,7 +8,7 @@ function plainsEnemySpec(id){
  let result=null;
  for(let attempt=0;attempt<12;attempt++){
   const x=(cx+.15+rng()*.7)*PLAINS_CELL,z=(cz+.15+rng()*.7)*PLAINS_CELL,biome=biomeAt(x,z);
-  if(![meadow,pasture,bloomfield].includes(biome)||Math.hypot(x,z)<35||inVillage(x,z)||walkCaveAt(x,z)||houseAt(x,z)||inOcean(x,z)||expeditionSitesNear(x,z,24).length||collides(x,z,{x,z,y:rockHeight(x,z),area:null,caveLayer:null}))continue;
+  if(![meadow,pasture,bloomfield].includes(biome)||Math.hypot(x,z)<35||inVillage(x,z)||walkCaveAt(x,z)||houseAt(x,z)||inOcean(x,z)||typeof lakeBlocksScenery==='function'&&lakeBlocksScenery(x,z,2)||expeditionSitesNear(x,z,24).length||collides(x,z,{x,z,y:rockHeight(x,z),area:null,caveLayer:null}))continue;
   const shape=biome===bloomfield||rng()<.3?'mushroom':'sprout',variant=[...enemyVariants.values()].find(v=>v.shape===shape);
   if(!variant)continue;
   result={id,x,z,homeX:x,homeZ:z,hp:variant.hp,hit:0,cd:.8,region:biome.name,variant,angle:rng()*Math.PI*2,windup:0,charge:0,plains:true};break;

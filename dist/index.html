@@ -1539,17 +1539,17 @@ function terrainColor(x,z){
   const lane=x>-.5&&z<-5?1-smoothEdge(.8,2.4,villagePathDistance(x,z)+.32*Math.sin(x*.7+z*.9)):0;
   const plaza=1-smoothEdge(4,8.5,Math.hypot(x-village.x,z-village.z+1));
   const dirt=Math.max(lane,plaza);
-  return beach.ground.map((sandColor,i)=>{
+  const color=beach.ground.map((sandColor,i)=>{
     const inland=inlandBiomes.reduce((sum,b,j)=>sum+b.ground[i]*weights[j],0)/total;
     const land=inland*(1-dirt)+[.66,.55,.38][i]*dirt;
     return (land*(1-sand)+sandColor*sand)*(1-seabed)+ocean.ground[i]*seabed;
-  });
+  });return typeof lakeTerrainTint==='function'?lakeTerrainTint(x,z,color):color;
 }
 function terrainHeight(x,z){
   const cave=walkCaveAt(x,z);if(cave)return caveFloor(cave,z);
   return surfaceHeight(x,z);
 }
-function surfaceHeight(x,z){return expeditionSurface(x,z,rawSurfaceHeight(x,z));}
+function surfaceHeight(x,z){return typeof lakeTerrainHeight==='function'?lakeTerrainHeight(x,z,expeditionSurface(x,z,rawSurfaceHeight(x,z))):expeditionSurface(x,z,rawSurfaceHeight(x,z));}
 function rawSurfaceHeight(x,z){
   const shore=coastZ(x)-z;
   if(shore<=0)return -Math.min(8,-shore*.32)*(1+.1*Math.sin(x*.18+z*.2));
@@ -1572,6 +1572,77 @@ function inOcean(x,z){return Math.abs(x)<=WORLD_EDGE&&z>coastZ(x)+.55;}
 const trees=[],rocks=[],enemies=[],particles=[];
 const pond={x:-14,z:12,r:5.2};
 const gems=[{x:-1152,z:-1152,region:'Western Wildwood'},{x:1152,z:-1152,region:'Far Frostlands'},{x:-1152,z:-128,region:'Copper Frontier'},{x:1152,z:1152,region:'Distant Ocean'},{x:1024,z:-384,y:708,region:'Aurora Crown'}];
+// BEGIN LAKE MODULE
+// Deterministic inland water: one signed shoreline drives terrain, water meshes, maps and swimming.
+const HYDROLOGY_REV=1,worldLakes=[],lakeFeatures=[],lakeGrid=new Map(),lakeMeshes=new Map();
+function lakeOval(x,z,w,d){return (Math.hypot(x/w,z/d)-1)*Math.min(w,d);}
+function lakeSegmentDistance(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);}
+function lakeDistance(l,x,z){
+ const co=Math.cos(l.turn||0),si=Math.sin(l.turn||0),dx=x-l.x,dz=z-l.z,u=dx*co-dz*si,v=dx*si+dz*co,a=Math.atan2(v/l.d,u/l.w),scale=Math.min(l.w,l.d);
+ let d=(Math.hypot(u/l.w,v/l.d)-1-.055*Math.sin(a*3+l.seed)-.035*Math.cos(a*5-l.seed))*scale;
+ if(l.shape==='ring'){d=Math.max(d,-lakeOval(u,v,l.w*.52,l.d*.57));d=Math.max(d,3.8-villagePathDistance(x,z));if(x>l.x+15)d=Math.max(d,3.2-Math.abs(z-l.z));}
+ if(l.shape==='crescent')d=Math.max(d,-lakeOval(u-l.w*.43,v-l.d*.09,l.w*.85,l.d*.83));
+ if(l.shape==='twin')d=Math.min(lakeOval(u+l.w*.42,v+l.d*.19,l.w*.59,l.d*.69),lakeOval(u-l.w*.38,v-l.d*.12,l.w*.62,l.d*.86),lakeSegmentDistance(u,v,[-l.w*.42,-l.d*.19],[l.w*.38,l.d*.12])-scale*.25);
+ if(l.shape==='winding'){const points=l.points;d=Infinity;for(let i=1;i<points.length;i++)d=Math.min(d,lakeSegmentDistance(u,v,points[i-1],points[i])-scale*(.14+.035*Math.sin(i+l.seed)));}
+ if(l.shape==='stream')d=lakeSegmentDistance(u,v,[0,-l.d],[0,l.d])-l.w;
+ return d;
+}
+function addLakeFeature(l){if(l.shape==='winding')l.points=[[-.85,-.48],[-.48,-.78],[-.04,-.4],[.5,-.62],[.85,-.1],[.52,.52],[-.12,.64],[-.68,.26]].map(([x,z])=>[x*l.w,z*l.d]);l.reach=Math.hypot(l.w,l.d)+7;lakeFeatures.push(l);for(let x=Math.floor((l.x-l.reach)/128);x<=Math.floor((l.x+l.reach)/128);x++)for(let z=Math.floor((l.z-l.reach)/128);z<=Math.floor((l.z+l.reach)/128);z++){const key=x+','+z;if(!lakeGrid.has(key))lakeGrid.set(key,[]);lakeGrid.get(key).push(l);}}
+function addWorldLake(l){l.id='lake-'+worldLakes.length;l.seed=l.seed??worldLakes.length*1.713;worldLakes.push(l);addLakeFeature(l);if(l.fall){const f=l.fall;f.x=l.x;f.z=l.z-l.d*.73;f.level=l.level+f.height;f.sourceZ=f.z-9;addLakeFeature({id:l.id+'-spring',name:l.name,shape:'oval',x:f.x,z:f.sourceZ-4,w:f.width*1.9,d:6.5,level:f.level,depth:1.6,seed:l.seed,upper:true,parent:l});addLakeFeature({id:l.id+'-stream',name:l.name,shape:'stream',x:f.x,z:f.z-4.7,w:f.width*.38,d:4.8,level:f.level,depth:1.4,seed:l.seed,upper:true,parent:l});}}
+function initializeWorldLakes(){
+ addWorldLake({name:'Acorn Embrace Lake',shape:'ring',x:109,z:-104,w:61,d:48,level:1.25,depth:4.8});
+ addWorldLake({name:'Fernveil Falls Lake',shape:'oval',x:-62,z:-68,w:22,d:14,level:1.1,depth:3.8,fall:{height:12,width:4.5}});
+ let state=0x51ea913;const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296),shapes=['oval','crescent','oval','winding','twin'],names=['Moonhook','Reedmere','Silver Bend','Starwell','Willowglass','Blue Hollow','Mistflower','Lilyhaven'];
+ for(let attempt=0;worldLakes.length<30&&attempt<5000;attempt++){
+  const x=-1440+random()*2880,z=-1450+random()*1320,kind=worldLakes.length,small=kind%5===0||attempt>650,w=small?7+random()*9:28+random()*83,d=small?5+random()*8:19+random()*57,fall=kind%5===2?{height:10+random()*13,width:4+random()*4}:null,reach=Math.hypot(w,d)+(fall?38:10);
+  if(Math.hypot(x,z)<210||Math.hypot(x-192,z+160)<reach+57||Math.hypot(x+116,z+107)<reach+17||worldLakes.some(l=>Math.hypot(x-l.x,z-l.z)<reach+Math.hypot(l.w,l.d)+20)||expeditionSites.some(p=>Math.hypot(x-p.x,z-p.z)<reach+p.r*1.5)||gems.some(g=>Math.hypot(x-g.x,z-g.z)<reach+12))continue;
+  addWorldLake({name:names[kind%names.length]+' '+(small?'Pool':fall?'Falls Lake':'Lake'),shape:fall?'oval':shapes[kind%shapes.length],x,z,w,d,turn:fall?0:random()*Math.PI,level:.8+random()*2.1,depth:small?1.8+random():3+random()*5,fall,seed:random()*10});
+ }
+}
+initializeWorldLakes();
+function lakesNear(x,z){return lakeGrid.get(Math.floor(x/128)+','+Math.floor(z/128))||[];}
+function lakeWaterAt(x,z,y){let best=null;for(const l of lakesNear(x,z)){if(Math.abs(x-l.x)>l.reach||Math.abs(z-l.z)>l.reach||lakeDistance(l,x,z)>-.1||Number.isFinite(y)&&(y>l.level+1.6||y<l.level-l.depth-5))continue;if(!best||l.level>best.level)best=l;}return best;}
+function worldWaterAt(x,z,y){const l=lakeWaterAt(x,z,y);if(l)return l;if(inOcean(x,z))return {level:SEA_LEVEL,depth:10,ocean:true};if(inPond(x,z))return {level:POND_LEVEL,depth:1,pond:true};return null;}
+function lakeTerrainHeight(x,z,base){
+ const near=lakesNear(x,z);let h=base;
+ for(const l of near){if(!l.fall)continue;const f=l.fall,edge=lakeOval(x-f.x,z-(f.z-8),f.width*2.3+8,22),weight=(1-smoothEdge(-5,7,edge))*(1-smoothEdge(f.z-.45,f.z+.25,z));if(weight)h=h*(1-weight)+Math.max(h,f.level+.8)*weight;}
+ for(const l of near){const d=lakeDistance(l,x,z);if(d>5||l.upper&&z>l.parent.fall.z+.16)continue;const w=1-smoothEdge(0,5,d),bed=l.level+.04-l.depth*smoothEdge(0,Math.min(6,Math.min(l.w,l.d)*.4),-d);h=h*(1-w)+bed*w;}
+ return h;
+}
+function lakeBlocksScenery(x,z,pad=0){return lakesNear(x,z).some(l=>lakeDistance(l,x,z)<pad+1.8||l.fall&&Math.hypot(x-l.fall.x,z-l.fall.sourceZ)<18+pad);}
+function makeLakeMesh(l){
+ const points=[],normals=[],indices=[],step=Math.max(1,Math.max(l.w,l.d)/52),r=l.reach;
+ const face=poly=>{if(poly.length<3)return;const start=points.length/3;for(const p of poly){points.push(p[0],l.level+.016,p[1]);normals.push(0,1,0);}for(let i=1;i<poly.length-1;i++)indices.push(start,start+i+1,start+i);};
+ for(let x=l.x-r;x<l.x+r;x+=step)for(let z=l.z-r;z<l.z+r;z+=step){const a=[x,z],b=[x+step,z],c=[x+step,z+step],d=[x,z+step];for(const tri of [[a,b,c],[a,c,d]]){let poly=[];for(let i=0;i<3;i++){const a=tri[i],b=tri[(i+1)%3],da=lakeDistance(l,...a),db=lakeDistance(l,...b);if(da<=0)poly.push(a);if((da<0)!==(db<0)){let lo=0,hi=1;for(let j=0;j<8;j++){const t=(lo+hi)/2,d=lakeDistance(l,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if((d<=0)===(da<=0))lo=t;else hi=t;}const t=(lo+hi)/2;poly.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}face(poly);}}
+ return mesh(points,normals,indices);
+}
+function cachedLakeMesh(l){if(lakeMeshes.has(l.id)){const m=lakeMeshes.get(l.id);lakeMeshes.delete(l.id);lakeMeshes.set(l.id,m);return m;}const m=makeLakeMesh(l);lakeMeshes.set(l.id,m);if(lakeMeshes.size>12){const key=lakeMeshes.keys().next().value,old=lakeMeshes.get(key);if(!software)for(const buffer of [old.a,old.b,old.c,old.tint])if(buffer)gl.deleteBuffer(buffer);lakeMeshes.delete(key);boundMesh=null;}return m;}
+function drawInlandLakes(eye){
+ if(player.area||player.caveLayer)return;
+ for(const l of lakeFeatures){if(Math.hypot(l.x-eye[0],l.z-eye[2])>l.reach+(software?55:150)||Math.abs(eye[1]-l.level)>180||!inView(l.x,l.level,l.z,l.reach))continue;draw(cachedLakeMesh(l),0,0,0,1,1,1,l.upper?[.18,.49,.52]:[.16,.43,.47],0,0,6);}
+ for(const l of worldLakes){if(Math.hypot(l.x-eye[0],l.z-eye[2])>l.reach+55||Math.abs(eye[1]-l.level)>65)continue;
+  if(l.fall){const f=l.fall;if(Math.hypot(f.x-eye[0],f.z-eye[2])<100){const key=l.id+'-fall';if(!l.fallMesh){const p=[],n=[],ix=[];for(let i=0;i<=24;i++){const t=i/24,w=f.width*(.50+.10*Math.sin(t*5)),z=f.z+.20+Math.sin(t*Math.PI)*.36;p.push(f.x-w,f.level-t*f.height,z,f.x+w,f.level-t*f.height,z);n.push(0,0,1,0,0,1);if(i<24){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}l.fallMesh??=mesh(p,n,ix);}
+   draw(l.fallMesh,0,0,0,1,1,1,[.44,.78,.86],0,0,6);
+   for(let i=0;i<(software?6:16);i++){const t=(time*.7+i*.137)%1,x=f.x+Math.sin(i*2.4)*f.width*.40,z=f.z+.28+Math.sin(t*Math.PI)*.4;draw(sphere,x,f.level-t*f.height,z,.07,.24+.22*t,.06,[.78,.94,.98],0,0,8);}
+   for(let i=0;i<5;i++){const pulse=(time*.6+i*.21)%1;draw(rippleRing,f.x+Math.sin(i*3)*f.width*.5,l.level+.045,f.z+.6, .3+pulse*1.8,1,.2+pulse*1.1,[.68,.88,.89]);draw(sphere,f.x+Math.sin(time+i*2)*f.width*.5,l.level+.15+Math.sin(time*1.5+i)*.1,f.z+.6,.5,.12,.35,[.77,.91,.91]);}
+  }}
+  for(let i=0;i<16;i++){const a=i*2.399+l.seed,x=l.x+Math.cos(a)*l.w,z=l.z+Math.sin(a)*l.d;if(Math.hypot(x-eye[0],z-eye[2])>55)continue;const d=lakeDistance(l,x,z);if(d<.3||d>3.7)continue;const y=surfaceHeight(x,z);for(let j=0;j<3;j++)draw(sceneryModels.cylinder,x+Math.sin(j*2)*.15,y+.4+j*.06,z+Math.cos(j*2)*.15,.025,.42+j*.06,.025,[.36,.49,.25],0,0,4);if(i%3===0)draw(sceneryModels.stone,x+.6,y+.13,z,.42,.25,.35,[.46,.53,.48],a,0,3);}
+ }
+}
+function drawLakeMap(ctx,pos,scale,local=false){
+ if(local||atlasLayer==='sky')return;
+ const rows=local?lakeFeatures.filter(l=>Math.hypot(l.x-player.x,l.z-player.z)<l.reach+60):lakeFeatures;
+ for(const l of rows){if(l.upper)continue;const step=Math.max(local?1.3:3,1.4/scale),r=l.reach;ctx.fillStyle='#53b3cc';for(let x=l.x-r;x<l.x+r;x+=step)for(let z=l.z-r;z<l.z+r;z+=step)if(lakeDistance(l,x+step/2,z+step/2)<0){const [a,b]=pos(x,z),[c,d]=pos(x+step,z+step);ctx.fillRect(Math.min(a,c),Math.min(b,d),Math.abs(c-a)+.3,Math.abs(d-b)+.3);}}
+}
+function migrateLakeSave(s){
+ if(s.hydrology===HYDROLOGY_REV)return;const p=s.player;if(p&&!p.area&&!p.cave&&p.y<100&&lakesNear(p.x,p.z).some(l=>lakeDistance(l,p.x,p.z)<7||l.fall&&Math.hypot(p.x-l.fall.x,p.z-l.fall.sourceZ)<40)){const water=lakeWaterAt(p.x,p.z,p.y),floor=surfaceHeight(p.x,p.z);if(water&&p.y<water.level+1.2){p.y=Math.max(floor,water.level-FLOAT_DEPTH);p.swimming=floor<water.level-FLOAT_DEPTH;p.grounded=!p.swimming;p.vy=p.vx=p.vz=0;p.fallPeak=p.y;s.climb=s.mantle=null;}else if(p.y<floor){p.y=floor;p.vy=0;p.grounded=true;p.fallPeak=floor;s.climb=s.mantle=null;}}
+ for(const row of [...(s.itemDrops||[]),...(s.survival?.loot||[]).map(r=>r[1])]){if(!row||row.area||row.cave||row.y>100||!lakeBlocksScenery(row.x,row.z))continue;row.y=surfaceHeight(row.x,row.z)+.16;}
+ s.hydrology=HYDROLOGY_REV;
+}
+
+function lakeTerrainTint(x,z,color){for(const l of lakesNear(x,z)){const d=lakeDistance(l,x,z);if(d<4&&d>-2){const weight=(1-smoothEdge(0,4,Math.abs(d)))*.7;return color.map((v,i)=>v*(1-weight)+[.60,.59,.40][i]*weight);}}return color;}
+
+// END LAKE MODULE
 for(let i=0;i<335;i++){
   const x=(rand()-.5)*320,z=(rand()-.5)*320,biome=biomeAt(x,z);
   if(biome===ocean||biome===beach||Math.hypot(x,z)<8||Math.hypot(x,z+26)<9||Math.hypot(x-pond.x,z-pond.z)<8||gems.some(g=>Math.hypot(g.x-x,g.z-z)<2.8))continue;
@@ -1809,6 +1880,7 @@ function populateEnemies(random=rand){
       const x=nearTrail?-9:Math.round((random()-.5)*2*span),z=nearTrail?-10:Math.round((random()-.5)*2*span);
       if(inVillage(x,z))continue;
       if(biomeAt(x,z)!==biome||walkCaveAt(x,z)||collides(x,z)||Math.hypot(x,z)<12||Math.hypot(x,z+26)<11||Math.hypot(x-26,z-16)<12||gems.some(g=>Math.hypot(x-g.x,z-g.z)<4)||enemies.some(e=>Math.hypot(x-e.x,z-e.z)<11))continue;
+      if(typeof lakeBlocksScenery==='function'&&lakeBlocksScenery(x,z,2))continue;
       const variant=count===1?null:enemyVariants.get(biome);
       enemies.push({id:biomeIndex*ENEMIES_PER_BIOME+count,x,z,homeX:x,homeZ:z,hp:variant?.hp||2,hit:0,cd:0,region:biome.name,
         marine:biome===ocean,variant,angle:0,windup:0,charge:0});
@@ -4110,6 +4182,7 @@ function drawEnemySword(e,floor=enemyBase(e),loot=false,id=enemySword(e)){
 function buildingEnvelope(h){return {x:h.x,z:h.z,w:h.w+.8,d:h.d+.8,front:h.z+h.d+2.25,bottom:surfaceHeight(h.x,h.z)-.3,top:surfaceHeight(h.x,h.z)+(h.h||3)+3};}
 function windmillAssembly(h){const floor=surfaceHeight(h.x,h.z),radius=3.25;return {x:h.x,y:floor+6.15,z:h.z+h.d+3.1,radius,halfDepth:.10,margin:.25};}
 function structureSceneryBlocked(x,z,radius=.5){
+ if(typeof lakeBlocksScenery==='function'&&lakeBlocksScenery(x,z,radius))return true;
  for(const h of [...villageBuildings,...FRIEND_HOMES]){const b=buildingEnvelope(h);if(Math.abs(x-b.x)<b.w+radius&&z>b.z-b.d-radius&&z<b.front+radius)return true;if(h.mill){const m=windmillAssembly(h);if(Math.abs(x-m.x)<m.radius+radius&&Math.abs(z-m.z)<m.halfDepth+m.margin+radius)return true;}}
  const site=expeditionGroundSite(x,z);if(site){const q=expeditionOffset(site,x-site.x,z-site.z),p=expeditionPlan(site),r=radius/Math.max(.1,Math.min(site.sx||1,site.sz||1));
   if(p.homes.some(h=>Math.abs(q.x-h.x)<h.w+1+r&&Math.abs(q.z-h.z)<h.d+2.4+r)||p.tents.some(t=>Math.abs(q.x-t.x)<3.5+r&&Math.abs(q.z-t.z)<4+r)||p.paths.some(path=>compositionDistance(q.x,q.z,path.points)<path.width+r))return true;
@@ -4619,6 +4692,7 @@ function openWorldAtlas(){
 function closeWorldAtlas(){atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');if(started&&!won){paused=atlasWasPaused;if(!paused){conversationLook=true;document.querySelector('#lockPause').classList.add('hidden');canvas.focus();}}}
 function atlasView(){const span=WORLD_EDGE*2/atlasZoom;return {span,x:atlasZoom===1?0:clamp(player.x,-WORLD_EDGE+span/2,WORLD_EDGE-span/2),z:atlasZoom===1?0:clamp(player.z,-WORLD_EDGE+span/2,WORLD_EDGE-span/2)};}
 function mapTerrainColor(x,z){
+ const lake=typeof lakeWaterAt==='function'?lakeWaterAt(x,z):null;if(lake)return lakeDistance(lake,x,z)>-3?'#69c5ce':'#388eaf';
  const shore=coastZ(x)-z;if(shore<0)return shore>-5?'#4ca8c0':'#347eae';
  if(shore<7)return '#e8d195';const c=terrainColor(x,z),h=surfaceHeight(x,z),shade=1+Math.min(22,h)*.007;
  return 'rgb('+c.map(v=>Math.round(clamp((v*1.05+.15)*shade,0,1)*255)).join(',')+')';
@@ -4649,6 +4723,7 @@ function mapLabel(ctx,text,x,y,boxes,width,height,local=false){
  }return null;
 }
 function drawMapScenery(ctx,pos,scale,local=false){
+ if(typeof drawLakeMap==='function')drawLakeMap(ctx,pos,scale,local);
  const line=(points,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach(([x,z],i)=>{const [a,b]=pos(x,z);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke();};
  if(local||scale>.6){line([[0,7],[0,-28]],'#695e3b',Math.max(2,3.2*scale));line([[0,7],[0,-28]],'#f4df9c',Math.max(1,2.3*scale));line(villagePath,'#695e3b',Math.max(2,3.5*scale));line(villagePath,'#f4df9c',Math.max(1,2.6*scale));
   const [px,pz]=pos(pond.x,pond.z);ctx.fillStyle='#5cc5da';ctx.strokeStyle='#e9db9d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,pz,pond.r*scale,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -4660,6 +4735,7 @@ function mapMarks(ctx,pos,local=false){
  const width=local?160:ctx.canvas.width,height=local?160:ctx.canvas.height,[heroX,heroZ]=pos(player.x,player.z),labels=[{x:heroX-12,y:heroZ-12,w:24,h:24}],pending=[];
  const mark=(x,z,label,color,size=4,kind='point')=>{const [a,b]=pos(x,z);if(local?Math.hypot(a-80,b-80)>64:a<8||a>width-8||b<8||b>height-8)return;mapSymbol(ctx,a,b,kind,color,size);if(label)pending.push({label,a,b});};
  expeditionMapMarks(ctx,pos,local,atlasZoom,pending);for(const [i,g] of gems.entries())mark(g.x,g.z,(g.got?'✓ ':'')+(local?'Crystal':(i+1)+' · '+g.region),g.got?'#b5d7a7':'#ffe66f',local?5:7,'crystal');
+ if(typeof worldLakes!=='undefined'&&(local||atlasZoom>=4)&&(local?player.y<600:atlasLayer!=='sky'))for(const l of worldLakes)if(l.shape==='ring'||l.fall||l.w>65)mark(l.x,l.z,l.name,'#83d9ec',local?3:4);
  mark(0,-26,local?'Shrine':'Sunstone Shrine','#f6e1b2',local?4:6);mark(village.x,village.z,local?'Village':'Acorn Crossing','#ffc49a',local?5:7,'village');mark(launcherCave.cx,launcherCave.cz+32,local?'Launch':'Skywind launcher','#ffb46b',local?5:7,'launcher');mark(-100,24,local?'Lift':'Cloudlift','#c7eaff',local?4:6);
  for(const cave of walkCaves)mark(cave.entry[0],cave.entry[1],local?'Cave':cave.name,'#e6c5f9',local?4:5);
  if(mapWaypoint)mark(mapWaypoint.x,mapWaypoint.z,local?'Target':'Waypoint','#ff83d2',local?4:6,'crystal');if(room?.peer?.area==='world')mark(room.peer.x,room.peer.z,'Friend','#b2bfff',local?4:6);
@@ -5140,7 +5216,7 @@ function cameraPose(){
     target=[player.x,player.y+(player.swimming?.63:.84),player.z];
     eye=[target[0]+Math.sin(yaw)*reach,Math.max(well.floor+.25,target[1]+Math.sin(orbitPitch)*6.8),target[2]+Math.cos(yaw)*reach];
   }else{
-    if(player.swimming&&player.y<-1.25)eye[1]=Math.min(eye[1],SEA_LEVEL-.09);
+    const swimWater=typeof worldWaterAt==='function'?worldWaterAt(player.x,player.z,player.y):null;if(player.swimming&&player.y<(swimWater?.level??SEA_LEVEL)-1.37)eye[1]=Math.min(eye[1],(swimWater?.level??SEA_LEVEL)-.09);
     const boxes=cameraCollisionBoxes(),pivot=[player.x,target[1],player.z];
     const safeTarget=clipCameraSegment(pivot,target,boxes);
     eye=eye.map((v,i)=>v+safeTarget[i]-target[i]);target=safeTarget;
@@ -7882,14 +7958,17 @@ function updateVerticalPhysics(dt){let p=player;
      return;
    }
  }
+ const water=typeof worldWaterAt==='function'?worldWaterAt(p.x,p.z,p.y):null,lake=water&&!water.ocean&&!water.pond?water:null;
  const ocean=inOcean(p.x,p.z);
  const onPondBridge=Math.abs(p.z-14.9)<.68&&p.x>-19&&p.x<-9;
  const pondSwim=!onPondBridge&&inPond(p.x,p.z)&&(p.swimming||p.sprint&&keys.w);
- if((ocean||pondSwim)&&(p.swimming||p.y<.36)){
+ const lakeFloor=lake?Math.max(rockHeight(p.x,p.z),explorationFloor(p.x,p.z,p.y+.12)):-Infinity;
+ const lakeSwim=lake&&lakeFloor<lake.level-FLOAT_DEPTH+.04&&p.y<lake.level+.24;
+ if((ocean||pondSwim||lakeSwim)&&(p.swimming||p.y<(lake?lake.level+.24:.36))){
    if(!p.swimming)p.dash=0;
    p.swimming=true;p.grounded=false;p.jumpBuffer=0;p.landing=0;p.vy=0;
-   const surface=(ocean?SEA_LEVEL:POND_LEVEL)-FLOAT_DEPTH;
-   if(ocean){
+   const surface=(lake?lake.level:ocean?SEA_LEVEL:POND_LEVEL)-FLOAT_DEPTH;
+   if(ocean||lake){
      const floor=Math.max(rockHeight(p.x,p.z),explorationFloor(p.x,p.z,p.y+.12));
      const swimInput=(keys.arrowup?1:0)-(keys.arrowdown?1:0);
      p.y=Math.min(Math.max(floor,surface),Math.max(floor,p.y+swimInput*3.2*dt*cobwebSpeed(p.x,p.y,p.z,currentRoomArea())));
@@ -7903,8 +7982,9 @@ function updateVerticalPhysics(dt){let p=player;
  let floor=supportHeight(p.x,p.z);if(p.y>=7.7&&Math.abs(p.x-30)<1.9&&Math.abs(p.z-16)<1.65)floor=Math.max(floor,8);p.landing=Math.max(0,p.landing-dt*5);if(p.jumpBuffer>0&&p.grounded){if(!inPond(p.x,p.z)||floor>.12)jumpDust(p.x,floor,p.z);p.vy=7.5;p.grounded=false;p.jumpBuffer=0;}p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);if(p.grounded&&p.y-floor>.35){p.grounded=false;p.vy=0;}if(p.grounded){p.y=floor;p.vy=0;}else{p.y=cobwebVerticalNext(p,dt,currentRoomArea());if(p.vy<=0&&p.y<=floor){p.y=floor;p.vy=0;p.grounded=true;p.landing=1;}}p.cameraLift+=(p.y-p.cameraLift)*(1-Math.exp(-8*dt));}
 function inPond(x,z){return Math.hypot(x-pond.x,z-pond.z)<pond.r-.2;}
 function drawWaterRipples(x,z,inland){
-  const radiusLimit=inland?Math.min(1.35,pond.r-Math.hypot(x-pond.x,z-pond.z)-.04):1.15;
-  const waterline=inland?POND_LEVEL:SEA_LEVEL;
+  const lake=typeof lakeWaterAt==='function'?lakeWaterAt(x,z):null;
+  const radiusLimit=lake?Math.min(1.35,-lakeDistance(lake,x,z)):inland?Math.min(1.35,pond.r-Math.hypot(x-pond.x,z-pond.z)-.04):1.15;
+  const waterline=lake?lake.level:inland?POND_LEVEL:SEA_LEVEL;
   if(radiusLimit<.27)return;
   for(let i=0;i<2;i++){
     const phase=(time*.85+i*.5)%1;
@@ -8127,8 +8207,8 @@ function foot(side){
   const cycle=gait+(side===1?Math.PI:0),swing=Math.max(0,Math.sin(cycle));
   return [.18+swing*(.23+running*.08)*pace,.07+Math.cos(cycle)*(.25+running*.12)*pace,-.24*swing*pace];
 }
-const inland=inPond(p.x,p.z);
-if(inland&&p.y<.2)drawWaterRipples(p.x,p.z,true);
+const inland=inPond(p.x,p.z),inlandLake=typeof lakeWaterAt==='function'?lakeWaterAt(p.x,p.z,p.y):null;
+if((inland&&p.y<.2)||(inlandLake&&swim&&p.y>inlandLake.level-FLOAT_DEPTH-.18&&!underwaterView))drawWaterRipples(p.x,p.z,true);
 else if(swim&&!underwaterView&&p.y>SEA_LEVEL-FLOAT_DEPTH-.18&&inOcean(p.x,p.z))drawWaterRipples(p.x,p.z,false);
 part(sphere,0,.9,0,.55,.73,.43,p.criticalFlash>worldTime?[1,.22,.19]:(p===player||p.cosmetic)?potatoStyle(p).body:p.civilBody||[.76,.56,.34],0,0,0,p.civilMaterial??HERO_SURFACE);
 for(const side of [-1,1]){
@@ -8626,7 +8706,7 @@ function makePlants(x0,z0,near){
     const isGrass=cover.shape==='grass';
     const patch=.73+.27*Math.sin(x*.86+Math.sin(z*.5))*Math.sin(z*.74+x*.16);
     const roll=random();
-    if((i>=48&&!isGrass)||roll>cover.density/43*(isGrass?patch:1)*(software?.79:1)||surfaceCaveAt(x,z)||Math.hypot(x-pond.x,z-pond.z)<5.8||
+    if((i>=48&&!isGrass)||roll>cover.density/43*(isGrass?patch:1)*(software?.79:1)||surfaceCaveAt(x,z)||typeof lakeBlocksScenery==='function'&&lakeBlocksScenery(x,z,.2)||Math.hypot(x-pond.x,z-pond.z)<5.8||
        Math.hypot(x,z+26)<4||(Math.abs(x)<1.95&&z<4&&z>-28))continue;
     if(compositionCleared(x,z)||(x>-.5&&z<-5&&villagePathDistance(x,z)<2.1)||villageSolid(x,z,.65)||Math.hypot(x-109,z+97)<7)continue;
     const y=exteriorHeight(x,z);
@@ -8709,7 +8789,7 @@ function distantLandscapeTile(x,z){const key=x+','+z;if(distantLandscape.has(key
  for(let i=0;i<32;i+=step)for(let j=0;j<32;j+=step){const points=[[x+i,z+j],[x+i,z+j+step],[x+i+step,z+j+step],[x+i+step,z+j]],world=points.map(([a,b])=>[a,surfaceHeight(a,b),b]),center=[x+i+4,z+j+4],color=terrainColor(...center);land.face(world,[0,1,0],color);if(center[1]>coastZ(center[0]))water.face(points.map(([a,b])=>[a,SEA_LEVEL,b]),[0,1,0]);}
  const value={land:land.build(),water:water.build()};distantLandscape.set(key,value);if(distantLandscape.size>180){const oldest=distantLandscape.keys().next().value,old=distantLandscape.get(oldest);if(!software)for(const m of Object.values(old))for(const k of ['a','b','c','tint'])if(m[k])gl.deleteBuffer(m[k]);distantLandscape.delete(oldest);}return value;
 }
-function drawDistantLandscape(eye){if(player.area||player.caveLayer||inLauncherInterior(player))return;const range=software?165:255,near=software?42:86;for(let x=Math.floor((eye[0]-range)/32)*32;x<eye[0]+range;x+=32)for(let z=Math.floor((eye[2]-range)/32)*32;z<eye[2]+range;z+=32){if(Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE)continue;const distance=Math.hypot(x+16-eye[0],z+16-eye[2]);if(distance<near+20||distance>range||!inView(x+16,surfaceHeight(x+16,z+16),z+16,32))continue;const t=distantLandscapeTile(x,z);draw(t.land,0,-.02,0,1,1,1,[.3,.45,.25],0,0,1);if(t.water.i.length)draw(t.water,0,0,0,1,1,1,[.16,.41,.47],0,0,6);}}
+function drawDistantLandscape(eye){if(player.area||player.caveLayer||inLauncherInterior(player))return;const range=software?165:255,near=software?42:86;for(let x=Math.floor((eye[0]-range)/32)*32;x<eye[0]+range;x+=32)for(let z=Math.floor((eye[2]-range)/32)*32;z<eye[2]+range;z+=32){if(Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE)continue;const distance=Math.hypot(x+16-eye[0],z+16-eye[2]);if(distance<near-20||distance>range||!inView(x+16,surfaceHeight(x+16,z+16),z+16,32))continue;const t=distantLandscapeTile(x,z);draw(t.land,0,-.02,0,1,1,1,[.3,.45,.25],0,0,1);if(t.water.i.length)draw(t.water,0,0,0,1,1,1,[.16,.41,.47],0,0,6);}}
 function drawLandscape(eye){
   const range=software?39:87,inside=visibleCave();
   const tileMin=value=>Math.max(-TILE_EDGE,Math.floor((value-range)/8)*8);
@@ -8964,7 +9044,7 @@ function drawRain(now,eye){
     for(let i=layer;i<count;i+=2){
       const d=rainDrops[i],fall=(d.phase+time*d.speed)%16;
       const x=eye[0]+wrap(d.x+fall*.19-eye[0]+15)-15,z=eye[2]+wrap(d.z-fall*.09-eye[2]+15)-15;
-      const floor=Math.max(inOcean(x,z)?SEA_LEVEL:-100,exteriorHeight(x,z));
+      const rainWater=worldWaterAt(x,z);const floor=Math.max(rainWater?rainWater.level:-100,exteriorHeight(x,z));
       const house=houseAt(x,z),roof=house?surfaceHeight(house.x,house.z)+house.h+1.1:floor;
       const y=floor+11-fall;
       if(y<roof+.05)continue;
@@ -8981,8 +9061,8 @@ function drawRain(now,eye){
     const d=rainDrops[i],phase=(d.phase+time*(1.4+i%3*.3))%1;
     const x=eye[0]+wrap(d.x-eye[0]+15)-15,z=eye[2]+wrap(d.z-eye[2]+15)-15;
     if(houseAt(x,z))continue;
-    const water=inPond(x,z)||inOcean(x,z);
-    const floor=water?SEA_LEVEL:exteriorHeight(x,z);
+    const water=worldWaterAt(x,z);
+    const floor=water?water.level:exteriorHeight(x,z);
     const point=weatherPoint(x,floor+.035,z,w,h);
     if(!point)continue;
     const radius=h/point[2]*(.009+phase*.018);
@@ -9013,7 +9093,7 @@ function render(now){
  gl.uniform1f(loc.clock,time);if(!software)gl.uniform1f(loc.seasonTone,seasonState().i);
  const {eye:e,target}=replayPlayer?replayCamera():endingScene?endingCameraPose():cameraPose();
  const wellCamera=usingWellCamera();
- underwaterView=!wellCamera&&inOcean(e[0],e[2])&&e[1]<SEA_LEVEL;
+ const viewWater=typeof worldWaterAt==='function'?worldWaterAt(e[0],e[2],e[1]):null;underwaterView=!wellCamera&&!player.area&&!visibleCave()&&!!viewWater&&e[1]<viewWater.level;
  visualEye=e;lightFrame(e);
  if(!software)gl.uniform1f(loc.skyDay,frameLight.day??1);
  gl.clearColor(...(underwaterView?[.12,.37,.49]:frameLight.sky),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.underwater,underwaterView?1:0);gl.uniform1f(loc.mist,wellCamera?0:mistStrength);gl.uniform1f(loc.wet,player.area||visibleCave()||houseAt(player.x,player.z)?0:wetGround);gl.uniform1f(loc.rain,wellCamera?0:rainStrength);
@@ -9027,7 +9107,7 @@ function render(now){
    drawRain(now,e);
    return;
  }
- drawDistantLandscape(e);drawLandscape(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
+ drawDistantLandscape(e);drawLandscape(e);drawInlandLakes(e);drawFrontierWorld(e,target);drawSecrets(e);drawLandmarks();drawSurvivalWorld(e);drawWorldExpansion();drawShrineLife();draw(cube,0,-.025,-12,1.65,.035,16,[.63,.58,.42],0,0,1);draw(sphere,pond.x,0,pond.z,6,.1,6,[.6,.67,.42]);draw(sphere,pond.x,.08,pond.z,5.2,.04,5.2,[.20,.48,.48],0,0,6);for(let i=0;i<3;i++)draw(sphere,pond.x-2+i*1.5,.13,pond.z-1+i*.8,.5,.02,.32,[.36,.59,.37]);for(const t of trees)drawForestTree(t,e,target);
 for(const r of rocks){
   if(Math.hypot(r.x-e[0],r.z-e[2])>(software?33:63))continue;
   const floor=r.floor??=terrainHeight(r.x,r.z);
@@ -9422,7 +9502,7 @@ function captureSingleWorld(){
  const climb=player.climbing?.natural?{...worldSaveNumbers(player.climbing,['angle','rainClock','slips']),natural:true,kind:'surface',attaching:false}:null;
  const mantle=player.mantle?{...worldSaveNumbers(player.mantle,['x','y','z','sx','sy','sz','t','duration']),surface:Boolean(player.mantle.surface),gripAngle:player.mantle.grip?.angle??0}:null;
  const flight=skyFlight?{...worldSaveNumbers(skyFlight,['vy','duration','hold','t']),start:{...skyFlight.start},target:skyFlight.target.id}:null;
- return worldSaveCopy({schema:WORLD_SAVE_SCHEMA,generator:'wildwood-v132',skyLayout:typeof SKY_LAYOUT_REV==='number'?SKY_LAYOUT_REV:1,rng:seed,player:p,camera:{yaw,pitch,mode:endingScene?.previousView||cameraMode},climb,mantle,flight,inventory,carried,selectedSlot,
+ return worldSaveCopy({schema:WORLD_SAVE_SCHEMA,generator:'wildwood-v132',skyLayout:typeof SKY_LAYOUT_REV==='number'?SKY_LAYOUT_REV:1,hydrology:typeof HYDROLOGY_REV==='number'?HYDROLOGY_REV:0,rng:seed,player:p,camera:{yaw,pitch,mode:endingScene?.previousView||cameraMode},climb,mantle,flight,inventory,carried,selectedSlot,
   clock:{worldTime,time,daylightOffset,nextRainCheck,rainUntil,weather,cloudCover},gems:gems.map(g=>Boolean(g.got)),treasure:treasure.map(t=>Boolean(t.opened)),canopyChest:Boolean(canopyChest.opened),runes:runeProgress,seals:trialSeals,
   sideQuests:sideQuests.map(q=>({name:q.name,state:q.state,found:[...q.found]})),discoveries:[...discoveries],awards:[...potatoRunAwards],exploration,expeditions:{claimed:[...expeditionState.claimed],quests:[...expeditionState.quests],petals:[...expeditionState.petals],runes:[...expeditionState.runes],defeated:[...expeditionState.defeated],enemyMemory:[...expeditionEnemyMemory]},
   itemDrops:typeof captureItemDrops==='function'?captureItemDrops():[],survival:{bushes:[...survivalBushStates],loot:[...survivalLoot],drops:[...survivalDrops],receipts:[...survivalReceipts]},doors:[...houseDoorStates],webs:cobwebs,webDrops:cobwebDrops,nextWeb:nextCobwebId,
@@ -9433,6 +9513,7 @@ function validateSingleWorld(input){
  const s=worldSaveCopy(input);if(!s||s.schema!==WORLD_SAVE_SCHEMA||s.generator!=='wildwood-v132')throw new Error('This save version is not supported. The world has been kept.');
  if(!Number.isInteger(s.rng)||s.rng<0||s.rng>4294967295)throw new Error('This world has invalid save data. The saved copy has been kept.');
  if(s.skyLayout!==undefined&&![1,2].includes(s.skyLayout))throw new Error('This save version is not supported. The world has been kept.');
+ if(s.hydrology!==undefined&&![0,1].includes(s.hydrology))throw new Error('This save version is not supported. The world has been kept.');
  const p=s.player;if(p&&p.stamina!==undefined&&(!Number.isFinite(p.stamina)||p.stamina<0||p.stamina>100))throw new Error('This world has invalid player data.');if(!p||!['x','y','z','hp','maxHP','coins','angle'].every(k=>Number.isFinite(p[k]))||Math.abs(p.x)>1800||Math.abs(p.z)>1800||p.y< -200||p.y>1800||p.maxHP<1||p.maxHP>1000||p.hp<0||p.hp>p.maxHP||!Number.isSafeInteger(p.coins)||p.coins<0)throw new Error('This world has invalid player data.');
  worldLoadArea(p.area);worldLoadArea(p.cave);
  const item=(v,i)=>{if(v===null)return null;if(!v||!Object.hasOwn(ITEMS,v.id)||!Number.isInteger(v.count)||v.count<1||v.count>(ITEMS[v.id].max||1))throw new Error('This world has invalid inventory data.');const out={id:v.id,count:v.count};if(ITEMS[v.id].maxDurability){if(!Number.isFinite(v.durability)||v.durability<=0||v.durability>ITEMS[v.id].maxDurability)throw new Error('This world has invalid equipment condition.');out.durability=v.durability;}if(Number.isInteger(i)&&typeof slotAccepts==='function'&&!slotAccepts(i,v.id))throw new Error('This world has invalid inventory data.');return out;};
@@ -9461,6 +9542,7 @@ function validateSingleWorld(input){
  if(s.itemDrops!==undefined&&(!Array.isArray(s.itemDrops)||s.itemDrops.length>256))throw new Error('This world has invalid dropped items.');
  s.itemDrops=(s.itemDrops||[]).map(d=>{if(typeof cleanItemDrop==='function'){const clean=cleanItemDrop(d);if(!clean||clean.area==='__arena'||clean.cave==='__arena')throw new Error('This world has invalid dropped items.');return clean;}if(!d||!bounds(d)||!d.item||d.item.count!==1)throw new Error('This world has invalid dropped items.');item(d.item);worldLoadArea(d.area);worldLoadArea(d.cave);return d;});
  if(typeof migrateSkyLayoutSave==='function')migrateSkyLayoutSave(s);
+ if(typeof migrateLakeSave==='function')migrateLakeSave(s);
  // Copy only authored scalar fields into live objects; stored data cannot replace prototypes or functions.
  s.player={...worldSaveNumbers(p,['x','y','z','hp','maxHP','coins','angle','vy','vx','vz','fallPeak','climbPitch','stamina','staminaRate']),staminaExhausted:Boolean(p.staminaExhausted),grounded:Boolean(p.grounded),swimming:Boolean(p.swimming),gliding:Boolean(p.gliding),deposited:Boolean(p.deposited),area:p.area,cave:p.cave};
  s.enemies=s.enemies.map(e=>({id:e.id,...worldSaveNumbers(e,['x','y','z','homeX','homeY','homeZ','hp','angle','cd'])}));
@@ -9562,7 +9644,7 @@ function plainsEnemySpec(id){
  let result=null;
  for(let attempt=0;attempt<12;attempt++){
   const x=(cx+.15+rng()*.7)*PLAINS_CELL,z=(cz+.15+rng()*.7)*PLAINS_CELL,biome=biomeAt(x,z);
-  if(![meadow,pasture,bloomfield].includes(biome)||Math.hypot(x,z)<35||inVillage(x,z)||walkCaveAt(x,z)||houseAt(x,z)||inOcean(x,z)||expeditionSitesNear(x,z,24).length||collides(x,z,{x,z,y:rockHeight(x,z),area:null,caveLayer:null}))continue;
+  if(![meadow,pasture,bloomfield].includes(biome)||Math.hypot(x,z)<35||inVillage(x,z)||walkCaveAt(x,z)||houseAt(x,z)||inOcean(x,z)||typeof lakeBlocksScenery==='function'&&lakeBlocksScenery(x,z,2)||expeditionSitesNear(x,z,24).length||collides(x,z,{x,z,y:rockHeight(x,z),area:null,caveLayer:null}))continue;
   const shape=biome===bloomfield||rng()<.3?'mushroom':'sprout',variant=[...enemyVariants.values()].find(v=>v.shape===shape);
   if(!variant)continue;
   result={id,x,z,homeX:x,homeZ:z,hp:variant.hp,hit:0,cd:.8,region:biome.name,variant,angle:rng()*Math.PI*2,windup:0,charge:0,plains:true};break;
@@ -9735,7 +9817,8 @@ function audioPickup(position=null){if(performance.now()-(potatoAudio.pickupAt||
 function audioAchievement(){for(const [i,n] of [72,76,79,84].entries())audioTone(n,.33,.10,i*.12);}
 function footstepMaterial(p){
  if(p.area==='world')p={...p,area:null};
- if(p.swimming||!p.area&&!p.caveLayer&&(inOcean(p.x,p.z)||inPond(p.x,p.z))&&p.y<SEA_LEVEL+.2)return 'water';
+ const water=typeof worldWaterAt==='function'?worldWaterAt(p.x,p.z,p.y):null;
+ if(p.swimming||!p.area&&!p.caveLayer&&(water?p.y<water.level+.1:(inOcean(p.x,p.z)||inPond(p.x,p.z))&&p.y<SEA_LEVEL+.2))return 'water';
  if(p.area===arena||p.area==='arena')return 'stone';if(p.area&&p.area!=='world'||p.caveLayer)return 'stone';
  const h=houseAt(p.x,p.z);if(h&&p.y>=terrainHeight(p.x,p.z)-.1)return 'wood';
  const site=expeditionAt(p);if(site&&Math.abs(p.y-expeditionFloor(site))<4){const kind=expeditionKind(site);if(['village','orchard','workshop','library','aviary'].includes(kind)||site.civilization==='forest')return 'wood';if(['ruins','castle','fortress','observatory','cave','mystery'].includes(kind))return 'stone';}

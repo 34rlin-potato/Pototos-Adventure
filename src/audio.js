@@ -51,7 +51,8 @@ function audioPickup(position=null){if(performance.now()-(potatoAudio.pickupAt||
 function audioAchievement(){for(const [i,n] of [72,76,79,84].entries())audioTone(n,.33,.10,i*.12);}
 function footstepMaterial(p){
  if(p.area==='world')p={...p,area:null};
- if(p.swimming||!p.area&&!p.caveLayer&&(inOcean(p.x,p.z)||inPond(p.x,p.z))&&p.y<SEA_LEVEL+.2)return 'water';
+ const water=typeof worldWaterAt==='function'?worldWaterAt(p.x,p.z,p.y):null;
+ if(p.swimming||!p.area&&!p.caveLayer&&(water?p.y<water.level+.1:(inOcean(p.x,p.z)||inPond(p.x,p.z))&&p.y<SEA_LEVEL+.2))return 'water';
  if(p.area===arena||p.area==='arena')return 'stone';if(p.area&&p.area!=='world'||p.caveLayer)return 'stone';
  const h=houseAt(p.x,p.z);if(h&&p.y>=terrainHeight(p.x,p.z)-.1)return 'wood';
  const site=expeditionAt(p);if(site&&Math.abs(p.y-expeditionFloor(site))<4){const kind=expeditionKind(site);if(['village','orchard','workshop','library','aviary'].includes(kind)||site.civilization==='forest')return 'wood';if(['ruins','castle','fortress','observatory','cave','mystery'].includes(kind))return 'stone';}

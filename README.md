@@ -178,6 +178,12 @@ Sky layout revision 2 retains destination IDs and safely relocates old saved pla
 
 Island relief, round towers, roofs and arch openings share collision dimensions with their visible geometry. Bridge approaches remain level, and collision caches include the full region they serve. The existing world, quests, multiplayer and controls are preserved.
 
+## Lakes and waterfalls
+
+Thirty deterministic inland lakes vary from small woodland pools to broad lakes, with irregular oval, crescent, winding, twin-basin and village-ring shorelines. Acorn Embrace Lake surrounds Acorn Crossing; the seven houses and the original approach remain dry, with two causeways into town. Fernveil Falls Lake lies near (-62, -68), northwest of the starting meadow. Seven waterfalls connect raised source pools and short streams to lower lake basins, with falling water, foam and ripples.
+
+The shoreline controls carved beds, banks, clipped water geometry, map colors and swimming / diving at each lake's own elevation. Reeds and stones decorate nearby shores, while trees, bushes and new patrols avoid water. Ground quest sites, crystals, cave entrances, the launcher and the sky islands remain clear. Old worlds migrate to hydrology revision 1 without losing inventory, item condition or quest progress; a player caught in a newly carved lake loads safely at its surface. Single Potato and co-op reconstruct identical lake layouts.
+
 ## Open-world expeditions
 
 - **The vast Wildwood:** the world is now 3,200 × 3,200 units, ten times wider in both directions and 100 times the previous ground area. Deterministic nearby scenery chunks keep the nature cache bounded as you travel. Five main crystals are scattered across Western Wildwood, Far Frostlands, Copper Frontier, Distant Ocean and Aurora Crown.
