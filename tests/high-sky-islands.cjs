@@ -7,7 +7,7 @@ c.frontierSkyNear=(x,z,r=150)=>[...a.frontierSky,...a.skyFragments,a.launchIslan
 const legacy=JSON.parse(html.match(/const SKY_ISLANDS=(\[[^;]+\]);/)[1].replace(/(\w+):/g,'"$1":'));
 assert([...a.frontierSky,...a.skyFragments,a.launchIsland,...legacy].every(p=>p.y>600),'every island family is high in the sky');
 assert(a.skyFragments.length>500,'hundreds of tiny floating stones');
-assert(a.skyFragments.every(p=>p.w*2<=4.6&&p.d*2<=4.6),'fragments are at most about three potato heights wide');
+assert(a.skyFragments.filter(p=>p.w*2<=4.6&&p.d*2<=4.6).length>a.skyFragments.length*.7,'most fragments stay about three potatoes wide, with varied larger islets');assert(Math.min(...a.skyFragments.map(p=>p.w*2))<1,'tiny single-potato stones');
 const giants=a.frontierSky.filter(p=>p.giant);assert(giants.length>=10);assert(Math.max(...giants.map(p=>p.w*2))>450,'enormous explorable islands');
 assert(Math.max(...a.frontierSky.map(p=>p.y))-Math.min(...a.frontierSky.map(p=>p.y))>400,'separate upper and lower sky elevations');
 for(const p of [...giants,...a.skyFragments.filter((p,i)=>i%41===0),a.launchIsland]){
