@@ -184,6 +184,14 @@ Thirty deterministic inland lakes vary from small woodland pools to broad lakes,
 
 The shoreline controls carved beds, banks, clipped water geometry, map colors and swimming / diving at each lake's own elevation. Reeds and stones decorate nearby shores, while trees, bushes and new patrols avoid water. Ground quest sites, crystals, cave entrances, the launcher and the sky islands remain clear. Old worlds migrate to hydrology revision 1 without losing inventory, item condition or quest progress; a player caught in a newly carved lake loads safely at its surface. Single Potato and co-op reconstruct identical lake layouts.
 
+## Territorial bosses
+
+Twelve optional bosses occupy twelve distinct territories: Waterfall Overlook, Hollow Root Grove, Fossil Amphitheater, Buried Sun Court, Crystal Crown Hollow, Fallen Star Crater, Broken Sky Cathedral, Shattered Orrery, Crescent Monolith Garden, Cloud Forge, Storm Conductor Spires and Wind-Harp Colonnade. Six are on the ground and six are high in the sky. Six rest visibly; six appear when approached. They wake only for a nearby outdoor player at the correct elevation with clear sight. The existing Shrine Guardian and five-crystal progression remain separate (13 bosses total).
+
+Each territory has its own landmark geometry, a clear supported fighting space, an entrance, a rounded character design and a three-move pattern. Directional slashes, jumpable slams, glowing volleys, charges and low spark rings have visible warnings; wounded bosses attack faster. Bosses remain inside their territory, respect collision and retreat to rest when players leave. Discovering a boss adds its territory to the appropriate map layer. Defeats award coins and a tiered sword drop through the existing loot system.
+
+Single Potato saves boss HP, discovery and defeat independently of ordinary enemies, and older worlds start with these optional encounters undefeated. Co-op hosts load encounters around either player and share phases, HP, movement and attacks; defeat IDs never enter legacy bitmasks. Rewards and dropped swords are once-only. Arena does not spawn these encounters.
+
 ## Open-world expeditions
 
 - **The vast Wildwood:** the world is now 3,200 × 3,200 units, ten times wider in both directions and 100 times the previous ground area. Deterministic nearby scenery chunks keep the nature cache bounded as you travel. Five main crystals are scattered across Western Wildwood, Far Frostlands, Copper Frontier, Distant Ocean and Aurora Crown.

@@ -25,11 +25,11 @@ function captureSingleWorld(){
  const climb=player.climbing?.natural?{...worldSaveNumbers(player.climbing,['angle','rainClock','slips']),natural:true,kind:'surface',attaching:false}:null;
  const mantle=player.mantle?{...worldSaveNumbers(player.mantle,['x','y','z','sx','sy','sz','t','duration']),surface:Boolean(player.mantle.surface),gripAngle:player.mantle.grip?.angle??0}:null;
  const flight=skyFlight?{...worldSaveNumbers(skyFlight,['vy','duration','hold','t']),start:{...skyFlight.start},target:skyFlight.target.id}:null;
- return worldSaveCopy({schema:WORLD_SAVE_SCHEMA,generator:'wildwood-v132',skyLayout:typeof SKY_LAYOUT_REV==='number'?SKY_LAYOUT_REV:1,hydrology:typeof HYDROLOGY_REV==='number'?HYDROLOGY_REV:0,rng:seed,player:p,camera:{yaw,pitch,mode:endingScene?.previousView||cameraMode},climb,mantle,flight,inventory,carried,selectedSlot,
+ return worldSaveCopy({schema:WORLD_SAVE_SCHEMA,generator:'wildwood-v132',skyLayout:typeof SKY_LAYOUT_REV==='number'?SKY_LAYOUT_REV:1,hydrology:typeof HYDROLOGY_REV==='number'?HYDROLOGY_REV:0,fieldBossVersion:1,fieldBosses:typeof captureFieldBosses==='function'?captureFieldBosses():[],rng:seed,player:p,camera:{yaw,pitch,mode:endingScene?.previousView||cameraMode},climb,mantle,flight,inventory,carried,selectedSlot,
   clock:{worldTime,time,daylightOffset,nextRainCheck,rainUntil,weather,cloudCover},gems:gems.map(g=>Boolean(g.got)),treasure:treasure.map(t=>Boolean(t.opened)),canopyChest:Boolean(canopyChest.opened),runes:runeProgress,seals:trialSeals,
   sideQuests:sideQuests.map(q=>({name:q.name,state:q.state,found:[...q.found]})),discoveries:[...discoveries],awards:[...potatoRunAwards],exploration,expeditions:{claimed:[...expeditionState.claimed],quests:[...expeditionState.quests],petals:[...expeditionState.petals],runes:[...expeditionState.runes],defeated:[...expeditionState.defeated],enemyMemory:[...expeditionEnemyMemory]},
   itemDrops:typeof captureItemDrops==='function'?captureItemDrops():[],survival:{bushes:[...survivalBushStates],loot:[...survivalLoot],drops:[...survivalDrops],receipts:[...survivalReceipts]},doors:[...houseDoorStates],webs:cobwebs,webDrops:cobwebDrops,nextWeb:nextCobwebId,
-  enemies:enemies.map(e=>({id:e.id,...worldSaveNumbers(e,['x','y','z','homeX','homeY','homeZ','hp','angle','cd'])})),boss:boss?{...worldSaveNumbers(boss,['x','z','hp','maxHP','angle']),active:Boolean(boss.active)}:null,
+  enemies:enemies.filter(e=>!e.fieldBoss).map(e=>({id:e.id,...worldSaveNumbers(e,['x','y','z','homeX','homeY','homeZ','hp','angle','cd'])})),boss:boss?{...worldSaveNumbers(boss,['x','z','hp','maxHP','angle']),active:Boolean(boss.active)}:null,
   wildlife:wildlife.map(a=>({...worldSaveNumbers(a,['px','pz','heading','lift','stride']),defeated:Boolean(a.defeated)})),meat:meatDrops.map(d=>({...worldSaveNumbers(d,['x','z','y']),area:worldSaveArea(d.area)})),waypoint:mapWaypoint});
 }
 function validateSingleWorld(input){
@@ -37,6 +37,8 @@ function validateSingleWorld(input){
  if(!Number.isInteger(s.rng)||s.rng<0||s.rng>4294967295)throw new Error('This world has invalid save data. The saved copy has been kept.');
  if(s.skyLayout!==undefined&&![1,2].includes(s.skyLayout))throw new Error('This save version is not supported. The world has been kept.');
  if(s.hydrology!==undefined&&![0,1].includes(s.hydrology))throw new Error('This save version is not supported. The world has been kept.');
+ if(s.fieldBossVersion!==undefined&&s.fieldBossVersion!==1)throw new Error('This save version is not supported. The world has been kept.');
+ if(typeof validateFieldBossSave==='function')s.fieldBosses=validateFieldBossSave(s.fieldBosses);
  const p=s.player;if(p&&p.stamina!==undefined&&(!Number.isFinite(p.stamina)||p.stamina<0||p.stamina>100))throw new Error('This world has invalid player data.');if(!p||!['x','y','z','hp','maxHP','coins','angle'].every(k=>Number.isFinite(p[k]))||Math.abs(p.x)>1800||Math.abs(p.z)>1800||p.y< -200||p.y>1800||p.maxHP<1||p.maxHP>1000||p.hp<0||p.hp>p.maxHP||!Number.isSafeInteger(p.coins)||p.coins<0)throw new Error('This world has invalid player data.');
  worldLoadArea(p.area);worldLoadArea(p.cave);
  const item=(v,i)=>{if(v===null)return null;if(!v||!Object.hasOwn(ITEMS,v.id)||!Number.isInteger(v.count)||v.count<1||v.count>(ITEMS[v.id].max||1))throw new Error('This world has invalid inventory data.');const out={id:v.id,count:v.count};if(ITEMS[v.id].maxDurability){if(!Number.isFinite(v.durability)||v.durability<=0||v.durability>ITEMS[v.id].maxDurability)throw new Error('This world has invalid equipment condition.');out.durability=v.durability;}if(Number.isInteger(i)&&typeof slotAccepts==='function'&&!slotAccepts(i,v.id))throw new Error('This world has invalid inventory data.');return out;};
@@ -77,6 +79,7 @@ function applySingleWorld(input){const s=validateSingleWorld(input);discoveries.
  Object.assign(player,s.player,{stamina:s.player.stamina??100,staminaRate:s.player.staminaRate??14,staminaExhausted:Boolean(s.player.staminaExhausted)||(s.player.stamina??100)===0,area:worldLoadArea(s.player.area),caveLayer:worldLoadArea(s.player.cave),cameraLift:s.player.y,inv:1,attackCD:0,swing:0,shield:false,climbing:null,mantle:null,endingHidden:false});
  if(s.skyRelocated)player.padSafeFall=true;
  if(typeof restoreItemDrops==='function')restoreItemDrops(s.itemDrops);
+ if(typeof restoreFieldBosses==='function')restoreFieldBosses(s.fieldBosses);
  inventory.splice(0,inventory.length,...s.inventory);carried=s.carried;selectedSlot=s.selectedSlot;inventoryHistory.length=0;
  seed=s.rng;({worldTime,time,daylightOffset,nextRainCheck,rainUntil,weather,cloudCover}=s.clock);yaw=s.camera.yaw;pitch=s.camera.pitch;cameraMode=s.camera.mode;
  s.gems.forEach((v,i)=>gems[i].got=v);s.treasure.forEach((v,i)=>treasure[i].opened=v);canopyChest.opened=s.canopyChest;runeProgress=s.runes;s.seals.forEach((v,i)=>trialSeals[i]=v);s.sideQuests.forEach((q,i)=>Object.assign(sideQuests[i],{state:q.state,found:[...q.found]}));
