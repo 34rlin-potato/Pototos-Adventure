@@ -1963,7 +1963,7 @@ function updateEnemyShots(dt){
   const targets=worldPlayers();
   for(let i=enemyShots.length-1;i>=0;i--){
     const shot=enemyShots[i];
-    const flightStep=dt*cobwebSpeed(shot.x,shot.y,shot.z);
+    shot.previous=[shot.x,shot.y,shot.z];const flightStep=dt*cobwebSpeed(shot.x,shot.y,shot.z);
     shot.life-=dt;
     if(shot.enemy.hp<=0||shot.life<=0){
       enemyShots.splice(i,1);
@@ -1987,7 +1987,7 @@ function updateEnemyShots(dt){
       continue;
     }
     if(shot.reflected)continue;
-    const victim=targets.find(p=>Math.hypot(shot.x-p.x,shot.z-p.z)<.62&&shot.y>p.y-.1&&shot.y<p.y+1.62);
+    const victim=targets.find(p=>typeof projectileHitsEntity==='function'?projectileHitsEntity(shot,p,'actor','shot'):Math.hypot(shot.x-p.x,shot.z-p.z)<.62&&shot.y>p.y-.1&&shot.y<p.y+1.62);
     if(victim){
       hitWorldPlayer(victim,1,-shot.vx,-shot.vz,shot.enemy,false,shot);
       enemyShots.splice(i,1);
@@ -2960,6 +2960,7 @@ for(const [id,art] of Object.entries(inventoryItemArt))ITEMS[id].art=art;
 ITEMS.mace={name:'Mace · Wind Burst II',kind:'mace',damage:2,windBurst:2,art:"<g transform=\"scale(.5)\" stroke=\"#394c60\" stroke-width=\"1.2\" stroke-linejoin=\"round\"><path d=\"m8 26 9-14 4 3-9 15Z\" fill=\"#54a7b5\"/><path d=\"m10 24 4 3m-2-6 4 3m-2-6 4 3\" stroke=\"#c4e5e4\"/><path d=\"m10 5 6-4 14 8-1 10-6 4-14-8Z\" fill=\"#69859d\"/><path d=\"m10 5 14 8 6-4-14-8Z\" fill=\"#dce7e7\"/><path d=\"m24 13-1 10 6-4 1-10Z\" fill=\"#405a77\"/><path d=\"m11 7 10 6-1 5-10-6Z\" fill=\"#9cbbc6\" stroke=\"none\"/><path d=\"m12 9 7 4\" stroke=\"#edfaff\"/><path d=\"M2 13q-2 5 4 5M2 21q3 4 7 1m15 4q6 2 6-4\" fill=\"none\" stroke=\"#b7eff5\" stroke-width=\"1.4\"/><path d=\"m26 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z\" fill=\"#dcbef6\" stroke=\"none\"/></g>"};
 ITEMS.windCharge={name:'Wind Charge',max:64,art:'<g stroke="#507b9a" stroke-width=".6" stroke-linecap="round" fill="none"><circle cx="8" cy="8" r="5.6" fill="#dcf7ff"/><path d="M4 9c-2-4 6-6 7-2 1 3-5 5-5 2 0-2 3-2 3 0M1 5h3m8 6h3M3 13h3"/><path d="m11 2 1-1m2 3 1-1" stroke="#f6ffff"/></g>'};
 const pendingMaceStrikes=new Map(),maceBursts=[];let nextMaceStrike=0,deferredMaceFall=null;
+
 const HOTBAR_SIZE=9,STORAGE_SIZE=36,OFFHAND=40;
 // Equipment condition belongs to an item instance, not its inventory slot.
 const SWORD_TIERS=[
@@ -3049,6 +3050,7 @@ function refreshInventory(){
   inventoryHint.textContent=carried?'Holding '+ITEMS[carried.id].name+' ×'+carried.count+' · Left-drag: split evenly · Right-drag: one each':'Shift-click: quick move · 1–9: hotbar swap · F: offhand';
   document.querySelector('#undoInventory').disabled=!inventoryHistory.length;
   document.querySelector('#inventorySpace').textContent=inventory.slice(HOTBAR_SIZE,STORAGE_SIZE).filter(Boolean).length+' / 27 slots';
+  const arenaCraft=document.querySelector('#arenaMaterialCraft');if(arenaCraft&&typeof arenaMode==='function')arenaCraft.hidden=!arenaMode();
   updateInventoryTooltip();if(typeof updateSurvivalCraft==='function')updateSurvivalCraft();
 }
 function resetInventory(){
@@ -4430,6 +4432,7 @@ function handleSquadEnding(winner){if(!squadActive()||arenaExpansion.deciding)re
 function hurtSquadActor(target,source,damage,kind='jab',arrow=null){
  if(target.hp<=0||target.inv>0||target.dash>0||!arenaFighting())return false;
  const dx=source.x-target.x,dz=source.z-target.z;if(target===player){if(tryParry(dx,dz)){source.pvpStun=.9;return false;}if(shieldBlocks(dx,dz)){if(typeof wearShield==='function')wearShield(damage);return false;}if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(damage);damage=armoredDamage(damage);}
+ if(target!==player&&typeof armorDamageForKit==='function')damage=armorDamageForKit(damage,target.kit||[]);
  target.hp=Math.max(0,target.hp-damage);target.inv=.5;applyHitKnockback(target,dx,dz,kind);burst(target.x,target.y+.8,target.z,[1,.77,.53]);if(source===player)recordPotatoHit(arrow);
  if(target===player)updateHUD();if(target===room.ai)syncPracticeBot();if(!target.hp)squadKnockout(target===player?'host':target===room.ai?'guest':target.id,source===player?'host':source===room.ai?'guest':source.id);return true;
 }
@@ -4439,13 +4442,13 @@ function attackSquad(kind){
 function arrowHitsSquad(arrow){if(!squadActive())return false;for(const b of arenaExpansion.actors){if(arenaExpansion.format==='teams'&&b.team==='host'||b.hp<=0||Math.hypot(arrow.x-b.x,arrow.z-b.z)>.65||arrow.y<b.y||arrow.y>b.y+1.75)continue;hurtSquadActor(b,player,arrow.damage,'arrow',arrow);return true;}return false;}
 function updateSquads(dt){
  if(!squadActive()||!arenaFighting()||paused||won)return;const a=arenaExpansion;a.clock+=dt;
- const list=squadParticipants();for(const entry of list){const b=entry.actor;if(b.respawnAt&&a.clock>=b.respawnAt){const x=entry.id==='host'?arena.cx-2:entry.id==='guest'?arena.cx+2:b.homeX,z=entry.id==='host'?-19:entry.id==='guest'?19:b.homeZ;Object.assign(b,{x,z,y:arenaFloorHeight(x,z,20),hp:b.maxHP,alive:true,inv:1.3,respawnAt:0,endingHidden:false,vy:0,grounded:true,fallPeak:0,action:null,stamina:100,staminaRate:14,staminaExhausted:false,climbing:null,mantle:null,gliding:false});if(b===player)updateHUD();}}
+ const list=squadParticipants();for(const entry of list){const b=entry.actor;if(b.respawnAt&&a.clock>=b.respawnAt){const point=typeof arenaRespawnPoint==='function'?arenaRespawnPoint(b,entry.id,list):{x:entry.id==='host'?arena.cx-2:entry.id==='guest'?arena.cx+2:b.homeX,z:entry.id==='host'?-19:entry.id==='guest'?19:b.homeZ};const {x,z}=point;Object.assign(b,{x,z,y:point.y??arenaFloorHeight(x,z,20),hp:b.maxHP,alive:true,inv:1.3,respawnAt:0,endingHidden:false,vy:0,grounded:true,fallPeak:0,action:null,stamina:100,staminaRate:14,staminaExhausted:false,climbing:null,mantle:null,gliding:false});if(typeof refillArenaActor==='function')refillArenaActor(b,'round:'+arenaState.round+':life:'+(b.arenaLives=(b.arenaLives||0)+1));if(b===player)updateHUD();}}
  for(const b of a.actors){
   b.inv=Math.max(0,b.inv-dt);b.swing=Math.max(0,b.swing-dt);b.attackCD=Math.max(0,b.attackCD-dt);b.pvpStun=Math.max(0,b.pvpStun-dt);if(b.hp<=0){b.defeatPose=Math.min(1,(b.defeatPose||0)+dt*3);continue;}b.defeatPose=0;
   const me=list.find(e=>e.actor===b),enemies=list.filter(e=>e.actor.hp>0&&squadHostile(me,e));enemies.sort((a,c)=>Math.hypot(a.actor.x-b.x,a.actor.z-b.z)-Math.hypot(c.actor.x-b.x,c.actor.z-b.z));const t=enemies[0]?.actor;if(!t)continue;b.sensed={x:t.x,y:t.y,z:t.z};b.angle=smoothTurn(b.angle,Math.atan2(t.x-b.x,t.z-b.z),dt);
   const dx=t.x-b.x,dz=t.z-b.z,d=Math.hypot(dx,dz)||1,oldX=b.x,oldZ=b.z;
   if(!b.pvpStun){const route=arenaBotRouteMove(b,dt);let dir=route||steerArenaBot(b,dx/d*(d>2.8?1:d<1.8?-.6:0)+dz/d*b.side*.28,-dx/d*b.side*.28+dz/d*(d>2.8?1:d<1.8?-.6:0),dt);updateActorStamina(b,dt,d>8&&Math.hypot(...dir)>.1);const speed=b.sprint?7.6:5.2;b.vx+=(dir[0]*speed-b.vx)*(1-Math.exp(-12*dt));b.vz+=(dir[1]*speed-b.vz)*(1-Math.exp(-12*dt));move(b,b.vx*dt,b.vz*dt);
-   if(d<3.3&&Math.abs(b.y-t.y)<2.4&&arenaSightClear(b,t)&&b.attackCD<=0){b.attackCD=.65+Math.random()*.35;b.swing=.16;hurtSquadActor(t,b,1);}
+   if(d<3.3&&Math.abs(b.y-t.y)<2.4&&arenaSightClear(b,t)&&b.attackCD<=0){b.attackCD=.65+Math.random()*.35;b.swing=.16;hurtSquadActor(t,b,ITEMS[b.kit?.[0]?.id]?.damage||1);}
   }else updateActorStamina(b,dt,false);updateHitKnockback(b,dt);arenaVertical(b,dt);b.netVX=(b.x-oldX)/dt;b.netVZ=(b.z-oldZ)/dt;b.netVY=b.vy;const dist=Math.hypot(b.x-oldX,b.z-oldZ);advanceGait(b,dist,dt);b.walkBlend+=((dist>dt*.1?1:0)-b.walkBlend)*(1-Math.exp(-14*dt));
  }
  if(player.respawnAt){player.bowDraw=null;player.shield=false;player.swing=0;player.vx=player.vz=0;}
@@ -4964,6 +4967,7 @@ function collides(x,z,actor=player){
   return Math.abs(x)>WORLD_EDGE||Math.abs(z)>WORLD_EDGE||(!cave&&(explorationSolid(x,actor.y??0,z)||frontierSolid(x,actor.y??0,z)||typeof naturalRockSolid==='function'&&naturalRockSolid(x,actor.y??0,z)))||((actor.y??0)<surfaceHeight(x,z)+1.2&&villageSolid(x,z))||trees.some(t=>(actor.y??0)<surfaceHeight(t.x,t.z)+treeTrunkHeight(t)&&!(t.special&&actor.y>5)&&Math.hypot(x-t.x,z-t.z)<.30*t.s+.35)||(z<-24.4&&z>-28&&Math.abs(x)>2&&Math.abs(x)<6);
 }
 function wouldOverlapEnemy(actor,x,z){
+  if(typeof entityMovementBlocked==='function')return entityMovementBlocked(actor,x,z);
   if(player.area||player.caveLayer)return false;
   const blocks=(other,enemy)=>{
     const radius=enemy===boss?1.5:(enemy.variant?.width??.65)+.28;
@@ -5445,12 +5449,13 @@ function drawArrowModel(a,stuck=false){
   if(!stuck)part(.75,.008,.008,.15,[.67,.78,.74],8);
 }
 
-function arrowStep(arrow,dt){
-  const previous=[arrow.x,arrow.y,arrow.z];
+function arrowStep(arrow,dt,boxes=null){
+  const previous=[arrow.x,arrow.y,arrow.z];arrow.previous=previous;
   arrow.life-=dt;
   dt*=cobwebSpeed(arrow.x,arrow.y,arrow.z,webArea(arrow));
   arrow.x+=arrow.vx*dt;arrow.z+=arrow.vz*dt;
   arrow.y+=arrow.vy*dt-ARROW_GRAVITY*dt*dt*.5;arrow.vy-=ARROW_GRAVITY*dt;
+  if(typeof arrowEntityCollision==='function'){if(arrow.life<=0||arrow.area!==player.area)return false;return !arrowEntityCollision(arrow,boxes);}
   if(arrow.area===arena){const impact=arenaArrowImpact(previous,[arrow.x,arrow.y,arrow.z]);if(impact){stickArrow(arrow,impact);return false;}}
   const floor=arrow.area===arena?arenaTerrainHeight(arrow.x,arrow.z):arrow.area?pocketFloor(arrow.area,arrow.x,arrow.z):arrow.cave?terrainHeight(arrow.x,arrow.z):exteriorHeight(arrow.x,arrow.z);
   if(arrow.life<=0||arrow.area!==player.area||arrow.y<=Math.max(floor,arrow.area?floor:rockHeight(arrow.x,arrow.z))+.08||
@@ -5476,10 +5481,11 @@ function arrowStep(arrow,dt){
 }
 function updateArrows(dt){
   updateStuckArrows(dt);
+  const boxes=arrows.length&&typeof arrowEntityCollision==='function'?cameraCollisionBoxes():null;
   for(let i=arrows.length-1;i>=0;i--){
     const arrow=arrows[i],steps=Math.max(1,Math.ceil(Math.hypot(arrow.vx,arrow.vy,arrow.vz)*dt/.22));
     for(let step=0;step<steps;step++){
-      if(!arrowStep(arrow,dt/steps)){arrows.splice(i,1);break;}
+      if(!arrowStep(arrow,dt/steps,boxes)){arrows.splice(i,1);break;}
     }
   }
 }
@@ -5539,6 +5545,7 @@ function useFoodOrInteract(){
   if(typeof claimSurvivalLoot==='function'&&claimSurvivalLoot())return;
   if(typeof interactHouseDoor==='function'&&interactHouseDoor())return;
   const held=itemKind(inventory[selectedSlot]?.id);
+  if(typeof useSupplyFood==='function'&&ITEMS[inventory[selectedSlot]?.id]?.heal+ITEMS[inventory[selectedSlot]?.id]?.energy>0)return useSupplyFood();
   if(held==='meat')return eatMeat(selectedSlot);
   if(held==='potion')return drinkPotion(selectedSlot);
   if(!localInteraction()&&!openCanopyChest())return depositGems();
@@ -5564,6 +5571,7 @@ function useMainHand(){
   if(held==='bow')return beginBowDraw(selectedSlot,0);
   if(held==='enderPearl')return throwPearl();
   if(held==='windCharge')return throwWindCharge();
+  if(typeof useSupplyFood==='function'&&(ITEMS[inventory[selectedSlot]?.id]?.heal||ITEMS[inventory[selectedSlot]?.id]?.energy))return useSupplyFood();
   if(held==='meat')return eatMeat(selectedSlot);
   if(held==='potion')return drinkPotion(selectedSlot);
 }
@@ -5580,12 +5588,15 @@ function useOffhand(){
   }else if(offhand==='bow'){beginBowDraw(OFFHAND,2);}
   else if(offhand==='enderPearl')throwPearl(OFFHAND);
   else if(offhand==='windCharge')throwWindCharge(OFFHAND);
+  else if(typeof useSupplyFood==='function'&&(ITEMS[inventory[OFFHAND]?.id]?.heal||ITEMS[inventory[OFFHAND]?.id]?.energy))useSupplyFood(OFFHAND);
   else if(offhand==='cobweb')placeCobweb(OFFHAND);
   else if(offhand==='spawnEgg')useArenaSpawnEgg(OFFHAND);
 }
 function armoredDamage(amount){
   const protection=armorNames.reduce((sum,id)=>sum+(ITEMS[inventory[ITEMS[id].armor]?.id]?.protection||0),0);
-  return Math.max(.5,amount-Math.floor(protection/2)*.5);
+  const damage=Math.max(.5,amount-Math.floor(protection/2)*.5);
+  if(typeof wearEquipment==='function')for(let i=36;i<40;i++)if(inventory[i])wearEquipment(i,Math.max(1,amount));
+  return damage;
 }
 
 function combatHUD(){
@@ -5687,7 +5698,7 @@ if(k==='w'&&player.swimming){
   const now=performance.now()/1000;
   player.sprint=now-player.lastWTap<=.32;
   player.lastWTap=player.sprint?-Infinity:now;player.swimSprint=Boolean(player.swimming&&player.sprint);
-}if(k===' '&&player.climbing?.natural){detachNaturalClimb(true);}else if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='b')togglePotatoGlider();if(k==='t')performPotatoEmote();if(k==='p'&&!liveRoom())pauseGame();});
+}if(k===' '&&player.climbing?.natural){detachNaturalClimb(true);}else if(k===' '&&!player.climbing)player.jumpBuffer=.15;if(k==='h'){if(typeof useSupplyFood==='function'&&(ITEMS[inventory[selectedSlot]?.id]?.heal||ITEMS[inventory[selectedSlot]?.id]?.energy))useSupplyFood();else if(itemKind(inventory[selectedSlot]?.id)==='potion')drinkPotion(selectedSlot);else eatMeat();}if(k==='f'){e.preventDefault();swapOffhand();}if(k==='g'){useFoodOrInteract();}if(k==='b')togglePotatoGlider();if(k==='t')performPotatoEmote();if(k==='p'&&!liveRoom())pauseGame();});
 canvas.addEventListener('wheel',e=>{
   if((document.pointerLockElement!==canvas&&!conversationLook)||paused||sleep||!e.deltaY)return;
   e.preventDefault();selectSlot((selectedSlot+Math.sign(e.deltaY)+HOTBAR_SIZE)%HOTBAR_SIZE);
@@ -5780,7 +5791,7 @@ const BOT_LEVELS={
 function arenaKit(){
   const kit=Array(OFFHAND+1).fill(null);
   for(const [i,id,count] of [[0,'sword',1],[1,'cobweb',5],[2,'bow',1],[3,'potion',3],[4,'meat',10],[5,'windCharge',8],[6,'mace',1],[7,'spawnEgg',3],[8,'enderPearl',3],[9,'arrow',10],[OFFHAND,'shield',1]])kit[i]=stack(id,count);
-  return applyCustomArenaKit(kit);
+  const custom=applyCustomArenaKit(kit);return typeof completeArenaSupplyKit==='function'?completeArenaSupplyKit(custom):custom;
 }
 function grantArenaSupplies(){
   const reward=stack('arrow',10);storeStack(reward);arenaArrowReserve+=reward.count;giveCobweb(7);
@@ -5820,8 +5831,8 @@ function resetPracticeBot(){
 }
 function syncPracticeBot(){
   const b=room.ai;
-  room.latestPose=room.peer={...b,netVY:b.vy,area:'arena',armor:[],shield:b.shield};
-  room.gear=b.kit.slice();room.gear[0]=stack(b.weapon);room.lastPoseReceived=performance.now();
+  room.latestPose=room.peer={...b,netVY:b.vy,area:'arena',armor:b.kit.slice(36,40).map(i=>i?.id||null),weaponId:b.weapon==='sword'?b.kit[0]?.id:null,shield:b.shield};
+  room.gear=b.kit.slice();room.gear[0]=stack(b.weapon==='sword'?(b.kit[0]?.id||'sword'):b.weapon==='bow'?(b.kit[2]?.id||'bow'):b.weapon);room.lastPoseReceived=performance.now();
 }
 function botItemCount(id){return room.ai.kit.reduce((n,i)=>n+(i?.id===id?i.count:0),0);}
 function botRemoveItem(id){
@@ -5865,7 +5876,7 @@ function receiveBotHit(hit){
     return;
   }
   if(b.inv>0||b.dash>0)return;
-  const before=b.hp;b.hp=Math.max(0,b.hp-hit.damage);b.inv=.5;if(ranged)recordPotatoHit(hit);
+  const before=b.hp,damage=typeof armorDamageForKit==='function'?armorDamageForKit(hit.damage,b.kit):hit.damage;b.hp=Math.max(0,b.hp-damage);b.inv=.5;if(ranged)recordPotatoHit(hit);
 
   applyHitKnockback(b,dx,dz,hit.kind,hit.sprintStrike===true);
   burst(b.x,b.y+.8,b.z,[1,.68,.44]);
@@ -5880,7 +5891,7 @@ function botHitPlayer(kind,point,velocity=null,returnId=null){
   const pose=room.latestPose;
   // Projectiles retain the weapon that fired them even if the bot has switched tools.
   if(velocity)pose.weapon='bow';
-  receivePlayerHit(room,{id:++room.eventId,kind,x:point.x,y:point.y,z:point.z,damage:velocity?.damage??1,
+  receivePlayerHit(room,{id:++room.eventId,kind,x:point.x,y:point.y,z:point.z,damage:velocity?.damage??(ITEMS[b.kit?.[0]?.id]?.damage||1),
     facing:b.angle,area:'arena',epoch:b.epoch,targetEpoch:room.epoch,
     vx:velocity?.vx||0,vy:velocity?.vy||0,vz:velocity?.vz||0,returnId});
   syncPracticeBot();
@@ -5904,14 +5915,14 @@ function stepBotArrows(dt){
     const a=room.remoteArrows[i],steps=Math.max(1,Math.ceil(Math.hypot(a.vx,a.vy,a.vz)*dt/.22));
     let removed=false;
     for(let j=0;j<steps;j++){
-      const previous=[a.x,a.y,a.z];
+      const previous=[a.x,a.y,a.z];a.previous=previous;
       const tick=dt/steps*cobwebSpeed(a.x,a.y,a.z,'arena');
       a.life-=dt/steps;a.x+=a.vx*tick;a.z+=a.vz*tick;a.y+=a.vy*tick-ARROW_GRAVITY*tick*tick*.5;a.vy-=ARROW_GRAVITY*tick;
       const impact=arenaArrowImpact(previous,[a.x,a.y,a.z]);
       if(impact){stickArrow(a,impact);removed=true;break;}
       if(a.life<=0||Math.abs(a.x-arena.cx)>23*arena.scale||Math.abs(a.z)>30*arena.scale){removed=true;break;}
       if(arrowHitsArenaCreature(a,'guest')){removed=true;break;}
-      if(Math.hypot(a.x-player.x,a.z-player.z)<.65&&a.y>player.y-.15&&a.y<player.y+1.75){
+      if(typeof projectileHitsEntity==='function'?projectileHitsEntity(a,player):Math.hypot(a.x-player.x,a.z-player.z)<.65&&a.y>player.y-.15&&a.y<player.y+1.75){
         botHitPlayer(a.returnId==null?'arrow':'returnedArrow',a,a,a.returnId);removed=true;break;
       }
     }
@@ -6191,7 +6202,7 @@ function attackArenaCreatures(kind){
 }
 function arrowHitsArenaCreature(arrow,seat=room?.seat){
   if(!arenaFighting()||(arrow.area!==arena&&arrow.area!=='arena'))return false;
-  const c=arenaCreatures.find(c=>c.hp>0&&!(c.kind==='monster'&&c.owner===seat)&&Math.hypot(c.x-arrow.x,c.z-arrow.z)<.63&&arrow.y>=c.y-.1&&arrow.y<c.y+1.55);
+  const c=arenaCreatures.find(c=>c.hp>0&&!(c.kind==='monster'&&c.owner===seat)&&(typeof projectileHitsEntity==='function'?projectileHitsEntity(arrow,c):Math.hypot(c.x-arrow.x,c.z-arrow.z)<.63&&arrow.y>=c.y-.1&&arrow.y<c.y+1.55));
   if(!c)return false;
   const source={x:c.x-arrow.vx,y:arrow.y,z:c.z-arrow.vz};
   if(guestWorld())roomEvent('arenaCreatureHit',c.id,'arrow',arrow.damage,{x:arrow.x,y:arrow.y,z:arrow.z,vx:arrow.vx,vz:arrow.vz},room.epoch,arenaState.round);
@@ -6473,6 +6484,7 @@ function resetArenaPlayer(){
   document.querySelector('.quest .eyebrow').textContent='ARENA PVP';
   if(room.bot)resetPracticeBot();
   beginArenaExpansion();
+  if(typeof refillArenaActor==='function'){refillArenaActor(player,'round:'+arenaState.round);if(room.bot)refillArenaActor(room.ai,'round:'+arenaState.round,false);}
   document.querySelector('#leaveArenaResult').classList.remove('hidden');
   refreshInventory();updateHUD();refreshWallet();
 }
@@ -7570,13 +7582,13 @@ function updateBoss(dt){
   b.hit=Math.max(0,b.hit-dt);b.cd=Math.max(0,b.cd-dt);b.slam=Math.max(0,b.slam-dt);
   for(const h of b.projectiles){
     const ox=h.x,oz=h.z,oy=h.y??terrainHeight(h.x,h.z)+1.1;
-    const flightStep=dt*cobwebSpeed(ox,oy,oz);
+    h.previous=[ox,oy,oz];const flightStep=dt*cobwebSpeed(ox,oy,oz);
     h.x+=h.vx*flightStep;h.y=oy+(h.vy||0)*flightStep;h.z+=h.vz*flightStep;h.life-=dt;
     if(h.y<terrainHeight(h.x,h.z)+.12){h.life=0;continue;}
     const vx=h.x-ox,vz=h.z-oz;
     for(const victim of targets){
       const t=Math.max(0,Math.min(1,((victim.x-ox)*vx+(victim.z-oz)*vz)/(vx*vx+vz*vz||1)));
-      if(Math.hypot(victim.x-ox-vx*t,victim.z-oz-vz*t)>=1.2)continue;
+      if(typeof projectileHitsEntity==='function'?!projectileHitsEntity(h,victim,'actor','shot'):Math.hypot(victim.x-ox-vx*t,victim.z-oz-vz*t)>=1.2)continue;
       const impactY=oy+(h.y-oy)*t;
       if(impactY<victim.y-.25||impactY>victim.y+1.85)continue;
       {
@@ -7886,15 +7898,16 @@ function updateVertical(dt){
     if(!wasGrounded&&!safePadLanding&&damage>0&&!deferMaceFallDamage(damage))damageSelf(damage);
   }
 }
+
 function pearlActor(pose){return webActor(pose);}
 function pearlSurface(x,z,actor,height=actor.y){return supportHeight(x,z,actor.area===arena?{...actor,y:height}:actor);}
-function pearlLanding(projectile){
+function pearlLanding(projectile,entityHit=null){
   const bot=projectile.bot,actor=bot?room?.ai:player;
   if(!actor||projectile.area!==actor.area||projectile.cave!==actor.caveLayer||bot&&projectile.epoch!==actor.epoch)return;
-  let landing=null;
+  let landing=entityHit&&typeof pearlEntityDestination==='function'?pearlEntityDestination(entityHit,actor,projectile):null;
   // Search the impact side first, then nearby free ground. Never place inside a tree or wall.
   const back=Math.atan2(-projectile.vx,-projectile.vz);
-  for(const radius of [0,.55,1,1.5]){
+  for(const radius of landing?[]:[0,.55,1,1.5]){
     for(let i=0;i<(radius?12:1);i++){
       const angle=back+i*Math.PI/6,x=projectile.x+Math.sin(angle)*radius,z=projectile.z+Math.cos(angle)*radius;
       const y=pearlSurface(x,z,actor,projectile.y+.1);
@@ -7905,7 +7918,7 @@ function pearlLanding(projectile){
   }
   if(!landing){if(!bot)toast('Pearl could not find a safe landing spot.');return;}
   burst(actor.x,actor.y+.7,actor.z,[.4,.88,.85]);
-  Object.assign(actor,landing,{vy:0,vx:0,vz:0,grounded:true,swimming:false,climbing:null,mantle:null,climbDetach:.28,dash:0,fallPeak:landing.y,cameraLift:landing.y});
+  Object.assign(actor,landing,{vy:0,vx:0,vz:0,grounded:landing.grounded!==false,swimming:false,climbing:null,mantle:null,climbDetach:.28,dash:0,fallPeak:landing.y,cameraLift:landing.y});
   if(bot){
     actor.hp=Math.max(0,actor.hp-.5);actor.action=null;actor.shield=false;syncPracticeBot();
     if(actor.hp===0){actor.alive=false;endArena('host');}
@@ -7925,22 +7938,27 @@ function throwPearl(slot=selectedSlot){
   player.attackCD=.33;player.swing=.16;player.attackType='jab';refreshInventory();return true;
 }
 function updatePearls(dt){
+  const boxes=pearls.length&&typeof traceEntityProjectile==='function'?cameraCollisionBoxes():null;
   for(let i=pearls.length-1;i>=0;i--){
     const p=pearls[i],actor=p.bot?room?.ai:player;
     if(!actor||p.area!==actor.area||p.cave!==actor.caveLayer||p.bot&&p.epoch!==actor.epoch){pearls.splice(i,1);continue;}
-    let impact=false;
+    let impact=false,entityHit=null;
     const steps=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy,p.vz)*dt/.18));
     for(let j=0;j<steps;j++){
       const tick=dt/steps*cobwebSpeed(p.x,p.y,p.z,webArea(actor));
       p.life-=tick;
       const x=p.x+p.vx*tick,z=p.z+p.vz*tick,y=p.y+p.vy*tick-6*tick*tick;
       p.vy-=12*tick;
-      if(collides(x,z,{...actor,y:y+.06})){impact=true;break;}
+      if(typeof traceEntityProjectile==='function'){
+        const from=[p.x,p.y,p.z],to=[x,y,z],hit=traceEntityProjectile(p,from,to,actor,'pearl',tick),solid=traceProjectileScene(from,to,[.15,.15,.15],boxes,actor);
+        const contact=solid&&(!hit||solid.t<=hit.t)?solid:hit;
+        if(contact){[p.x,p.y,p.z]=contact.point;entityHit=contact===hit?hit:null;impact=true;break;}
+      }else if(collides(x,z,{...actor,y:y+.06})){impact=true;break;}
       p.x=x;p.y=y;p.z=z;
       const floor=pearlSurface(x,z,actor,y+.1);
       if(y<=floor+.08){p.y=floor;impact=true;break;}
     }
-    if(impact){pearls.splice(i,1);pearlLanding(p);}
+    if(impact){pearls.splice(i,1);pearlLanding(p,entityHit);}
     else if(p.life<=0)pearls.splice(i,1);
   }
 }
@@ -7989,8 +8007,8 @@ function windTrace(from,to,boxes,targets=[]){
     if(hit)reach=Math.min(reach,hit.distance);
   }
   for(const t of targets){
-    const y=t.y??enemyBase(t),r=t===boss?1.4:.5,h=t===boss?3.2:1.55;
-    const hit=rayBounds(from,direction,[t.x-r,y-.12,t.z-r],[t.x+r,y+h+.12,t.z+r],length);
+    const y=t.y??enemyBase(t),r=t===boss?1.4:.5,h=t===boss?3.2:1.55,b=typeof entityBox==='function'?entityBox(t,t.variant||t===boss?'enemy':'actor'):null;
+    const hit=rayBounds(from,direction,b?b.min.map(v=>v-.13):[t.x-r,y-.12,t.z-r],b?b.max.map(v=>v+.13):[t.x+r,y+h+.12,t.z+r],length);
     if(hit)reach=Math.min(reach,hit.distance);
   }
   const steps=Math.max(1,Math.ceil(length/.1));
@@ -8050,7 +8068,8 @@ function updateWindCharges(dt){
     if(p.area!==player.area||p.cave!==player.caveLayer||p.epoch!==(room?.epoch??0)||arenaMode()&&p.round!==arenaState.round){windCharges.splice(i,1);continue;}
     p.life-=dt;
     const tick=dt*cobwebSpeed(p.x,p.y,p.z,currentRoomArea()),from=[p.x,p.y,p.z],to=[p.x+p.vx*tick,p.y+p.vy*tick,p.z+p.vz*tick];
-    const hit=windTrace(from,to,boxes,targets);
+    let hit=windTrace(from,to,boxes,targets);
+    if(typeof traceEntityProjectile==='function'){const entity=traceEntityProjectile(p,from,to,player,'wind',tick);if(entity&&(!hit||Math.hypot(...entity.point.map((v,i)=>v-from[i]))<Math.hypot(...hit.map((v,i)=>v-from[i])))){hit=entity.point;projectilePairContact(p,'wind',entity);}}
     if(hit){
       const point={id:p.id,x:hit[0],y:hit[1],z:hit[2],area:currentRoomArea(),epoch:p.epoch,round:p.round};
       windCharges.splice(i,1);burstWind(point);if(room&&!room.bot)roomEvent('windBurst',point);
@@ -8269,6 +8288,7 @@ function drawFirstPersonHands(equipment=inventory,heldSlot=selectedSlot){
       piece(sphere,0,.07,.06,.11,.11,.11,[.78,.94,1]);
       piece(sphere,-.025,.09,-.028,.05,.025,.025,[.97,1,1]);
     }
+    else if(ITEMS[id]?.supplyColor)piece(kind==='egg'||kind==='potato'||kind==='staminaDrink'?sphere:cube,0,.09,.06,.10,.14,.10,ITEMS[id].supplyColor.slice(1).match(/../g).map(v=>parseInt(v,16)/255));
     else if(kind==='enderPearl')piece(sphere,0,.07,.06,.11,.11,.11,[.13,.64,.59]);
     else if(kind==='meat')piece(sphere,0,.07,.06,.13,.09,.15,[.71,.39,.24]);
     else if(kind==='potion'){
@@ -8472,6 +8492,7 @@ if(equipped==='spawnEgg')heldSpawnEgg(handleX,handleY,handleZ);
 if(offhand==='spawnEgg')heldSpawnEgg(shieldX,shieldY,shieldZ);
 if(equipped==='meat')part(sphere,handleX,handleY,handleZ+.16,.17,.11,.19,[.71,.39,.24]);
 if(offhand==='meat')part(sphere,shieldX,shieldY,shieldZ+.16,.17,.11,.19,[.71,.39,.24]);
+for(const [id,x,y,z] of [[equipment[heldSlot]?.id,handleX,handleY,handleZ],[equipment[OFFHAND]?.id,shieldX,shieldY,shieldZ]])if(ITEMS[id]?.supplyColor)part(['potato','egg','staminaDrink'].includes(id)?sphere:cube,x,y+.06,z+.13,.12,.16,.12,ITEMS[id].supplyColor.slice(1).match(/../g).map(v=>parseInt(v,16)/255));
 if(equipped==='potion')part(sphere,handleX,handleY,handleZ+.16,.13,.20,.13,[.64,.41,.73]);
 if(offhand==='potion')part(sphere,shieldX,shieldY,shieldZ+.16,.13,.20,.13,[.64,.41,.73]);
 
@@ -9620,6 +9641,18 @@ Click to lock your cursor · Esc unlocks your mouse|Clic para capturar el cursor
 
 addLanguageRows("Awakening|Despertando|Éveil|Erwacht|正在苏醒|目覚める\nWatch for the next attack|Vigila el próximo ataque|Guettez la prochaine attaque|Achte auf den nächsten Angriff|留意下次攻击|次の攻撃に備えよう\nStep behind the slash|Ponte detrás del corte|Passez derrière la lame|Geh hinter den Hieb|绕到斩击后方|斬撃の後ろへ回ろう\nJump or leave the ring|Salta o sal del círculo|Sautez ou sortez du cercle|Springe oder verlasse den Kreis|跳起或离开圆圈|跳ぶか円から離れよう\nDodge the glowing volley|Esquiva la descarga brillante|Esquivez la salve lumineuse|Weiche den leuchtenden Schüssen aus|躲开闪光弹幕|光る弾をよけよう\nMove out of the charge path|Sal de la trayectoria de carga|Écartez-vous de la charge|Verlasse die Ansturmspur|离开冲撞路线|突進の道から離れよう\nJump or dodge the low sparks|Salta o esquiva las chispas bajas|Sautez ou évitez les étincelles basses|Springe oder weiche den Funken aus|跳起或躲开低空火花|低い火花を跳ぶかよけよう\nBoss defeated|Jefe derrotado|Boss vaincu|Boss besiegt|首领已击败|ボスを倒した");
 
+addLanguageRows(`Fresh supplies|Suministros nuevos|Nouvelles provisions|Frische Vorräte|全新补给|新しい補給品
+Full equipment, armor, food and materials|Equipo, armadura, comida y materiales completos|Équipement, armure, nourriture et matériaux complets|Volle Ausrüstung, Rüstung, Nahrung und Materialien|装备、护甲、食物和材料已补满|装備、防具、食料、材料を補充
+Potato|Patata|Pomme de terre|Kartoffel|土豆|ジャガイモ
+Egg|Huevo|Œuf|Ei|鸡蛋|たまご
+Stamina Drink|Bebida de resistencia|Boisson d’endurance|Ausdauertrank|体力饮料|スタミナドリンク
+Wood|Madera|Bois|Holz|木材|木材
+Stone|Piedra|Pierre|Stein|石头|石
+Iron|Hierro|Fer|Eisen|铁|鉄
+Wood → 2 sticks|Madera → 2 palos|Bois → 2 bâtons|Holz → 2 Stöcke|木材 → 2根木棍|木材 → 棒2本
+4 stone + 2 sticks → Stone Sword|4 piedras + 2 palos → Espada de piedra|4 pierres + 2 bâtons → Épée en pierre|4 Steine + 2 Stöcke → Steinschwert|4块石头＋2根木棍 → 石剑|石4個＋棒2本 → 石の剣
+4 iron + 2 sticks → Iron Sword|4 hierros + 2 palos → Espada de hierro|4 fers + 2 bâtons → Épée en fer|4 Eisen + 2 Stöcke → Eisenschwert|4块铁＋2根木棍 → 铁剑|鉄4個＋棒2本 → 鉄の剣`);
+
 // END LANGUAGE MODULE
 // BEGIN WORLD_SAVE MODULE
 // Single Potato world library. Immutable scenery is regenerated; adventure changes are stored per world.
@@ -9665,7 +9698,7 @@ function validateSingleWorld(input){
  if(typeof validateFieldBossSave==='function')s.fieldBosses=validateFieldBossSave(s.fieldBosses);
  const p=s.player;if(p&&p.stamina!==undefined&&(!Number.isFinite(p.stamina)||p.stamina<0||p.stamina>100))throw new Error('This world has invalid player data.');if(!p||!['x','y','z','hp','maxHP','coins','angle'].every(k=>Number.isFinite(p[k]))||Math.abs(p.x)>1800||Math.abs(p.z)>1800||p.y< -200||p.y>1800||p.maxHP<1||p.maxHP>1000||p.hp<0||p.hp>p.maxHP||!Number.isSafeInteger(p.coins)||p.coins<0)throw new Error('This world has invalid player data.');
  worldLoadArea(p.area);worldLoadArea(p.cave);
- const item=(v,i)=>{if(v===null)return null;if(!v||!Object.hasOwn(ITEMS,v.id)||!Number.isInteger(v.count)||v.count<1||v.count>(ITEMS[v.id].max||1))throw new Error('This world has invalid inventory data.');const out={id:v.id,count:v.count};if(ITEMS[v.id].maxDurability){if(!Number.isFinite(v.durability)||v.durability<=0||v.durability>ITEMS[v.id].maxDurability)throw new Error('This world has invalid equipment condition.');out.durability=v.durability;}if(Number.isInteger(i)&&typeof slotAccepts==='function'&&!slotAccepts(i,v.id))throw new Error('This world has invalid inventory data.');return out;};
+ const item=(v,i)=>{if(v===null)return null;if(!v||!Object.hasOwn(ITEMS,v.id)||!Number.isInteger(v.count)||v.count<1||v.count>(ITEMS[v.id].max||1))throw new Error('This world has invalid inventory data.');const out={id:v.id,count:v.count};if(ITEMS[v.id].maxDurability){const condition=v.durability===undefined&&ITEMS[v.id].armor!==undefined?ITEMS[v.id].maxDurability:v.durability;if(!Number.isFinite(condition)||condition<=0||condition>ITEMS[v.id].maxDurability)throw new Error('This world has invalid equipment condition.');out.durability=condition;}if(Number.isInteger(i)&&typeof slotAccepts==='function'&&!slotAccepts(i,v.id))throw new Error('This world has invalid inventory data.');return out;};
  if(!Array.isArray(s.inventory)||s.inventory.length!==OFFHAND+1)throw new Error('This world has invalid inventory data.');s.inventory=s.inventory.map(item);s.carried=s.carried?item(s.carried):null;if(!Number.isInteger(s.selectedSlot)||s.selectedSlot<0||s.selectedSlot>=HOTBAR_SIZE)throw new Error('This world has an invalid hotbar.');
  for(const [k,n] of [['gems',gems.length],['treasure',treasure.length],['seals',trialSeals.length],['wildlife',wildlife.length],['sideQuests',sideQuests.length]])if(!Array.isArray(s[k])||s[k].length!==n)throw new Error('This world has incomplete progress data.');
  for(const values of [s.gems,s.treasure,s.seals])if(values.some(v=>typeof v!=='boolean'))throw new Error('This world has invalid progress data.');
@@ -10155,7 +10188,7 @@ function cleanItemDrop(input){
  if(!input||typeof input.id!=='string'||input.id.length>120||!input.id.length||!input.item||!Object.hasOwn(ITEMS,input.item.id)||input.item.count!==1)return null;
  if(!['x','y','z','vx','vy','vz','age'].every(k=>Number.isFinite(input[k]))||Math.abs(input.x)>1800||Math.abs(input.z)>1800||input.y< -200||input.y>1800||['vx','vy','vz'].some(k=>Math.abs(input[k])>300)||input.age<0||input.age>3600)return null;
  try{const area=itemDropArea(input.area),cave=itemDropArea(input.cave);if(cave&&!walkCaves.includes(cave)||area&&walkCaves.includes(area)||area&&cave)return null;}catch{return null;}
- const item={id:input.item.id,count:1},max=ITEMS[item.id].maxDurability;if(max){if(!Number.isFinite(input.item.durability)||input.item.durability<=0||input.item.durability>max)return null;item.durability=input.item.durability;}
+ const item={id:input.item.id,count:1},max=ITEMS[item.id].maxDurability;if(max){const condition=input.item.durability===undefined&&ITEMS[item.id].armor!==undefined?max:input.item.durability;if(!Number.isFinite(condition)||condition<=0||condition>max)return null;item.durability=condition;}
  const slot=Number.isInteger(input.slot)&&input.slot>=0&&input.slot<=OFFHAND?input.slot:-1;
  return {id:input.id,item,slot,x:input.x,y:input.y,z:input.z,vx:input.vx,vy:input.vy,vz:input.vz,age:input.age,area:input.area??null,cave:input.cave??null,landed:input.landed===true,bounces:input.bounces===1?1:0,settled:Math.max(0,Math.min(3600,Number(input.settled)||0)),autoReturn:input.autoReturn===true};
 }
@@ -10267,6 +10300,206 @@ function setupItemDrops(){
 }
 
 // END ITEM_DROP MODULE
+// BEGIN ARENA_SUPPLY MODULE
+// One fresh, bounded loadout per arena life. Adventure inventories never enter this path.
+function defineSupplyItems(){
+ for(const id of ['helmet','chest','legs','boots','steelHelmet','steelChest','steelLegs','steelBoots'])ITEMS[id].maxDurability=id.startsWith('steel')?180:100;
+ const specs=[['potato','Potato','#cba46c',1.5,0],['egg','Egg','#f2e4c8',1,0],['staminaDrink','Stamina Drink','#8bcda0',0,35],['wood','Wood','#946339',0,0],['stone','Stone','#8c9697',0,0],['iron','Iron','#c9d9e4',0,0]];
+ for(const [id,name,color,heal,energy] of specs)ITEMS[id]={name,max:64,heal,energy,supplyColor:color,art:'<path d="M4 3h8l2 4v6l-6 2-6-2V7Z" fill="'+color+'" stroke="#3d554b" stroke-width=".7"/>'+(id==='egg'?'<ellipse cx="8" cy="8" rx="4" ry="5.5" fill="'+color+'"/>':id==='staminaDrink'?'<path d="M6 1h4v3H6Z" fill="#a38053"/><path d="m8 5-2 4h2l-1 3 4-5H9l1-2Z" fill="#f7f2bc"/>':'<path d="m5 5 5-1M4 9l6-2" stroke="#ffffff66"/>')};
+}
+function arenaSupplyTier(){return room?.bot&&!arenaOptions.ranked&&arenaOptions.kit!=='custom'&&['hard','insane'].includes(room.level)?room.level:'standard';}
+function completeArenaSupplyKit(kit){
+ const tier=arenaSupplyTier(),metal=tier!=='standard';
+ if(metal)kit[0]=stack('steelSword');
+ for(const [i,id] of ['helmet','chest','legs','boots'].entries())kit[36+i]=stack(metal?'steel'+id[0].toUpperCase()+id.slice(1):id);
+ // Keep the requested nine hotbar slots; additional provisions live in the backpack.
+ for(const [slot,id,count] of [[10,'potato',4],[11,'egg',2],[12,'staminaDrink',tier==='insane'?3:2],[13,'wood',4],[14,'stone',4],[15,'iron',metal?4:2],[16,'stick',4]])kit[slot]=stack(id,count);
+ return kit;
+}
+function arenaRespawnPoint(actor,id,list){
+ const x=id==='host'?arena.cx-2:id==='guest'?arena.cx+2:actor.homeX,z=id==='host'?-26*arena.scale:id==='guest'?26*arena.scale:actor.homeZ;
+ let best=null;
+ for(const [dx,dz] of [[0,0],[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]]){
+  const p={x:x+dx,z:z+dz},y=arenaFloorHeight(p.x,p.z,20),candidate={...actor,...p,y};
+  if(collides(p.x,p.z,candidate))continue;
+  const distance=Math.min(100,...list.filter(e=>e.actor!==actor&&e.actor.hp>0).map(e=>Math.hypot(e.actor.x-p.x,e.actor.z-p.z)));
+  if(!best||distance>best.distance)best={...p,y,distance};
+ }
+ return best||{x,z,y:arenaFloorHeight(x,z,20)};
+}
+function refillArenaActor(actor,token,announce=true){
+ if(!arenaMode()||!actor||actor.lastArenaSupply===token)return false;
+ const kit=arenaKit();actor.lastArenaSupply=token;actor.kit=kit;
+ Object.assign(actor,{hp:actor.maxHP,stamina:100,staminaRate:14,staminaExhausted:false,bowDraw:null,action:null,shield:false,shieldPose:0,shieldDisabled:0,parryStart:-Infinity,parrySpent:true,attackCD:.25,bowCD:0,healCD:0,pearlCD:0,webCD:0,knockX:0,knockZ:0,knockTime:0,pvpStun:0,swing:0,dash:0,defeatPose:0,fallImpactSpeed:0,weapon:itemKind(kit[0]?.id),offhand:'shield'});
+ if(actor!==player){if(actor===room?.ai){room.remoteArrows=[];syncPracticeBot();}return true;}
+ if(typeof resetInventoryInteraction==='function')resetInventoryInteraction();
+ inventory.splice(0,inventory.length,...kit);inventoryHistory.length=0;selectedSlot=0;carried=null;carryOrigin=-1;
+ arrows.length=0;pearls.length=0;windCharges.length=0;arenaArrowReserve=0;
+ if(typeof pendingMaceStrikes!=='undefined'){pendingMaceStrikes.clear();deferredMaceFall=null;}
+ if(typeof resetItemDrops==='function')resetItemDrops();
+ refreshInventory();updateHUD();if(announce)showArenaResupply();return true;
+}
+function showArenaResupply(){
+ const label=room.bot?BOT_LEVELS[room.level].name:'Arena PvP';
+ const translate=s=>typeof gameText==='function'?gameText(s):s;
+ toast(translate('Fresh supplies')+' · '+translate(label)+' · '+translate('Full equipment, armor, food and materials'));
+ if(typeof audioPickup==='function')audioPickup();
+ burst(player.x,player.y+.7,player.z,[.64,.95,.74]);
+ // An incoming crate / inventory-icon flourish. Decorative only; no duplicate ground loot.
+ const host=document.querySelector('#arenaSupplyNotice');if(!host)return;
+ host.replaceChildren();host.classList.remove('hidden');const text=document.createElement('strong');text.textContent=translate('Fresh supplies');host.append(text);
+ for(const id of ['sword','shield','helmet','potato','staminaDrink','wood','iron']){const span=document.createElement('span');span.innerHTML=itemIcon(id);host.append(span);}
+ const received=host.dataset.received=String(performance.now());setTimeout(()=>{if(host.dataset.received===received)host.classList.add('hidden');},2400);
+}
+function setupArenaSupplies(){
+ const style=document.createElement('style');style.textContent='#arenaMaterialCraft button{font-size:14px;min-height:44px}#arenaMaterialCraft[hidden]{display:none!important}#arenaSupplyNotice{position:fixed;z-index:8;left:50%;top:24%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:90vw;padding:14px 18px;border:1px solid var(--ui-edge);border-radius:16px;background:var(--ui-panel);color:var(--ui-text);pointer-events:none;animation:arena-supply-arrive .45s ease-out}#arenaSupplyNotice strong{font-size:16px;flex-basis:100%;text-align:center}#arenaSupplyNotice svg{width:30px;height:30px}@keyframes arena-supply-arrive{from{opacity:0;translate:0 -45px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){#arenaSupplyNotice{animation:none}}';document.head.append(style);
+ const notice=document.createElement('div');notice.id='arenaSupplyNotice';notice.className='hidden';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.body.append(notice);
+ const craft=document.createElement('div');craft.id='arenaMaterialCraft';craft.hidden=true;craft.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+ for(const [id,label] of [['stick','Wood → 2 sticks'],['stoneSword','4 stone + 2 sticks → Stone Sword'],['steelSword','4 iron + 2 sticks → Iron Sword']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>craftArenaMaterial(id);craft.append(button);}
+ document.querySelector('#inventory .inventory-panel').append(craft);
+}
+function useSupplyFood(slot=selectedSlot){
+ const item=inventory[slot],data=ITEMS[item?.id];if(!started||paused||won||player.hp<=0||player.respawnAt||player.attackCD>0||!data||(!data.heal&&!data.energy))return false;
+ if(!(data.heal&&player.hp<player.maxHP)&&!(data.energy&&(player.stamina??100)<100))return false;
+ if(!removeItem(item.id,slot))return false;inventoryHistory.length=0;
+ player.hp=Math.min(player.maxHP,player.hp+(data.heal||0));player.stamina=Math.min(100,(player.stamina??100)+(data.energy||0));if(player.stamina>=20)player.staminaExhausted=false;
+ player.attackCD=.6;burst(player.x,player.y+.8,player.z,[.64,.95,.74]);updateHUD();if(typeof audioPickup==='function')audioPickup();return true;
+}
+function armorDamageForKit(amount,kit){
+ const protection=kit.slice(36,40).reduce((n,item)=>n+(ITEMS[item?.id]?.protection||0),0);
+ return Math.max(.5,amount-Math.floor(protection/2)*.5);
+}
+const ARENA_MATERIAL_RECIPES={stick:{wood:1},stoneSword:{stone:4,stick:2},steelSword:{iron:4,stick:2}};
+function craftArenaMaterial(id){
+ if(!arenaMode()||!started||won||player.hp<=0||player.respawnAt||carried||!ARENA_MATERIAL_RECIPES[id])return false;
+ const copy=inventory.map(item=>item?{...item}:null);
+ for(const [input,n] of Object.entries(ARENA_MATERIAL_RECIPES[id])){let left=n;for(let i=0;i<36&&left;i++)if(copy[i]?.id===input){const used=Math.min(left,copy[i].count);copy[i].count-=used;left-=used;if(!copy[i].count)copy[i]=null;}if(left)return false;}
+ const output=stack(id,id==='stick'?2:1);for(let i=0;i<36&&output.count;i++)if(!copy[i]||copy[i].id===id&&!ITEMS[id].maxDurability){const count=Math.min(output.count,(ITEMS[id].max||1)-(copy[i]?.count||0));if(copy[i])copy[i].count+=count;else copy[i]={...output,count};output.count-=count;}
+ if(output.count)return false;
+ inventoryTransaction(()=>{inventory.splice(0,inventory.length,...copy);return ITEMS[id].name;});return true;
+}
+
+// END ARENA_SUPPLY MODULE
+// BEGIN ENTITY_HITBOX MODULE
+// Invisible axis-aligned boxes. Shape queries are shared by movement and projectiles.
+function entityBox(e,kind='actor'){
+ let x=e.px??e.x,z=e.pz??e.z,y=e.y,w=.35,h=1.55,d=.35;
+ if(kind==='enemy'){w=e===boss?1.4:e.variant?.width??.65;d=w;h=e===boss?3.2:e.variant?.height??1.55;y=Number.isFinite(e.y)?e.y:enemyBase(e);}
+ else if(kind==='wildlife'){y=wildlifeHeight(e,x,z)-.24;w=e.kind==='Deer'?.48:e.kind==='Bird'?.22:.32;d=w;h=e.kind==='Deer'?1.25:e.kind==='Bird'?.45:.65;}
+ else if(kind==='npc'){w=d=.4;h=1.95;}
+ else if(kind==='item'){w=d=.22;h=.44;y=(y??0)-.22;}
+ else if(kind==='arrow'){w=d=.06;h=.12;y-=.06;}
+ else if(['pearl','wind','shot'].includes(kind)){w=d=kind==='shot'?.20:kind==='wind'?.13:.15;h=w*2;y-=w;}
+ y??=typeof enemyBase==='function'?enemyBase(e):0;
+ if(![x,y,z,w,h,d].every(Number.isFinite))return null;
+ return {min:[x-w,y,z-d],max:[x+w,y+h,z+d]};
+}
+function boxOverlap(a,b){return a&&b&&a.min.every((v,i)=>v<b.max[i]-1e-6&&a.max[i]>b.min[i]+1e-6);}
+// A swept box is a segment against a target box expanded by the moving half extents.
+function sweepEntityBox(from,to,half,box,motion=[0,0,0]){
+ if(!box||![...from,...to,...half,...motion].every(Number.isFinite))return null;
+ let enter=0,leave=1;
+ for(let i=0;i<3;i++){
+  const delta=to[i]-from[i]-motion[i],lo=box.min[i]-half[i],hi=box.max[i]+half[i];
+  if(Math.abs(delta)<1e-10){if(from[i]<lo||from[i]>hi)return null;continue;}
+  let a=(lo-from[i])/delta,b=(hi-from[i])/delta;if(a>b)[a,b]=[b,a];enter=Math.max(enter,a);leave=Math.min(leave,b);if(enter>leave)return null;
+ }
+ return enter<=1&&leave>=0?enter:null;
+}
+function projectileHitsEntity(p,e,kind='actor',projectileKind='arrow'){
+ const b=entityBox(e,kind),half=projectileKind==='arrow'?[.06,.06,.06]:projectileKind==='wind'?[.13,.13,.13]:projectileKind==='shot'?[.20,.20,.20]:[.15,.15,.15];
+ return sweepEntityBox(p.previous||[p.x,p.y,p.z],[p.x,p.y,p.z],half,b)!==null;
+}
+function entityZone(e){
+ if(e.area==='__arena')return 'arena';
+ if(typeof e.area==='string')return e.area;
+ return webArea(e);
+}
+function entityRecords(actor,includeProjectiles=true,includeNPCs=true){
+ const rows=[],seen=new Set(),zone=webArea(actor),add=(e,kind='actor',owner=null)=>{if(!e||seen.has(e)||e.hp<=0||e.alive===false||e.defeated||e.claimed||e.respawnAt||e.endingHidden)return;if(entityZone(e)!==zone)return;seen.add(e);rows.push({entity:e,kind,owner,box:entityBox(e,kind)});};
+ add(player);if(room?.bot)add(room.ai);else add(combatPartner());
+ if(zone==='arena'){for(const e of arenaCreatures)add(e);for(const e of room?.arenaSquadActors||[])add(e);}
+ else if(zone==='world'){
+  for(const e of enemies)if(!e.fieldBoss||fieldBossVisible(e))add(e,'enemy');if(boss?.active)add(boss,'enemy');
+  for(const e of wildlife)add(e,'wildlife');
+  if(includeNPCs){for(const q of sideQuests)add({...q,y:terrainHeight(q.x,q.z)},'npc');
+  add({...villageFolk,y:surfaceHeight(villageFolk.x,villageFolk.z)},'npc');
+  for(const h of FRIEND_HOMES)add(residentPose(h),'npc');
+  for(const p of expeditionNearby(actor.x,actor.z,60))if(civilizationOf(p)||expeditionSafe(p)){
+   if(civilizationOf(p))for(let i=0;i<3;i++)add(civilizationResident(p,i),'npc');else add(expeditionNPC(p),'npc');
+  }
+  }
+  for(const e of survivalLoot.values())add(e,'item');
+ }
+ for(const e of [...meatDrops,...arenaMeatDrops])add({...e,y:e.y??rockHeight(e.x,e.z)},'item');
+ for(const e of playerItemDrops.values())if(dropZone(e)===zone){const b=entityBox(e,'item');rows.push({entity:e,kind:'item',owner:player,box:b});}
+ for(const e of room?.remoteItemDrops||[])if(dropZone(e)===zone)rows.push({entity:e,kind:'item',box:entityBox(e,'item')});
+ if(includeProjectiles){
+  for(const [list,kind,owner] of [[arrows,'arrow',player],[pearls,'pearl',player],[windCharges,'wind',player],[enemyShots,'shot',null],[boss?.projectiles||[],'shot',boss],[room?.remoteArrows||[],'arrow',room?.ai||room?.peer],[room?.remotePearls||[],'pearl',room?.ai||room?.peer],[room?.remoteWindCharges||[],'wind',room?.peer]])for(const e of list)add(e,kind,e.bot?room?.ai:owner);
+ }
+ return rows.filter(r=>r.box);
+}
+function traceEntityProjectile(p,from,to,actor,kind='pearl',dt=0,records=null){
+ const half=kind==='wind'?[.13,.13,.13]:kind==='arrow'?[.06,.06,.06]:[.15,.15,.15];let best=null;
+ for(const r of records||entityRecords(actor)){
+  if(r.entity===actor||r.entity===p)continue;
+  // Ignore only the shooter's body at launch, never unrelated close-by entities.
+  const t=sweepEntityBox(from,to,half,r.box,[(r.entity.vx||0)*dt,(r.entity.vy||0)*dt,(r.entity.vz||0)*dt]);
+  if(t!==null&&(!best||t<best.t))best={...r,t,point:from.map((v,i)=>v+(to[i]-v)*t)};
+ }
+ return best;
+}
+function traceProjectileScene(from,to,half,boxes,actor){
+ let best=null;
+ for(const b of boxes){const t=sweepEntityBox(from,to,half,{min:[b.x-b.w,b.bottom,b.z-b.d],max:[b.x+b.w,b.top,b.z+b.d]});if(t!==null&&(!best||t<best.t))best={t,point:from.map((v,i)=>v+(to[i]-v)*t),kind:'solid'};}
+ const length=Math.hypot(...to.map((v,i)=>v-from[i])),steps=Math.max(1,Math.ceil(length/.10));
+ for(let i=0;i<=steps;i++){const t=i/steps;if(best&&t>=best.t)break;const point=from.map((v,j)=>v+(to[j]-v)*t),floor=pearlSurface(point[0],point[2],actor,point[1]+half[1]);if(point[1]-half[1]<=floor){best={t,point:[point[0],floor,point[2]],kind:'solid'};break;}}
+ return best;
+}
+function pearlEntityDestination(hit,actor,p){
+ const target=hit.entity,body=['actor','enemy','npc','wildlife'].includes(hit.kind),x=target.px??target.x,z=target.pz??target.z,y=body?hit.box.min[1]:target.y;
+ if(![x,y,z].every(Number.isFinite))return null;
+ const gap=(hit.box.max[0]-hit.box.min[0])*.5+.40;
+ for(const radius of [0,gap,gap+.45,Math.max(gap,1.5)])for(let i=0;i<(radius?12:1);i++){
+  const angle=Math.atan2(-p.vx,-p.vz)+i*Math.PI/6,px=x+Math.sin(angle)*radius,pz=z+Math.cos(angle)*radius,floor=pearlSurface(px,pz,actor,y+.1),py=Math.max(y,floor),candidate={...actor,x:px,y:py,z:pz};
+  if(!Number.isFinite(py)||py-y>1||collides(px,pz,{...candidate,y:py+.025}))continue;
+  const box=entityBox(candidate);if(entityRecords(actor,false).some(r=>r.entity!==actor&&['actor','enemy','npc','wildlife'].includes(r.kind)&&boxOverlap(box,r.box)))continue;
+  return {x:px,y:py,z:pz,grounded:Math.abs(py-floor)<.06};
+ }
+ return null;
+}
+function entityMovementBlocked(actor,x,z){
+ // Small nearby actor set only: no loot scans or scene generation in the movement loop.
+ const kind=actor.variant||actor===boss?'enemy':'actor',next=entityBox({...actor,x,z},kind),old=entityBox(actor,kind),zone=webArea(actor);
+ const targets=zone==='arena'?[player,room?.bot?room.ai:combatPartner(),...arenaCreatures,...(room?.arenaSquadActors||[])]:[player,combatPartner(),...enemies,...(boss?.active?[boss]:[])];
+ return targets.some(e=>e&&e!==actor&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
+}
+function arrowEntityCollision(arrow,boxes=null){
+ const records=entityRecords(player,true,false).filter(r=>r.entity!==player&&r.kind!=='npc'&&!(r.entity.kind==='monster'&&r.entity.owner===room?.seat)&&!(room?.bot&&arenaExpansion?.format==='teams'&&r.entity.team==='host'));
+ const hit=traceEntityProjectile(arrow,arrow.previous||[arrow.x,arrow.y,arrow.z],[arrow.x,arrow.y,arrow.z],player,'arrow',0,records);
+ const solid=traceProjectileScene(arrow.previous||[arrow.x,arrow.y,arrow.z],[arrow.x,arrow.y,arrow.z],[.06,.06,.06],boxes||cameraCollisionBoxes(),player);
+ if(solid&&(!hit||solid.t<=hit.t)){stickArrow(arrow,solid.point);return true;}if(!hit)return false;
+ const e=hit.entity;[arrow.x,arrow.y,arrow.z]=hit.point;projectilePairContact(arrow,'arrow',hit);
+ if(rangedActorEnemy(hit))hitEnemy(e,arrow.vx,arrow.vz,.65,arrow.damage,false,arrow);
+ else if(hit.kind==='wildlife')dropWildlifeMeat(e,e.px??e.x,arrow.y,e.pz??e.z);
+ else if(e===combatPartner()||e===room?.ai){sendPlayerHit(arrow.pvpReturnId==null?'arrow':'returnedArrow',arrow,arrow.damage,arrow,arrow.pvpReturnId);if(!room?.bot)recordPotatoHit(arrow);}
+ else if(arenaCreatures.includes(e)){
+  if(guestWorld())roomEvent('arenaCreatureHit',e.id,'arrow',arrow.damage,{x:arrow.x,y:arrow.y,z:arrow.z,vx:arrow.vx,vz:arrow.vz},room.epoch,arenaState.round);else hurtArenaCreature(e,'arrow',arrow.damage||1,{x:e.x-arrow.vx,y:arrow.y,z:e.z-arrow.vz},room?.seat);
+ }else if(room?.arenaSquadActors?.includes(e))hurtSquadActor(e,player,arrow.damage,'arrow',arrow);
+ return true;
+}
+function rangedActorEnemy(hit){return hit.kind==='enemy';}
+
+function projectilePairContact(source,kind,hit){
+ if(hit?.kind!=='pearl')return;
+ const pearl=hit.entity,index=pearls.indexOf(pearl);if(index<0)return;pearls.splice(index,1);
+ const actor=pearl.bot?room?.ai:player;if(!actor)return;
+ const point={...source,x:hit.point[0],y:hit.point[1],z:hit.point[2]};
+ pearlLanding(pearl,{entity:point,kind,box:entityBox(point,kind)});
+}
+
+// END ENTITY_HITBOX MODULE
+defineSupplyItems();
 // BEGIN MENU MODULE
 // Presentation only: keep the original buttons and handlers when arranging the menu.
 function setupModernMenus(){
@@ -10354,6 +10587,6 @@ html[data-ui-theme] :is(#newWorldName,#renameWorldName,#practiceHearts,#arenaFor
 }
 
 // END MENU MODULE
-setupPlaytesting();setupStamina();setupGameAudio();setupUIThemes();setupItemDrops();setupModernMenus();
+setupPlaytesting();setupStamina();setupGameAudio();setupUIThemes();setupItemDrops();setupModernMenus();setupArenaSupplies();
 window.gameState=()=>({player:{...player},boss:boss?{...boss}:null,yaw,pitch,cameraDistance,cameraMode,inventory:inventory.map(item=>item&&{...item}),selectedSlot,inventoryOpen,started,paused,won,ending:endingScene?{phase:endingScene.phase,win:endingScene.win,elapsed:endingScene.elapsed}:null,crystals:gems.filter(g=>g.got).length});
 </script></body></html>

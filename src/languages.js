@@ -112,3 +112,15 @@ B: glider · W/S: climb · Space: jump off · A/D: let go · T: emote|B: planead
 Click to lock your cursor · Esc unlocks your mouse|Clic para capturar el cursor · Esc para liberarlo|Cliquez pour verrouiller le curseur · Échap libère la souris|Klicken zum Sperren des Cursors · Esc gibt die Maus frei|点击锁定光标 · Esc释放鼠标|クリックでカーソルを固定 · Escでマウスを解放`);
 
 addLanguageRows("Awakening|Despertando|Éveil|Erwacht|正在苏醒|目覚める\nWatch for the next attack|Vigila el próximo ataque|Guettez la prochaine attaque|Achte auf den nächsten Angriff|留意下次攻击|次の攻撃に備えよう\nStep behind the slash|Ponte detrás del corte|Passez derrière la lame|Geh hinter den Hieb|绕到斩击后方|斬撃の後ろへ回ろう\nJump or leave the ring|Salta o sal del círculo|Sautez ou sortez du cercle|Springe oder verlasse den Kreis|跳起或离开圆圈|跳ぶか円から離れよう\nDodge the glowing volley|Esquiva la descarga brillante|Esquivez la salve lumineuse|Weiche den leuchtenden Schüssen aus|躲开闪光弹幕|光る弾をよけよう\nMove out of the charge path|Sal de la trayectoria de carga|Écartez-vous de la charge|Verlasse die Ansturmspur|离开冲撞路线|突進の道から離れよう\nJump or dodge the low sparks|Salta o esquiva las chispas bajas|Sautez ou évitez les étincelles basses|Springe oder weiche den Funken aus|跳起或躲开低空火花|低い火花を跳ぶかよけよう\nBoss defeated|Jefe derrotado|Boss vaincu|Boss besiegt|首领已击败|ボスを倒した");
+
+addLanguageRows(`Fresh supplies|Suministros nuevos|Nouvelles provisions|Frische Vorräte|全新补给|新しい補給品
+Full equipment, armor, food and materials|Equipo, armadura, comida y materiales completos|Équipement, armure, nourriture et matériaux complets|Volle Ausrüstung, Rüstung, Nahrung und Materialien|装备、护甲、食物和材料已补满|装備、防具、食料、材料を補充
+Potato|Patata|Pomme de terre|Kartoffel|土豆|ジャガイモ
+Egg|Huevo|Œuf|Ei|鸡蛋|たまご
+Stamina Drink|Bebida de resistencia|Boisson d’endurance|Ausdauertrank|体力饮料|スタミナドリンク
+Wood|Madera|Bois|Holz|木材|木材
+Stone|Piedra|Pierre|Stein|石头|石
+Iron|Hierro|Fer|Eisen|铁|鉄
+Wood → 2 sticks|Madera → 2 palos|Bois → 2 bâtons|Holz → 2 Stöcke|木材 → 2根木棍|木材 → 棒2本
+4 stone + 2 sticks → Stone Sword|4 piedras + 2 palos → Espada de piedra|4 pierres + 2 bâtons → Épée en pierre|4 Steine + 2 Stöcke → Steinschwert|4块石头＋2根木棍 → 石剑|石4個＋棒2本 → 石の剣
+4 iron + 2 sticks → Iron Sword|4 hierros + 2 palos → Espada de hierro|4 fers + 2 bâtons → Épée en fer|4 Eisen + 2 Stöcke → Eisenschwert|4块铁＋2根木棍 → 铁剑|鉄4個＋棒2本 → 鉄の剣`);

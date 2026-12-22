@@ -20,3 +20,6 @@ Object.assign(c,{clearInput(){},resetPlayer(){c.player={hp:5,stamina:100};},aren
 vm.runInContext(html.slice(html.indexOf('function resetArenaPlayer(){'),html.indexOf('function receiveArenaState(')),c);c.resetArenaPlayer();assert.equal(d.rows.size,0);assert.equal(c.room.remoteItemDrops.length,0);assert.equal(c.room.epoch,4);
 assert(d.validDropKey('q'));for(const key of ['r','w','c','1','F5','Control'])assert(!d.validDropKey(key));assert(html.includes('// BEGIN ITEM_DROP MODULE\n'+source));assert(!html.includes('keys.q'));assert(html.includes('if(keys.control){'));
 console.log('PASS: every item drops and renders, immediate counts, ballistic landing, condition preservation, original / fallback slots, full-pack retention, save round-trip, collision spawn fallback, key conflicts and once-only network claims / grants.');
+
+reset();d.items.helmet.maxDurability=100;const oldArmor={id:'old-armor',item:{id:'helmet',count:1},slot:36,x:0,y:0,z:0,vx:0,vy:0,vz:0,age:1,area:null,cave:null};assert.equal(d.cleanItemDrop(oldArmor).item.durability,100);oldArmor.item.durability=0;assert.equal(d.cleanItemDrop(oldArmor),null);
+console.log('PASS: legacy dropped armor migrates without accepting zero durability.');

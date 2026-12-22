@@ -11,7 +11,7 @@ function cleanItemDrop(input){
  if(!input||typeof input.id!=='string'||input.id.length>120||!input.id.length||!input.item||!Object.hasOwn(ITEMS,input.item.id)||input.item.count!==1)return null;
  if(!['x','y','z','vx','vy','vz','age'].every(k=>Number.isFinite(input[k]))||Math.abs(input.x)>1800||Math.abs(input.z)>1800||input.y< -200||input.y>1800||['vx','vy','vz'].some(k=>Math.abs(input[k])>300)||input.age<0||input.age>3600)return null;
  try{const area=itemDropArea(input.area),cave=itemDropArea(input.cave);if(cave&&!walkCaves.includes(cave)||area&&walkCaves.includes(area)||area&&cave)return null;}catch{return null;}
- const item={id:input.item.id,count:1},max=ITEMS[item.id].maxDurability;if(max){if(!Number.isFinite(input.item.durability)||input.item.durability<=0||input.item.durability>max)return null;item.durability=input.item.durability;}
+ const item={id:input.item.id,count:1},max=ITEMS[item.id].maxDurability;if(max){const condition=input.item.durability===undefined&&ITEMS[item.id].armor!==undefined?max:input.item.durability;if(!Number.isFinite(condition)||condition<=0||condition>max)return null;item.durability=condition;}
  const slot=Number.isInteger(input.slot)&&input.slot>=0&&input.slot<=OFFHAND?input.slot:-1;
  return {id:input.id,item,slot,x:input.x,y:input.y,z:input.z,vx:input.vx,vy:input.vy,vz:input.vz,age:input.age,area:input.area??null,cave:input.cave??null,landed:input.landed===true,bounces:input.bounces===1?1:0,settled:Math.max(0,Math.min(3600,Number(input.settled)||0)),autoReturn:input.autoReturn===true};
 }

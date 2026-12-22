@@ -263,3 +263,11 @@ This import preserves the existing tracked game files. No credentials or live ro
 
 See `AGENTS.md` for the instruction to keep this repository updated with future game edits.
 
+
+## Arena respawn supplies and entity hitboxes
+
+Arena rematches and the existing 2.3-second squad respawns restore one fresh loadout, full hearts and stamina. Squad returns have 1.3 seconds of protection and choose a clear spawn with more distance from live fighters. All nine hotbar assignments remain the same. The backpack adds four potatoes, two eggs, two stamina drinks, four wood, four stone, two iron and four sticks; Insane has three drinks, and Hard / Insane have four iron, iron swords and steel armor. Opponents receive the same kit, while online and ranked matches use a shared fixed baseline. Full armor and equipment condition are restored on each life, with particles, a pickup sound and an animated supply notification. A refill replaces old inventory and clears pending cursor / Undo / drops and owned projectiles.
+
+Potatoes restore 1.5 hearts, eggs one heart and drinks 35 stamina, with a 0.6-second use delay and no consumption when full. The arena inventory crafts one wood into two sticks, four stone plus two sticks into a stone sword, or four iron plus two sticks into an iron sword. Crafting validates the complete result before consuming anything. Older saved and dropped armor without durability migrates safely.
+
+The shared invisible hitbox layer uses size-based rectangular boxes for actors, wildlife, NPCs, pickups, arrows, pearls, wind charges and hostile shots. Swept checks select the nearest entity or solid contact, including small targets and moving projectiles. Pearl impacts teleport to a clear spot beside the entity at its height; airborne contacts stay airborne, walls occlude targets, and the half-heart cost remains. Hitboxes are never drawn. Pickups and projectiles act as triggers rather than obstacles to walking.
