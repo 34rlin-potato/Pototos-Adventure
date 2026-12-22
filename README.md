@@ -168,7 +168,7 @@ Fortresses have buttresses, tower bands and slit windows with a usable central k
 
 Grass, weathered stone, timber, planks, brushed metal, sand, masonry and woven fabric use distinct procedural surfaces. Vertical walls receive vertical texture coordinates; the fallback renderer has ten deterministic seamless material atlases. First-person equipment uses wood, metal and glass materials while Potato and the cute spawn eggs keep their character colors.
 
-Physics runs at 120 steps per second with bounded catch-up after a stall. Walking, jumping and dashing behave consistently across display frame rates. Grounded feet stay on the floor, small steps can be walked onto, ledges begin a real fall, accidental world overlaps can release locally, and upward movement meets sky-island cliff undersides. Ice, wet ground and sand have distinct traction; normal falling speed is bounded. Existing fall-damage thresholds, hotbar keys, air-dash cooldown and projectile inheritance remain in place.
+Physics runs at 120 steps per second with bounded catch-up after a stall. Walking, jumping and dashing behave consistently across display frame rates. Grounded feet stay on the floor, small steps can be walked onto, ledges begin a real fall, accidental world overlaps can release locally, and upward movement meets sky-island cliff undersides. Ice, wet ground and sand have distinct traction; normal falling speed is bounded. Fall damage uses downward speed at landing, calibrated to the established potato-height damage tiers. A timely upward knockback hit, glider or cobweb can soften a fall; accelerating downward afterward builds fresh impact damage. Hotbar keys and projectile inheritance remain in place.
 
 ## Natural adventure scenery
 

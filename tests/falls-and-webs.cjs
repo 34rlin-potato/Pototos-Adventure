@@ -5,13 +5,14 @@ const web=html.slice(html.indexOf('function cobwebSpeed('),html.indexOf('functio
 const movement=html.slice(html.indexOf('function move('),html.indexOf('const COMBAT='));
 const fall=html.slice(html.indexOf('function fallDamageForDrop('),html.indexOf('function pearlActor('));
 const physics=html.slice(html.indexOf('function updateVerticalPhysics('),html.indexOf('function inPond('));
+const knockback=html.slice(html.indexOf('function applyHitKnockback('),html.indexOf('function hitEnemy('));
 let defeats=0;
 const c={stepSkyFlight:()=>false,potatoMantleStep:()=>false,recordPotatoJump:()=>{},explorationVerticalContact:()=>{},explorationFloor:()=>-Infinity,exploration:{local:{}},Math,performance,console,COBWEB_RADIUS:1.05,cobwebs:[],keys:{},player:{},room:{seat:'host',epoch:1},arenaState:{motionTime:0},arenaCreatures:[],arenaMeatDrops:[],won:false,well:{radius:1},
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),norm:v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},
  webArea:p=>p.area===c.api.arena?'arena':'world',currentRoomArea:()=>c.player.area===c.api.arena?'arena':'world',guestWorld:()=>false,
  collides:()=>false,wouldOverlapEnemy:()=>false,supportHeight:()=>0,wellDistance:()=>Infinity,inOcean:()=>false,inPond:()=>false,
  deferMaceFallDamage:()=>false,updateHUD:()=>{},burst:()=>{},jumpDust:()=>{},roomEvent:()=>{},arenaMode:()=>c.player.area===c.api.arena,endArena:()=>defeats++,finish:()=>defeats++};
-vm.createContext(c);vm.runInContext(core+web+movement+fall+physics+';globalThis.api={arena,ARENA_ACTOR_HEIGHT,arenaVertical,cobwebSpeed,cobwebStepScale,cobwebVerticalNext,move,fallDamageForDrop,updateVertical};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT;
+vm.createContext(c);vm.runInContext(core+web+movement+fall+physics+knockback+';globalThis.api={arena,ARENA_ACTOR_HEIGHT,arenaVertical,cobwebSpeed,cobwebStepScale,cobwebVerticalNext,move,fallDamageForDrop,fallDamageForImpact,applyHitKnockback,updateVertical};',c);const a=c.api,H=a.ARENA_ACTOR_HEIGHT;
 // Exact thresholds, half hearts and fatal falls even with bonus maximum health.
 for(const [height,damage] of [[0,0],[3.99,0],[4,1.5],[5,1.5],[5.99,1.5],[6,3],[7.99,3],[8,4],[9.99,4],[10,20],[11,20]])assert.equal(a.fallDamageForDrop(height*H,20),damage,'height '+height);
 function newPlayer(height,area=a.arena){return {x:300,z:-39,y:height*H,vy:0,grounded:false,area,hp:20,maxHP:20,jumpBuffer:0,cameraLift:height*H};}
@@ -43,4 +44,29 @@ for(const isPlayer of [true,false]){
 }
 c.cobwebs=[{x:300,y:0,z:-39,area:'arena'}];c.player=newPlayer(11);for(let i=0;i<3000&&!c.player.grounded;i++)a.updateVertical(.02);
 assert(c.player.grounded);assert.equal(c.player.hp,20,'web cushions a tall fall before landing');
-console.log('PASS: potato-height damage thresholds, real landings in both modes, fatal bonus-health falls, single damage charge, body contact and slowing from six directions, fast swept entry, vertical drag for players/summons, and cushioned web landings.');
+// Landing speed, including actual multiplayer hit knockback, overrides old peak height.
+c.cobwebs=[];
+for(const [height,damage] of [[3.99,0],[4,1.5],[6,3],[8,4],[10,20]])assert.equal(a.fallDamageForImpact(Math.sqrt(40*height*H),20),damage);
+for(const speed of [-72,0,NaN,Infinity])assert.equal(a.fallDamageForImpact(speed,20),0);
+function land(dt){for(let i=0;i<6000&&!c.player.grounded;i++)a.updateVertical(dt);assert(c.player.grounded,'landed after rescue / impact');}
+for(const area of [a.arena,null])for(const fps of [30,60,120,144]){
+ const dt=1/fps;
+ // Same tiny remaining distance: a fast impact is fatal; a slow one is harmless.
+ for(const [speed,damage] of [[2,0],[18,1.5],[21,3],[24,4],[72,20]]){
+  c.player={...newPlayer(.03,area),vy:-speed,fallPeak:1e7,fallArea:area};land(dt);
+  assert.equal(c.player.hp,20-damage,`speed ${speed} at ${fps} FPS in ${area?'arena':'world'}`);
+ }
+ c.player={...newPlayer(.5,area),vy:-72,fallPeak:1e7,fallArea:area};
+ a.applyHitKnockback(c.player,1,0,'jab');assert.equal(c.player.vy,2.2,'real friend hit cancels downward velocity');
+ a.updateVertical(dt);assert.equal(c.player.fallPeak,1e7,'mace peak survives rescue; it does not determine landing damage');land(dt);
+ assert.equal(c.player.hp,20,'near-ground friend rescue prevents fall damage');
+ for(let i=0;i<10;i++)a.updateVertical(dt);assert.equal(c.player.hp,20,'no delayed charge from old fall');
+ // A rescue high up is not permanent immunity: accelerating again is dangerous.
+ c.player={...newPlayer(20,area),vy:-72,fallPeak:1e7,fallArea:area};a.applyHitKnockback(c.player,1,0,'jab');land(dt);
+ assert.equal(c.player.hp,0,'fall after an early rescue builds fresh impact damage');
+ c.player={...newPlayer(.5,area),vy:-72,fallPeak:1e7,fallArea:area,gliding:true};land(dt);
+ assert.equal(c.player.hp,20,'glider slows a huge fall before landing');
+ c.player={...newPlayer(.03,area),vy:-72,fallPeak:1e7,fallArea:area,padSafeFall:true};land(dt);
+ assert.equal(c.player.hp,20,'launch-pad safety remains');
+}
+console.log('PASS: speed-calibrated damage tiers, real rescue knockback after huge falls, renewed acceleration, same-height fast/slow impacts at 30/60/120/144 FPS in world and arena, single charges, glider / pad safety and six-direction web cushioning.');
