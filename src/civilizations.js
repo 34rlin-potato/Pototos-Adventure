@@ -17,14 +17,15 @@ function initializeCivilizations(){
   if(c.settlements.length!==3)throw Error('Civilization needs three settlements: '+c.id);
  }
 }
-function civilizationResident(p,index=0){
+function civilizationResidentHome(p,index=0){
  const c=civilizationOf(p),route=index===0?[[-4,5],[-4,5]]:index===1?[[2,4],[4,4],[4,1],[2,1],[2,4]]:[[5,9],[9,9],[9,6],[5,6],[5,9]],phase=((worldTime+index*29)%480),work=phase<300;
  const speed=c?.id==='dune'?2.7:c?.id==='stone'?1.65:c?.id==='sky'?2.4:2.05,length=route.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-route[i][0],b[1]-route[i][1]),0),walk=index>0&&work&&length>0;
  let progress=walk?(worldTime*speed)%length:0,a=route[0],b=route[1];for(let i=1;i<route.length;i++){b=route[i];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(progress<=d){const t=d?progress/d:0,q=expeditionLocal(p,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);return {...q,y:expeditionFloor(p),angle:Math.atan2(b[0]-a[0],b[1]-a[1])-(p.turn||0)*Math.PI/2,walkBlend:walk?.65:0,walkPhase:worldTime*speed*4,grounded:true,hp:1,maxHP:1,shieldPose:0,swing:0,inv:0,vy:0,vx:0,vz:0,landing:0,dash:0,parryPose:0,shieldDisabled:0};}progress-=d;a=b;}
  return {...expeditionLocal(p,...route[0]),y:expeditionFloor(p),angle:0,grounded:true,walkBlend:0,walkPhase:0,hp:1,maxHP:1};
 }
+function civilizationResident(p,index=0){return typeof civilianResidentPose==='function'&&civilianResidentPose(p,index)||civilizationResidentHome(p,index);}
 function drawCivilizationPeople(p){
- const c=civilizationOf(p);if(!c)return;for(let i=0;i<3;i++){const n=civilizationResident(p,i);Object.assign(n,{civilBody:c.color,civilKind:c.id,civilMaterial:c.id==='stone'?3:16});hero(n,[],0,c.color);const a=n.angle||0,co=Math.cos(a),si=Math.sin(a),part=(m,x,y,z,w,h,d,color)=>draw(m,n.x+x*co+z*si,n.y+y,n.z-x*si+z*co,w,h,d,color,a);
+ const c=civilizationOf(p);if(!c)return;for(let i=0;i<3;i++){if(typeof civilianManaged==='function'&&civilianManaged(p,i))continue;const n=civilizationResident(p,i);Object.assign(n,{civilBody:c.color,civilKind:c.id,civilMaterial:c.id==='stone'?3:16});hero(n,[],0,c.color);const a=n.angle||0,co=Math.cos(a),si=Math.sin(a),part=(m,x,y,z,w,h,d,color)=>draw(m,n.x+x*co+z*si,n.y+y,n.z-x*si+z*co,w,h,d,color,a);
   if(c.id==='tide'){for(const side of [-1,1])part(sphere,side*.43,1.12,0,.14,.29,.075,c.color);part(sceneryModels.cone,0,1.81,0,.16,.28,.12,c.color);}
   if(c.id==='stone'){for(const side of [-1,1])part(sceneryModels.rock,side*.38,.58,0,.24,.29,.25,[.48,.52,.50]);part(sceneryModels.rock,0,1.65,-.10,.26,.23,.24,[.67,.70,.65]);}
   if(c.id==='dune'){part(sphere,0,1.69,0,.35,.13,.29,[.94,.85,.65]);part(sceneryModels.timber,0,.78,.31,.30,.07,.04,[.68,.33,.28]);}

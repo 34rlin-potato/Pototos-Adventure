@@ -39,11 +39,11 @@ function entityRecords(actor,includeProjectiles=true,includeNPCs=true){
  else if(zone==='world'){
   for(const e of enemies)if(!e.fieldBoss||fieldBossVisible(e))add(e,'enemy');if(boss?.active)add(boss,'enemy');
   for(const e of wildlife)add(e,'wildlife');
-  if(includeNPCs){for(const q of sideQuests)add({...q,y:terrainHeight(q.x,q.z)},'npc');
+  if(includeNPCs){if(typeof civilianActors==='function')for(const e of civilianActors())add(e,'npc');for(const q of sideQuests)add({...q,y:terrainHeight(q.x,q.z)},'npc');
   add({...villageFolk,y:surfaceHeight(villageFolk.x,villageFolk.z)},'npc');
   for(const h of FRIEND_HOMES)add(residentPose(h),'npc');
   for(const p of expeditionNearby(actor.x,actor.z,60))if(civilizationOf(p)||expeditionSafe(p)){
-   if(civilizationOf(p))for(let i=0;i<3;i++)add(civilizationResident(p,i),'npc');else add(expeditionNPC(p),'npc');
+   if(civilizationOf(p))for(let i=0;i<3;i++){if(typeof civilianManaged==='function'&&civilianManaged(p,i))continue;add(civilizationResident(p,i),'npc');}else add(expeditionNPC(p),'npc');
   }
   }
   for(const e of survivalLoot.values())add(e,'item');
@@ -89,6 +89,7 @@ function entityMovementBlocked(actor,x,z){
  // Small nearby actor set only: no loot scans or scene generation in the movement loop.
  const kind=actor.variant||actor===boss?'enemy':'actor',next=entityBox({...actor,x,z},kind),old=entityBox(actor,kind),zone=webArea(actor);
  const targets=zone==='arena'?[player,room?.bot?room.ai:combatPartner(),...arenaCreatures,...(room?.arenaSquadActors||[])]:[player,combatPartner(),...enemies,...(boss?.active?[boss]:[])];
+ if(typeof civilianActors==='function')targets.push(...civilianActors(actor.x,actor.z,5));
  return targets.some(e=>e&&e!==actor&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
 }
 function arrowEntityCollision(arrow,boxes=null){

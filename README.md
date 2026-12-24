@@ -4,6 +4,16 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Traveling villagers and rescues
+
+Single Potato settlements now have two traveling residents while rulers, stewards and shops retain their original roles. Residents take physical, collision-checked journeys, display small direction chevrons and fight nearby ordinary enemies. Strong opponents prompt retreat and can knock villagers out for 95 seconds; the winner celebrates for 3.2 seconds and immediately responds to a nearby player. Villager victories drop the enemy sword once without granting player kill rewards.
+
+Approach a fallen villager and press **G**, then stay nearby for 1.5 seconds to help. Moving away or taking damage cancels the rescue. A rescue restores the villager and awards two potatoes, two eggs or one stamina drink once per knockout. A full pack leaves the promised food on that villager for later G collection. Natural recovery grants no reward.
+
+Ground settlements have uneven, physical defensive trenches with clear road crossings. Builders walk to unfinished sections and dig them over six seconds. Travelers, knockouts, pending rewards and construction persist independently in each saved world; older worlds receive default residents. Path searches run in a bounded queue and failed routes wait and retry without teleporting. Simulation and rescue interactions are specific to Single Potato; existing co-op and arena AI remain unchanged.
+
+Maintain `src/villager-world.js`, re-embed with `node scripts/embed-world-modules.mjs`, then rebuild the Worker. `tests/villager-world.cjs` covers travel, combat outcomes, rescue interruption, rewards, construction, save validation and mode isolation. `tests/villager-integration.cjs` checks physical terrain and routes through the real generated civilization architecture. The complete save test also round-trips villagers and loads legacy snapshots.
+
 ## Modern menus
 
 The title screen uses three clear mode cards with line icons, a compact Potato mark and a soft accent for Single Potato. Collection and civilization links sit below them; Settings groups audio, language, music, controls, appearance and item controls. The world picker, multiplayer lobby, practice choices and pause / settings panels use matching rounded surfaces and readable buttons. Cards stack on narrow screens, reduced motion removes hover travel, and all colors follow the existing light / dark preference. Existing buttons and their handlers are reused. The Controls disclosure now describes current Shift sprinting, Ctrl backstab and Q drop controls.

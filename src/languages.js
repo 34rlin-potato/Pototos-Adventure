@@ -124,3 +124,12 @@ Iron|Hierro|Fer|Eisen|铁|鉄
 Wood → 2 sticks|Madera → 2 palos|Bois → 2 bâtons|Holz → 2 Stöcke|木材 → 2根木棍|木材 → 棒2本
 4 stone + 2 sticks → Stone Sword|4 piedras + 2 palos → Espada de piedra|4 pierres + 2 bâtons → Épée en pierre|4 Steine + 2 Stöcke → Steinschwert|4块石头＋2根木棍 → 石剑|石4個＋棒2本 → 石の剣
 4 iron + 2 sticks → Iron Sword|4 hierros + 2 palos → Espada de hierro|4 fers + 2 bâtons → Épée en fer|4 Eisen + 2 Stöcke → Eisenschwert|4块铁＋2根木棍 → 铁剑|鉄4個＋棒2本 → 鉄の剣`);
+
+addLanguageRows(`G · Help fallen villager|G · Ayudar al aldeano caído|G · Aider le villageois à terre|G · Gestürztem Dorfbewohner helfen|G · 救助倒下的村民|G · 倒れた村人を助ける
+G · Collect rescue food|G · Recoger comida de rescate|G · Récupérer la nourriture offerte|G · Rettungsproviant abholen|G · 领取救援食物|G · お礼の食料を受け取る
+Helping villager…|Ayudando al aldeano…|Aide au villageois…|Dorfbewohner wird versorgt…|正在救助村民…|村人を助けています…
+Villager revived|Aldeano reanimado|Villageois rétabli|Dorfbewohner wieder auf den Beinen|村民已恢复|村人が回復しました
+Make room for rescue food|Haz sitio para la comida de rescate|Faites de la place pour la nourriture offerte|Platz für den Rettungsproviant schaffen|请为救援食物腾出空间|お礼の食料を入れる空きを作ろう
+Thank you! Rescue food received|¡Gracias! Comida de rescate recibida|Merci ! Nourriture offerte reçue|Danke! Rettungsproviant erhalten|谢谢！已收到救援食物|ありがとう！お礼の食料を受け取りました
+Help villager|Ayudar al aldeano|Aider le villageois|Dorfbewohner helfen|救助村民|村人を助ける
+Traveler|Viajero|Voyageur|Reisender|旅行者|旅人`);
