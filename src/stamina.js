@@ -1,15 +1,25 @@
 // One movement budget for Single Potato, co-op, PvP and practice opponents.
 const POTATO_STAMINA={max:100,sprint:14,glide:22,climb:18,recoveryRatio:1.2,restart:20,speed:7.6};
 function ensureStamina(p=player){p.stamina=Number.isFinite(p.stamina)?clamp(p.stamina,0,100):100;p.staminaRate=Number.isFinite(p.staminaRate)&&p.staminaRate>=14&&p.staminaRate<=24?p.staminaRate:14;return p.stamina;}
+const POTATO_DASH={duration:.18,cooldown:.3,speed:15,cost:12};
+function startPlayerDash(){
+ if(!started||paused||won||sleep||inventoryOpen||activeShop||journalOpen||atlasOpen||replayPlayer||potatoProfileOpen||player.hp<=0||player.respawnAt||player.shield||player.swimming||player.climbing||player.mantle||player.mantleLanding||skyFlight||player.pvpStun>0||player.dash>0||player.dashCD>0||arenaMode()&&!arenaFighting()||typeof playtestFlying==='function'&&playtestFlying())return false;
+ if(!staminaAvailable()||player.stamina<POTATO_DASH.cost)return false;
+ let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),length=Math.hypot(x,z);if(!length){x=0;z=-1;length=1;}x/=length;z/=length;
+ player.dashX=x*Math.cos(yaw)+z*Math.sin(yaw);player.dashZ=-x*Math.sin(yaw)+z*Math.cos(yaw);
+ player.dash=POTATO_DASH.duration;player.dashCD=POTATO_DASH.cooldown;player.stamina-=POTATO_DASH.cost;player.staminaRate=POTATO_STAMINA.sprint;player.sprint=false;player.gliding=false;
+ if(player.stamina===0)player.staminaExhausted=true;
+ player.vx=player.dashX*POTATO_DASH.speed;player.vz=player.dashZ*POTATO_DASH.speed;return true;
+}
 function staminaAvailable(p=player){return ensureStamina(p)>0&&!p.staminaExhausted;}
 function staminaStrain(p){return p.climbing?clamp((25-ensureStamina(p))/25,0,1):0;}
 function updateActorStamina(p,dt,wantsSprint=false){
- ensureStamina(p);p.dash=0;
+ ensureStamina(p);if(p!==player||!(p.dashCD>0))p.dash=0;
  const climbing=Boolean(p.climbing||p.mantle),gliding=p.gliding&&!p.grounded;
- p.sprint=Boolean(wantsSprint&&p.grounded&&!climbing&&!gliding&&!p.swimming&&!p.shield&&!(p.pvpStun>0)&&staminaAvailable(p));
+ p.sprint=Boolean(wantsSprint&&p.grounded&&!(p.dash>0)&&!climbing&&!gliding&&!p.swimming&&!p.shield&&!(p.pvpStun>0)&&staminaAvailable(p));
  const drain=climbing?POTATO_STAMINA.climb+4*Math.cos(p.climbPitch||0):gliding?POTATO_STAMINA.glide:p.sprint?POTATO_STAMINA.sprint:0;
  if(drain&&staminaAvailable(p)){p.staminaRate=drain;p.stamina=Math.max(0,p.stamina-drain*dt);}
- else if(!climbing&&!gliding&&!p.sprint)p.stamina=Math.min(100,p.stamina+p.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
+ else if(!climbing&&!gliding&&!p.sprint&&!(p.dash>0))p.stamina=Math.min(100,p.stamina+p.staminaRate/POTATO_STAMINA.recoveryRatio*dt);
  if(p.stamina<=0){p.stamina=0;p.staminaExhausted=true;p.sprint=false;p.gliding=false;
   if(p===player&&p.climbing?.natural)detachNaturalClimb(false);
   if(p.climbing||p.mantle){p.climbing=null;p.mantle=null;p.navLadder=null;p.grounded=false;}

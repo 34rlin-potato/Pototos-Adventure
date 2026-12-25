@@ -4,6 +4,10 @@ Source backup of the existing potato adventure game, imported from saved Sites v
 
 Play the published game: https://potato-wildwood-adventure.aurora-jelly-5746.chatgpt.site/
 
+## Backtick dash
+
+Press the backtick key (`), usually below Esc, for a short ground or air dash. WASD chooses the direction; with no movement input it dashes forward relative to the camera. Each dash lasts 0.18 seconds, has a 0.3-second cooldown and costs 12 stamina. Hold Left Shift to sprint as before. Dashing uses normal collision and does not cancel downward fall speed. Menus, swimming, climbing, stun and arena countdowns cannot trigger it; holding the key does not repeat the dash.
+
 ## Traveling villagers and rescues
 
 Single Potato settlements now have two traveling residents while rulers, stewards and shops retain their original roles. Residents take physical, collision-checked journeys, display small direction chevrons and fight nearby ordinary enemies. Strong opponents prompt retreat and can knock villagers out for 95 seconds; the winner celebrates for 3.2 seconds and immediately responds to a nearby player. Villager victories drop the enemy sword once without granting player kill rewards.

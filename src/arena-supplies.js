@@ -27,7 +27,7 @@ function arenaRespawnPoint(actor,id,list){
 function refillArenaActor(actor,token,announce=true){
  if(!arenaMode()||!actor||actor.lastArenaSupply===token)return false;
  const kit=arenaKit();actor.lastArenaSupply=token;actor.kit=kit;
- Object.assign(actor,{hp:actor.maxHP,stamina:100,staminaRate:14,staminaExhausted:false,bowDraw:null,action:null,shield:false,shieldPose:0,shieldDisabled:0,parryStart:-Infinity,parrySpent:true,attackCD:.25,bowCD:0,healCD:0,pearlCD:0,webCD:0,knockX:0,knockZ:0,knockTime:0,pvpStun:0,swing:0,dash:0,defeatPose:0,fallImpactSpeed:0,weapon:itemKind(kit[0]?.id),offhand:'shield'});
+ Object.assign(actor,{hp:actor.maxHP,stamina:100,staminaRate:14,staminaExhausted:false,bowDraw:null,action:null,shield:false,shieldPose:0,shieldDisabled:0,parryStart:-Infinity,parrySpent:true,attackCD:.25,bowCD:0,healCD:0,pearlCD:0,webCD:0,knockX:0,knockZ:0,knockTime:0,pvpStun:0,swing:0,dash:0,dashCD:0,dashX:0,dashZ:0,defeatPose:0,fallImpactSpeed:0,weapon:itemKind(kit[0]?.id),offhand:'shield'});
  if(actor!==player){if(actor===room?.ai){room.remoteArrows=[];syncPracticeBot();}return true;}
  if(typeof resetInventoryInteraction==='function')resetInventoryInteraction();
  inventory.splice(0,inventory.length,...kit);inventoryHistory.length=0;selectedSlot=0;carried=null;carryOrigin=-1;
