@@ -53,6 +53,7 @@ function validPose(pose) {
   clean.staminaExhausted = pose.staminaExhausted === true;
   clean.sprinting = pose.sprinting === true && !clean.staminaExhausted && clean.stamina > 0;
   clean.gliding = Boolean(pose.gliding);
+  clean.debugFlying = pose.debugFlying === true && clean.area !== 'arena';
   clean.cosmetic = ['classic','sunny','moon','bloom','royal'].includes(pose.cosmetic) ? pose.cosmetic : 'classic';
   clean.emote = ['wave','cheer','twirl'].includes(pose.emote) ? pose.emote : null;
   clean.pvpStun = Number.isFinite(pose.pvpStun) ? Math.max(0, Math.min(.9, pose.pvpStun)) : 0;

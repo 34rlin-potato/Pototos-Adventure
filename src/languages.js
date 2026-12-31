@@ -133,3 +133,5 @@ Make room for rescue food|Haz sitio para la comida de rescate|Faites de la place
 Thank you! Rescue food received|¡Gracias! Comida de rescate recibida|Merci ! Nourriture offerte reçue|Danke! Rettungsproviant erhalten|谢谢！已收到救援食物|ありがとう！お礼の食料を受け取りました
 Help villager|Ayudar al aldeano|Aider le villageois|Dorfbewohner helfen|救助村民|村人を助ける
 Traveler|Viajero|Voyageur|Reisender|旅行者|旅人`);
+
+addLanguageRows(`Flight test · WASD + mouse · Space up · Shift down · F8 return · Shared world stays live|Vuelo de prueba · WASD + ratón · Space subir · Shift bajar · F8 volver · El mundo compartido sigue activo|Vol d’essai · WASD + souris · Space monter · Shift descendre · F8 retour · Le monde partagé reste actif|Testflug · WASD + Maus · Space hoch · Shift runter · F8 zurück · Die gemeinsame Welt läuft weiter|测试飞行 · WASD＋鼠标 · Space上升 · Shift下降 · F8返回 · 共享世界继续运行|テスト飛行 · WASD＋マウス · Space上昇 · Shift下降 · F8で戻る · 共有ワールドは進行中`);

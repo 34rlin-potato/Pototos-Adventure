@@ -4904,7 +4904,7 @@ function reset(sharedWorld=false){
  if(typeof resetFieldBosses==='function')resetFieldBosses();
  document.querySelector('#fieldBossHUD')?.classList.add('hidden');
  if(typeof resetItemDrops==='function')resetItemDrops();
- if(typeof potatoPlaytest!=='undefined'&&potatoPlaytest){potatoPlaytest.enabled=false;potatoPlaytest.flying=false;potatoPlaytest.snapshot=null;syncPlaytestUI();}
+ if(typeof potatoPlaytest!=='undefined'&&potatoPlaytest){potatoPlaytest.enabled=false;potatoPlaytest.flying=false;potatoPlaytest.snapshot=null;potatoPlaytest.multiplayer=null;syncPlaytestUI();}
  plainsSpawnClock=0;
  resetExpeditions();
   skyFlight=null;atlasOpen=false;document.querySelector('#worldAtlas').classList.add('hidden');
@@ -6632,12 +6632,12 @@ function roomEvent(type,...args){
   if(room)room.outbox.push([++room.eventId,type,...args]);
 }
 function localCombatPlayer(){
-  return {x:player.x,y:player.y,z:player.z,angle:player.angle,shieldPose:player.shieldPose,area:currentRoomArea(),alive:!won&&player.hp>0};
+  return {x:player.x,y:player.y,z:player.z,angle:player.angle,shieldPose:player.shieldPose,area:currentRoomArea(),alive:!won&&player.hp>0,debugFlying:typeof playtestFlying==='function'&&playtestFlying()};
 }
 function worldPlayers(){
   if(!room)return [player];
   const local=localCombatPlayer(),remote=performance.now()-room.lastPoseReceived<1500?room.latestPose:null;
-  return [local,remote].filter(p=>p?.alive&&p.area==='world');
+  return [local,remote].filter(p=>p?.alive&&p.area==='world'&&(!p.debugFlying||arenaMode()));
 }
 function nearestCombatPlayer(entity,filter=()=>true){
   let nearest=null,distance=Infinity;
@@ -6653,6 +6653,7 @@ function resolveParry(attacker,projectile,damage,remote=false){
   else knockDown(attacker);
 }
 function hitWorldPlayer(target,amount,dx,dz,attacker,breakShield=false,projectile=null){
+  if(!arenaMode()&&(target?.debugFlying||typeof playtestFlying==='function'&&playtestFlying()&&target!==room?.latestPose))return;
   if(room&&target===room.latestPose){
     if(target.dashing&&!breakShield)return;
     const hitId=room.eventId+1;
@@ -6755,6 +6756,7 @@ function returnPlayerArrow(hit){
     life:Math.min(4,flight+1),area:player.area,cave:player.caveLayer,pvpReturnId:hit.id});
 }
 function receivePlayerHit(session,hit){
+  if(typeof playtestFlying==='function'&&playtestFlying())return;
   if(arenaMode()&&!arenaFighting())return;
   const peer=combatPartner();
   if(!peer||!hit||won||player.hp<=0||hit.area!==currentRoomArea()||
@@ -6929,7 +6931,7 @@ function receiveRoomWire(session,wire){
   session.lastWire=wire.t;
   if(arenaMode()&&session.seat==='guest')receiveArenaState(wire.arena);
   if(wire.pose&&[wire.pose.x,wire.pose.y,wire.pose.z,wire.pose.angle].every(Number.isFinite)){
-    session.latestPose=wire.pose;session.lastPoseReceived=performance.now();
+    wire.pose={...wire.pose,debugFlying:!arenaMode()&&wire.pose.debugFlying===true};session.latestPose=wire.pose;session.lastPoseReceived=performance.now();
     queueRoomPose(session,wire.pose,wire.t);
   }
   if(Number.isInteger(wire.ack)&&wire.ack>=0&&wire.ack<=session.eventId){
@@ -7196,7 +7198,7 @@ function queueRoomPose(session,source,time){
   if(session.clockOffset==null||offset<session.clockOffset)session.clockOffset=offset;
   else session.clockOffset+=Math.min(1,(offset-session.clockOffset)*.02);
   const pose={...source,time};
-  if(!previous||previous.area!==pose.area||previous.epoch!==pose.epoch){
+  if(!previous||previous.area!==pose.area||previous.epoch!==pose.epoch||previous.debugFlying!==pose.debugFlying){
     samples.length=0;
     session.peer={...pose,inv:pose.inv||0,landing:pose.landing||0};
   }
@@ -7217,7 +7219,7 @@ function roomPose(){
     vx:won?0:Math.max(-20,Math.min(20,player.netVX||0)),vy:won?0:Math.max(-260,Math.min(260,player.netVY||0)),vz:won?0:Math.max(-20,Math.min(20,player.netVZ||0)),epoch:room.epoch,alive:!won&&player.hp>0,
     inv:player.inv||0,landing:player.landing||0,climbing:Boolean(player.climbing||player.mantle),climbPitch:player.climbPitch||0,mantling:Boolean(player.mantle),mantleProgress:player.mantle?.t??0,shieldPose:player.shieldPose,parryAnimation:player.parryAnimation||0,swing:player.swing,area:currentRoomArea(),dashing:player.dash>0,
     climbPhase:player.climbPhase||0,climbMoving:Boolean(player.climbMoving),climbSlip:player.climbSlip||0,climbSlipStyle:player.climbSlipStyle||0,grounded:player.grounded,swimming:player.swimming,sprintStrike:player.swing>0&&player.sprintStrike===true,hp:player.hp,maxHP:player.maxHP,pvpStun:player.pvpStun||0,attackType:player.attackType,
-    stamina:ensureStamina(),staminaExhausted:Boolean(player.staminaExhausted),sprinting:Boolean(player.sprint),cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
+    debugFlying:typeof playtestFlying==='function'&&playtestFlying(),stamina:ensureStamina(),staminaExhausted:Boolean(player.staminaExhausted),sprinting:Boolean(player.sprint),cosmetic:potatoProfile.style,gliding:Boolean(player.gliding),emote:player.emoteUntil>time?player.emote:null,
     weaponId:inventory[selectedSlot]?.id??null,weapon:itemKind(inventory[selectedSlot]?.id),offhand:itemKind(inventory[OFFHAND]?.id),offhandId:inventory[OFFHAND]?.id??null,shield:inventory[OFFHAND]?.id==='shield',
     armor:armorNames.map(id=>inventory[ITEMS[id].armor]?.id??null),bowPower:bowPower()};
 }
@@ -7547,7 +7549,7 @@ function tickKnockdown(enemy,dt){
   enemy.down=Math.max(0,enemy.down-dt);
   return true;
 }
-function bossDamage(amount,sourceDX,sourceDZ,breakShield=false){if(breakShield&&inventory[OFFHAND]?.id==='shield'){player.shield=false;player.shieldDisabled=3;toast('Shield broken! Dodge for 3 seconds.');}if(player.inv>0||player.dash>0)return;if(!breakShield&&shieldBlocks(sourceDX,sourceDZ)){if(typeof wearShield==='function')wearShield(amount);burst(player.x,1,player.z,[.6,.85,1]);return;}player.hp=Math.max(0,player.hp-armoredDamage(amount));if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(amount);player.inv=1;applyHitKnockback(player,sourceDX,sourceDZ,'jab');updateHUD();if(player.hp===0)finish(false);}
+function bossDamage(amount,sourceDX,sourceDZ,breakShield=false){if(typeof playtestFlying==='function'&&playtestFlying())return;if(breakShield&&inventory[OFFHAND]?.id==='shield'){player.shield=false;player.shieldDisabled=3;toast('Shield broken! Dodge for 3 seconds.');}if(player.inv>0||player.dash>0)return;if(!breakShield&&shieldBlocks(sourceDX,sourceDZ)){if(typeof wearShield==='function')wearShield(amount);burst(player.x,1,player.z,[.6,.85,1]);return;}player.hp=Math.max(0,player.hp-armoredDamage(amount));if(typeof wearHeldFromDamage==='function')wearHeldFromDamage(amount);player.inv=1;applyHitKnockback(player,sourceDX,sourceDZ,'jab');updateHUD();if(player.hp===0)finish(false);}
 function refreshBossHUD(b){
   document.querySelector('#bossHP').style.width=b.hp/b.maxHP*100+'%';
   const names={normal:'MELEE COMBO · parry or dodge',heavy:'HEAVY SLAM · leave the ring',
@@ -7825,7 +7827,7 @@ function updateWorldCombat(dt){
  ensureBoss();updateBoss(dt);
 }
 // Kept for old input callers; Shift now sprints in every mode.
-function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;if(typeof playtestFlying==='function'&&playtestFlying()){updatePlaytestFlight(dt);return;}if(typeof updatePlainsSpawns==='function')updatePlainsSpawns(dt);if(typeof updateStamina==='function')updateStamina(dt);worldTime+=elapsed;time+=dt;updateExploration(dt);updateExpeditions(dt);if(typeof updateCivilianWorld==='function')updateCivilianWorld(dt);if(typeof updateFieldBosses==='function')updateFieldBosses(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?POTATO_DASH.speed:player.sprint?7.6:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*POTATO_DASH.speed;targetVZ=player.dashZ*POTATO_DASH.speed;player.vx=targetVX;player.vz=targetVZ;}let response=movementResponse(player,l,dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;if(typeof updateItemDrops==='function')updateItemDrops(dt);move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
+function update(dt,elapsed=dt){if(!started||paused||won||(sleep&&!room))return;if(typeof playtestFlying==='function'&&playtestFlying()){updatePlaytestFlight(dt);updatePlaytestRoomWorld(dt,elapsed);return;}if(typeof updatePlainsSpawns==='function')updatePlainsSpawns(dt);if(typeof updateStamina==='function')updateStamina(dt);worldTime+=elapsed;time+=dt;updateExploration(dt);updateExpeditions(dt);if(typeof updateCivilianWorld==='function')updateCivilianWorld(dt);if(typeof updateFieldBosses==='function')updateFieldBosses(dt);if(player.respawnAt){clearInput();return;}player.pvpStun=Math.max(0,(player.pvpStun||0)-dt);if(player.pvpStun>0){player.shield=false;player.dash=0;}if(!arenaMode()){updateSecrets(dt);updateQuests();}player.shieldDisabled=Math.max(0,player.shieldDisabled-dt);if(player.shieldDisabled>0)player.shield=false;updateShieldPose(dt);player.inv=Math.max(0,player.inv-dt);player.swing=Math.max(0,player.swing-dt);player.attackCD=Math.max(0,player.attackCD-dt);player.sweepCD=Math.max(0,player.sweepCD-dt);combatHUD();player.dashCD=Math.max(0,player.dashCD-dt);player.dash=Math.max(0,player.dash-dt);player.bowCD=Math.max(0,player.bowCD-dt);let oldX=player.x,oldY=player.y,oldZ=player.z,targetVX=0,targetVZ=0;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(x,z);if(player.pvpStun>0){x=0;z=0;l=0;}if(l){x/=l;z/=l;let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.angle=cameraMode==='first'?Math.atan2(-Math.sin(yaw),-Math.cos(yaw)):smoothTurn(player.angle,Math.atan2(dx,dz),dt);let speed=player.swimming?swimSpeed(player,keys):player.gliding?8.5:player.shield?2.8:player.dash>0?POTATO_DASH.speed:player.sprint?7.6:WALK_SPEED;targetVX=dx*speed;targetVZ=dz*speed;}if(player.dash>0&&!player.shield&&!player.swimming){targetVX=player.dashX*POTATO_DASH.speed;targetVZ=player.dashZ*POTATO_DASH.speed;player.vx=targetVX;player.vz=targetVZ;}let response=movementResponse(player,l,dt);player.vx+=(targetVX-player.vx)*response;player.vz+=(targetVZ-player.vz)*response;if(typeof updateItemDrops==='function')updateItemDrops(dt);move(player,player.vx*dt,player.vz*dt);updateHitKnockback(player,dt);updatePotatoTraversal(dt);updateVertical(dt);
  if(room&&dt>0){
    player.netVX=(player.x-oldX)/dt;player.netVY=(player.y-oldY)/dt;player.netVZ=(player.z-oldZ)/dt;
  }
@@ -9672,6 +9674,8 @@ Thank you! Rescue food received|¡Gracias! Comida de rescate recibida|Merci ! No
 Help villager|Ayudar al aldeano|Aider le villageois|Dorfbewohner helfen|救助村民|村人を助ける
 Traveler|Viajero|Voyageur|Reisender|旅行者|旅人`);
 
+addLanguageRows(`Flight test · WASD + mouse · Space up · Shift down · F8 return · Shared world stays live|Vuelo de prueba · WASD + ratón · Space subir · Shift bajar · F8 volver · El mundo compartido sigue activo|Vol d’essai · WASD + souris · Space monter · Shift descendre · F8 retour · Le monde partagé reste actif|Testflug · WASD + Maus · Space hoch · Shift runter · F8 zurück · Die gemeinsame Welt läuft weiter|测试飞行 · WASD＋鼠标 · Space上升 · Shift下降 · F8返回 · 共享世界继续运行|テスト飛行 · WASD＋マウス · Space上昇 · Shift下降 · F8で戻る · 共有ワールドは進行中`);
+
 // END LANGUAGE MODULE
 // BEGIN WORLD_SAVE MODULE
 // Single Potato world library. Immutable scenery is regenerated; adventure changes are stored per world.
@@ -9883,31 +9887,46 @@ function patrolPlainsEnemy(e,dt){
  if(d>.3){e.angle=smoothTurn(e.angle,Math.atan2(dx,dz),dt);moveVariant(e,dx/d*dt*.75,dz/d*dt*.75);}
 }
 
-// Explicit opt-in playtesting; never an inventory item, multiplayer ability or saved flag.
-var potatoPlaytest={enabled:false,flying:false,snapshot:null};
-function playtestFlying(){return Boolean(potatoPlaytest?.flying&&!room);}
+// Explicit opt-in test flight in adventure modes; never an inventory item, arena ability or saved flag.
+var potatoPlaytest={enabled:false,flying:false,snapshot:null,multiplayer:null};
+function playtestModeAllowed(){return !arenaMode()&&(room?room.mode==='adventure'&&!room.bot:singleWorldActive());}
+function playtestFlying(){return Boolean(potatoPlaytest?.flying&&playtestModeAllowed());}
+function playtestGhost(actor){return !arenaMode()&&(actor===player?playtestFlying():actor?.debugFlying===true);}
 function syncPlaytestUI(){
- const allowed=potatoPlaytest.enabled&&started&&!room&&!arenaMode();
+ const allowed=potatoPlaytest.enabled&&started&&playtestModeAllowed();
  const button=document.querySelector('#playtestFlight');if(button){button.hidden=!allowed;button.textContent=potatoPlaytest.flying?'Return from flight':'Test flight';button.setAttribute('aria-pressed',String(potatoPlaytest.flying));}
- const hud=document.querySelector('#playtestHud');if(hud){hud.hidden=!allowed;hud.textContent=potatoPlaytest.flying?'Flight test · WASD + mouse · Space up · Shift down · F8 return · Progress paused':'Playtest mode · E: last backpack slot · F8: test flight';}
+ const hud=document.querySelector('#playtestHud');if(hud){hud.hidden=!allowed;hud.textContent=potatoPlaytest.flying?(room?'Flight test · WASD + mouse · Space up · Shift down · F8 return · Shared world stays live':'Flight test · WASD + mouse · Space up · Shift down · F8 return · Progress paused'):'Playtest mode · E: last backpack slot · F8: test flight';}
 }
 function stopPlaytestFlight(){
  if(!potatoPlaytest?.flying)return;
- const snapshot=potatoPlaytest.snapshot,enabled=potatoPlaytest.enabled,wasPaused=paused,hadInventory=inventoryOpen;
- potatoPlaytest.flying=false;potatoPlaytest.snapshot=null;applySingleWorld(snapshot);started=true;paused=wasPaused;potatoPlaytest.enabled=enabled;
- if(hadInventory)showInventory();else if(wasPaused)document.querySelector('#lockPause')?.classList.remove('hidden');syncPlaytestUI();
+ const snapshot=potatoPlaytest.snapshot,multi=potatoPlaytest.multiplayer,enabled=potatoPlaytest.enabled,wasPaused=paused,hadInventory=inventoryOpen;
+ potatoPlaytest.flying=false;potatoPlaytest.snapshot=null;potatoPlaytest.multiplayer=null;
+ if(multi){
+  if(room===multi.room&&!arenaMode()){clearInput();Object.assign(player,multi.motion,{netVX:0,netVY:0,netVZ:0,inv:Math.max(.6,player.inv||0)});skyFlight=multi.skyFlight;yaw=multi.yaw;pitch=multi.pitch;room.epoch++;}
+ }else{applySingleWorld(snapshot);started=true;paused=wasPaused;potatoPlaytest.enabled=enabled;if(hadInventory)showInventory();else if(wasPaused)document.querySelector('#lockPause')?.classList.remove('hidden');}
+ syncPlaytestUI();
 }
 function togglePlaytestFlight(){
- if(!potatoPlaytest.enabled||!started||room||arenaMode()||won||sleep||!singleWorldActive())return;
+ if(!potatoPlaytest.enabled||!started||!playtestModeAllowed()||won||sleep||player.hp<=0)return;
  if(potatoPlaytest.flying){stopPlaytestFlight();return;}
  if(inventoryOpen&&!stowCarried())return;
- potatoPlaytest.snapshot=captureSingleWorld();potatoPlaytest.flying=true;skyFlight=null;player.area=null;player.caveLayer=null;player.climbing=null;player.mantle=null;player.gliding=false;player.swimming=false;player.grounded=false;player.shield=false;player.swing=0;player.bowDraw=null;clearInput();syncPlaytestUI();
+ if(room){
+  const fields=['area','caveLayer','x','y','z','angle','vx','vy','vz','netVX','netVY','netVZ','fallPeak','cameraLift','grounded','swimming','gliding','climbing','mantle','mantleLanding','climbDetach','dash','dashCD','shield','sprint','swimSprint','knockX','knockZ','knockTime'];
+  potatoPlaytest.multiplayer={room,motion:Object.fromEntries(fields.map(k=>[k,player[k]])),skyFlight,yaw,pitch};potatoPlaytest.snapshot=null;room.epoch++;
+  if(typeof arrows!=='undefined')arrows.length=0;if(typeof pearls!=='undefined')pearls.length=0;if(typeof windCharges!=='undefined')windCharges.length=0;
+ }else{potatoPlaytest.snapshot=captureSingleWorld();potatoPlaytest.multiplayer=null;}
+ potatoPlaytest.flying=true;skyFlight=null;player.area=null;player.caveLayer=null;player.climbing=null;player.mantle=null;player.gliding=false;player.swimming=false;player.grounded=false;player.shield=false;player.swing=0;player.bowDraw=null;clearInput();syncPlaytestUI();
+}
+// Keep the host's shared simulation running without collecting exploration rewards at the test position.
+function updatePlaytestRoomWorld(dt,elapsed=dt){
+ if(!room||arenaMode())return;worldTime+=elapsed;time+=dt;
+ if(!guestWorld()){updateWeather();platformX=Math.sin(time*1.45)*1.2;updatePlainsSpawns(dt);updateExpeditionSpawns(dt);if(typeof updateFieldBosses==='function')updateFieldBosses(dt);}
 }
 function updatePlaytestFlight(dt){
  const forward=(keys.w?1:0)-(keys.s?1:0),right=(keys.d?1:0)-(keys.a?1:0),vertical=(keys[' ']?1:0)-(keys.shift?1:0),cp=Math.cos(pitch);
  let dx=-Math.sin(yaw)*cp*forward+Math.cos(yaw)*right,dy=-Math.sin(pitch)*forward+vertical,dz=-Math.cos(yaw)*cp*forward-Math.sin(yaw)*right;
  const length=Math.max(1,Math.hypot(dx,dy,dz)),speed=keys.control?180:65;
- player.x=clamp(player.x+dx/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);player.y=clamp(player.y+dy/length*speed*dt,-100,1750);player.z=clamp(player.z+dz/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);
+ player.x=clamp(player.x+dx/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);player.y=clamp(player.y+dy/length*speed*dt,-100,room?1599:1750);player.z=clamp(player.z+dz/length*speed*dt,-WORLD_EDGE+1,WORLD_EDGE-1);
  player.cameraLift=player.y;player.angle=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));player.vx=player.vy=player.vz=0;player.fallPeak=player.y;player.walkBlend=0;player.gliding=true;
 }
 function setupPlaytesting(){
@@ -9915,7 +9934,7 @@ function setupPlaytesting(){
  const button=document.createElement('button');button.id='playtestFlight';button.type='button';button.hidden=true;button.textContent='Test flight';button.setAttribute('aria-label','Toggle playtest flight');button.addEventListener('pointerdown',e=>e.stopPropagation());button.onclick=e=>{e.stopPropagation();togglePlaytestFlight();};document.querySelector('#inventoryGrid').append(button);
  const hud=document.createElement('div');hud.id='playtestHud';hud.hidden=true;hud.setAttribute('role','status');document.body.append(hud);
  window.addEventListener('keydown',e=>{
-  if(e.code!=='F8'||!started||room||arenaMode()||!singleWorldActive()||worldMenuOpen||languageOpen||activeShop||journalOpen||won)return;
+  if(e.code!=='F8'||!started||!playtestModeAllowed()||worldMenuOpen||languageOpen||activeShop||journalOpen||won)return;
   if(e.ctrlKey&&e.altKey){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;stopPlaytestFlight();potatoPlaytest.enabled=!potatoPlaytest.enabled;syncPlaytestUI();}
   else if(potatoPlaytest.enabled){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)togglePlaytestFlight();}
  },true);
@@ -10447,7 +10466,7 @@ function entityZone(e){
  return webArea(e);
 }
 function entityRecords(actor,includeProjectiles=true,includeNPCs=true){
- const rows=[],seen=new Set(),zone=webArea(actor),add=(e,kind='actor',owner=null)=>{if(!e||seen.has(e)||e.hp<=0||e.alive===false||e.defeated||e.claimed||e.respawnAt||e.endingHidden)return;if(entityZone(e)!==zone)return;seen.add(e);rows.push({entity:e,kind,owner,box:entityBox(e,kind)});};
+ const rows=[],seen=new Set(),zone=webArea(actor),add=(e,kind='actor',owner=null)=>{if(typeof playtestGhost==='function'&&playtestGhost(e))return;if(!e||seen.has(e)||e.hp<=0||e.alive===false||e.defeated||e.claimed||e.respawnAt||e.endingHidden)return;if(entityZone(e)!==zone)return;seen.add(e);rows.push({entity:e,kind,owner,box:entityBox(e,kind)});};
  add(player);if(room?.bot)add(room.ai);else add(combatPartner());
  if(zone==='arena'){for(const e of arenaCreatures)add(e);for(const e of room?.arenaSquadActors||[])add(e);}
  else if(zone==='world'){
@@ -10504,7 +10523,7 @@ function entityMovementBlocked(actor,x,z){
  const kind=actor.variant||actor===boss?'enemy':'actor',next=entityBox({...actor,x,z},kind),old=entityBox(actor,kind),zone=webArea(actor);
  const targets=zone==='arena'?[player,room?.bot?room.ai:combatPartner(),...arenaCreatures,...(room?.arenaSquadActors||[])]:[player,combatPartner(),...enemies,...(boss?.active?[boss]:[])];
  if(typeof civilianActors==='function')targets.push(...civilianActors(actor.x,actor.z,5));
- return targets.some(e=>e&&e!==actor&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
+ return targets.some(e=>e&&e!==actor&&!(typeof playtestGhost==='function'&&playtestGhost(e))&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
 }
 function arrowEntityCollision(arrow,boxes=null){
  const records=entityRecords(player,true,false).filter(r=>r.entity!==player&&r.kind!=='npc'&&!(r.entity.kind==='monster'&&r.entity.owner===room?.seat)&&!(room?.bot&&arenaExpansion?.format==='teams'&&r.entity.team==='host'));

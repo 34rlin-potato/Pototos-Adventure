@@ -33,7 +33,7 @@ function entityZone(e){
  return webArea(e);
 }
 function entityRecords(actor,includeProjectiles=true,includeNPCs=true){
- const rows=[],seen=new Set(),zone=webArea(actor),add=(e,kind='actor',owner=null)=>{if(!e||seen.has(e)||e.hp<=0||e.alive===false||e.defeated||e.claimed||e.respawnAt||e.endingHidden)return;if(entityZone(e)!==zone)return;seen.add(e);rows.push({entity:e,kind,owner,box:entityBox(e,kind)});};
+ const rows=[],seen=new Set(),zone=webArea(actor),add=(e,kind='actor',owner=null)=>{if(typeof playtestGhost==='function'&&playtestGhost(e))return;if(!e||seen.has(e)||e.hp<=0||e.alive===false||e.defeated||e.claimed||e.respawnAt||e.endingHidden)return;if(entityZone(e)!==zone)return;seen.add(e);rows.push({entity:e,kind,owner,box:entityBox(e,kind)});};
  add(player);if(room?.bot)add(room.ai);else add(combatPartner());
  if(zone==='arena'){for(const e of arenaCreatures)add(e);for(const e of room?.arenaSquadActors||[])add(e);}
  else if(zone==='world'){
@@ -90,7 +90,7 @@ function entityMovementBlocked(actor,x,z){
  const kind=actor.variant||actor===boss?'enemy':'actor',next=entityBox({...actor,x,z},kind),old=entityBox(actor,kind),zone=webArea(actor);
  const targets=zone==='arena'?[player,room?.bot?room.ai:combatPartner(),...arenaCreatures,...(room?.arenaSquadActors||[])]:[player,combatPartner(),...enemies,...(boss?.active?[boss]:[])];
  if(typeof civilianActors==='function')targets.push(...civilianActors(actor.x,actor.z,5));
- return targets.some(e=>e&&e!==actor&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
+ return targets.some(e=>e&&e!==actor&&!(typeof playtestGhost==='function'&&playtestGhost(e))&&e.hp>0&&!e.respawnAt&&e.alive!==false&&entityZone(e)===zone&&(!e.fieldBoss||fieldBossVisible(e))&&Math.abs(x-e.x)<4&&Math.abs(z-e.z)<4&&(()=>{const b=entityBox(e,e.variant||e===boss?'enemy':'actor');return boxOverlap(next,b)&&(!boxOverlap(old,b)||Math.hypot(x-e.x,z-e.z)<Math.hypot(actor.x-e.x,actor.z-e.z)-1e-6);})());
 }
 function arrowEntityCollision(arrow,boxes=null){
  const records=entityRecords(player,true,false).filter(r=>r.entity!==player&&r.kind!=='npc'&&!(r.entity.kind==='monster'&&r.entity.owner===room?.seat)&&!(room?.bot&&arenaExpansion?.format==='teams'&&r.entity.team==='host'));
